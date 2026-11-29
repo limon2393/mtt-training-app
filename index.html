@@ -236,10 +236,14 @@ kbd{font-family:var(--cond);font-weight:700;background:var(--panel-2);border:1px
 .modes{display:flex;gap:4px;background:var(--panel-2);padding:4px;border-radius:12px}
 .modes button{border:0;background:none;padding:7px 14px;border-radius:9px;font-weight:700;white-space:nowrap}
 .modes button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink)}
+.modes .ts{display:none}
 body[data-mode="guide"] .search,body[data-mode="charts"] .search{display:none}
 body[data-mode="guide"] #trainer,body[data-mode="charts"] #trainer{display:none}
 body[data-mode="trainer"] #guide,body[data-mode="charts"] #guide{display:none}
 body:not([data-mode="charts"]) #charts{display:none}
+body[data-mode="review"] #trainer,body[data-mode="review"] #guide,body[data-mode="review"] .search{display:none}
+body:not([data-mode="review"]) #review{display:none}
+body[data-mode="review"] .stickybar{display:none!important}
 body[data-mode="charts"] .stickybar{display:none!important}
 
 /* charts */
@@ -329,6 +333,46 @@ body[data-street="post"] #gPre,body[data-street="post"] #gHandRow{display:none}
 body[data-street="pre"] #gPost{display:none}
 .act-check{--ac:var(--a-check)}
 
+
+/* hand check (screenshot review) */
+.review{display:grid;grid-template-columns:380px minmax(0,1fr);gap:18px;padding:18px 20px 28px;max-width:1400px;margin:0 auto}
+.r-in{display:flex;flex-direction:column;gap:16px;align-self:start}
+.r-in h2,.r-out h2{margin:2px 0 0;font-size:21px}
+.drop{border:2px dashed var(--line);border-radius:14px;background:var(--panel-2);min-height:170px;display:grid;place-items:center;text-align:center;padding:16px;cursor:pointer;position:relative;overflow:hidden}
+.drop:hover,.drop.over{border-color:var(--brand)}
+.drop b{display:block;font-size:16px}
+.drop span{color:var(--muted);font-size:13px}
+.drop img{max-width:100%;max-height:340px;border-radius:8px;display:block}
+.drop .x{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:8px;padding:4px 9px;font-weight:700}
+.r-in textarea{font:inherit;font-size:14px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);resize:vertical;min-height:64px}
+.r-go{width:100%;font-size:17px;padding:13px}
+.r-go:disabled{opacity:.5;cursor:not-allowed}
+.r-out{display:flex;flex-direction:column;gap:18px;min-width:0}
+.r-hand{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.r-hand .handbox{margin:0;min-height:0}
+.r-hand .handbox .card{--s:7px}
+.r-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+.r-meta b{color:var(--text)}
+.r-sum{font-size:17px;font-weight:600;margin:12px 0 0}
+.r-dec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.r-dec:first-of-type{border-top:0}
+.r-dec .pill{align-self:start;margin-top:2px}
+.r-dec .st{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.r-dec .pl{font-size:15px}
+.r-dec .pl s{color:var(--muted)}
+.r-dec .wy{grid-column:2;font-size:14px;color:var(--muted);margin:0}
+.r-line{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.r-line div b:first-child{display:inline-block;min-width:62px;text-transform:capitalize}
+.r-lessons{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.r-chart{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.r-load{display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:600}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--brand);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.r-recent{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.r-recent button{width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:8px;display:flex;gap:6px;align-items:center;font-size:14px}
+.r-recent button span:not(.mc){margin-left:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-recent button:hover{background:var(--panel-2)}
+.r-recent small{color:var(--muted);margin-left:auto;white-space:nowrap}
 @media (max-width:1250px){
   .layout{grid-template-columns:250px minmax(0,1fr)}
   .col.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
@@ -351,6 +395,7 @@ body[data-street="pre"] #gPost{display:none}
   .rb-sp .btn{flex:1}
   .guide{grid-template-columns:1fr;padding:12px 12px 90px}
   .charts{grid-template-columns:1fr;padding:12px}
+  .review{grid-template-columns:1fr;padding:12px}
   .topbar{padding:10px 12px;gap:8px}
   .brand{font-size:20px}
   .modes button{padding:6px 10px}
@@ -372,6 +417,9 @@ body[data-street="pre"] #gPost{display:none}
   .topbar{gap:6px}
   .modes{margin-left:auto}
   .modes button{padding:6px 9px;font-size:14px}
+  .modes .tl{display:none}
+  .modes .ts{display:inline}
+  .brand-mark{display:none}
 }
 .cell.fold{background:var(--cell-off);color:var(--cell-off-ink);text-shadow:none}
 @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
@@ -384,9 +432,10 @@ body[data-street="pre"] #gPost{display:none}
   </button>
   <div class="brand"><div class="brand-mark" aria-hidden="true">♠</div><span>Poker MTT Trainer</span></div>
   <div class="modes" role="tablist" aria-label="Mode">
-    <button role="tab" id="tabTrainer" aria-selected="true">Trainer</button>
-    <button role="tab" id="tabCharts" aria-selected="false">Charts</button>
-    <button role="tab" id="tabGuide" aria-selected="false">Spot review</button>
+    <button role="tab" id="tabTrainer" aria-selected="true"><span class="tl">Trainer</span><span class="ts">Train</span></button>
+    <button role="tab" id="tabCharts" aria-selected="false"><span class="tl">Charts</span><span class="ts">Charts</span></button>
+    <button role="tab" id="tabGuide" aria-selected="false"><span class="tl">Spot review</span><span class="ts">Spot</span></button>
+    <button role="tab" id="tabReview" aria-selected="false"><span class="tl">Hand check</span><span class="ts">Hand</span></button>
   </div>
   <label class="search"><span class="sr">Search training packs</span>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -437,7 +486,7 @@ body[data-street="pre"] #gPost{display:none}
 
 <main class="guide" id="guide" aria-label="Spot review">
   <section class="panel g-in" id="gIn">
-    <div><h2>Your spot</h2><p class="hint">Fill in what happened before you. The advice updates as you change anything.</p></div>
+    <div><h2>Your spot</h2><p class="hint">Fill in the action. Advice updates live.</p></div>
     <div class="fld"><span class="fl">Street</span><div class="chips" id="gStreet"></div></div>
     <div class="fld"><span class="fl">Tournament stage</span><div class="chips" id="gStage"></div></div>
     <div class="row2">
@@ -450,7 +499,7 @@ body[data-street="pre"] #gPost{display:none}
       <div class="sub" id="gSub"></div>
     </div>
     <div class="g-sec" id="gPost"></div>
-    <p class="policy">For study between sessions only. GGPoker bans charts and assistance tools of any kind while you play, and enforces it with permanent bans and confiscated funds. Close this app before you sit down.</p>
+    <p class="policy">Study only. GGPoker bans charts and tools while you play.</p>
   </section>
   <div class="g-main">
     <section class="panel" id="gRec" aria-live="polite"></section>
@@ -458,7 +507,7 @@ body[data-street="pre"] #gPost{display:none}
       <div class="handin" id="gHandRow">
         <label for="gHand" style="font-weight:700">Your hand</label>
         <input id="gHand" placeholder="AKs, 77, AhKd" autocomplete="off" spellcheck="false">
-        <span class="hint" id="gHandHint">Type it, or tap a hand in the chart.</span>
+        <span class="hint" id="gHandHint">Or tap the chart.</span>
       </div>
       <div class="range-grid">
         <div class="mx-wrap"><div class="mx pickable" id="gMx"></div></div>
@@ -479,6 +528,19 @@ body[data-street="pre"] #gPost{display:none}
     <section class="panel" id="cText"></section>
     <section class="panel notes" id="cNotes"></section>
   </div>
+</main>
+<main class="review" id="review" aria-label="Hand check">
+  <section class="panel r-in">
+    <div><h2>Check a hand</h2><p class="hint">Upload a screenshot of a finished hand. AI reads it and grades your play.</p></div>
+    <input type="file" id="rFile" accept="image/png,image/jpeg,image/webp" hidden>
+    <div class="drop" id="rDrop" tabindex="0" role="button" aria-label="Choose a screenshot"></div>
+    <div class="fld"><span class="fl">Tournament stage</span><div class="chips" id="rStage"></div></div>
+    <div class="fld"><label for="rCtx" class="fl">Anything not in the picture? (optional)</label><textarea id="rCtx" maxlength="300" placeholder="e.g. avg stack 30bb, villain is very loose, bounty event"></textarea></div>
+    <button class="btn primary r-go" id="rGo" disabled>Analyze hand</button>
+    <p class="policy">Finished hands only. GGPoker bans tools while you play. Images go to Google Gemini (free tier), which may use them to improve its models.</p>
+    <div id="rRecentBox"></div>
+  </section>
+  <div class="r-out" id="rOut"></div>
 </main>
 <div class="stickybar" id="gSticky"></div>
 
@@ -1004,9 +1066,9 @@ const CCAT_ORDER = ['brown','red','blue','teal','grey','indigo','lime','yellow',
 const CSEAT = (d, p) => p === 'UTG1' ? (d === '100' ? 'UTG+2' : 'UTG+1') : p === 'UTG2' ? 'MP' : p;
 const heroClass = p => p === 'BB' ? 'BB' : p === 'SB' ? 'SB' : 'IP';
 const COURSE_SIZES = {
-  '100':{ip:3.5, sb:4.5, bb:4.5, text:'Open 2.5bb (SB 3bb). 3-bet to 3.5x in position, 4.5x out of position or as a squeeze.'},
-  '50': {ip:3, sb:3.5, bb:4.2, text:'Open 2.3bb (SB 3bb). 3-bet to 3x in position, 3.5x from the small blind, 4.2x from the big blind, 4.5x as a squeeze.'},
-  '20': {ip:2.3, sb:2.8, bb:2.8, text:'Open 2bb. Your screenshots do not show 20bb 3-bet sizes, so the Trainer uses about 2.3x in position and 2.8x from the blinds.'}
+  '100':{ip:3.5, sb:4.5, bb:4.5, text:'3-bet 3.5x IP, 4.5x OOP or squeeze.'},
+  '50': {ip:3, sb:3.5, bb:4.2, text:'3-bet 3x IP, 3.5x SB, 4.2x BB, 4.5x squeeze.'},
+  '20': {ip:2.3, sb:2.8, bb:2.8, text:'3-bet ~2.3x IP, 2.8x blinds (estimated).'}
 };
 function courseMap(ch){
   if (ch._m) return ch._m;
@@ -1069,10 +1131,10 @@ function planText(ch, h){
 }
 function condText(ch, d){
   const t = [];
-  if (ch.labels.lgreen) t.push('"Call vs 2x only" hands call a min-raise and fold to bigger opens');
-  if (ch.labels.lime && d === '20') t.push('"Call vs min-raise only" hands call a 2bb open and fold to bigger ones');
-  if (ch.labels.pink && /2\.5x/.test(ch.labels.pink)) t.push('"Call vs 2.5x only" hands call opens up to 2.5bb');
-  else if (ch.labels.pink) t.push(`"${ch.labels.pink}" hands count as half call, half fold, so either answer scores well`);
+  if (ch.labels.lgreen) t.push('"Call vs 2x only": fold to bigger opens');
+  if (ch.labels.lime && d === '20') t.push('"Call vs min-raise only": fold to bigger opens');
+  if (ch.labels.pink && /2\.5x/.test(ch.labels.pink)) t.push('"Call vs 2.5x only": call up to 2.5bb');
+  else if (ch.labels.pink) t.push(`"${ch.labels.pink}": call or fold both fine`);
   return t.length ? t.join('. ') + '.' : '';
 }
 
@@ -1106,12 +1168,12 @@ const TEMPLATES = {
 };
 /* ---------- spot engine: shared by the live guide and the g_* quiz templates ---------- */
 const STAGES = {
-  early:{label:'Early', rp:0, note:'Early levels: play close to chipEV — chips won and lost are worth about the same.'},
-  mid:{label:'Middle', rp:0.03, note:'Middle stage: still mostly chipEV. Start noticing who covers whom.'},
-  late:{label:'Near bubble', rp:0.12, note:'Approaching the money: calling off gets a little tighter, and you can pressure medium stacks you cover.'},
-  bubble:{label:'Bubble', rp:0.28, note:'Bubble: busting now costs far more than doubling up gains (ICM). Calling all-ins and flatting get much tighter; big stacks attack medium stacks.'},
-  itm:{label:'In the money', rp:0.1, note:'Just in the money: pay jumps are small, so play close to chipEV, a bit tighter when calling off.'},
-  ft:{label:'Final table', rp:0.22, note:'Final table: every pay jump matters. Avoid marginal all-ins against players who cover you; stacks shorter than yours are your targets.'}
+  early:{label:'Early', rp:0, note:'Early: play chipEV.'},
+  mid:{label:'Middle', rp:0.03, note:'Middle: mostly chipEV. Note who covers whom.'},
+  late:{label:'Near bubble', rp:0.12, note:'Near bubble: call off a bit tighter, pressure stacks you cover.'},
+  bubble:{label:'Bubble', rp:0.28, note:'Bubble (ICM): call all-ins and flat much tighter. Big stacks attack.'},
+  itm:{label:'In the money', rp:0.1, note:'Just ITM: near chipEV, slightly tighter calls.'},
+  ft:{label:'Final table', rp:0.22, note:'Final table: avoid marginal all-ins vs bigger stacks. Target shorter ones.'}
 };
 const BLIND = {SB:0.5, BB:1};
 const posted = p => BLIND[p] || 0;
@@ -1142,18 +1204,18 @@ function spotTable(sp){
 }
 
 const RFI_TIP = {
-  '100':'Open 2.5bb rather than 2bb: players at these stakes call too much preflop, so a bigger open earns more from your stronger range. Early seats are tighter than solver charts because pots often go multiway, and dominated offsuit hands bleed chips there.',
-  '50':'Open about 2.3bb. Early seats stay tight: offsuit broadways like KJo and QJo get dominated by the loose callers.',
-  '30':'Open 2.2bb. With less behind, small pairs and suited connectors lose their set-mining value, so they drop out of the early-seat ranges.',
-  '20':'Min-raise to 2bb. From the hijack on, small pairs and weaker aces jam instead: they hate facing a re-jam and win plenty of dead money. Callers here call jams wide with any ace, so jam hands that still have equity when called.',
-  '15':'Mostly jam or fold. Min-raise only your very best hands to trap, because loose players re-jam and call light. Jam the rest of the range.',
-  '8':'Push or fold. The pool calls all-ins wider than game theory expects, so offsuit bluff-jams are trimmed and value hands carry the range.'
+  '100':'Open 2.5bb: the pool calls too much. Early seats stay tight (multiway pots).',
+  '50':'Open 2.3bb. Early seats stay tight; KJo/QJo get dominated.',
+  '30':'Open 2.2bb. Small pairs and suited connectors drop from early seats.',
+  '20':'Min-raise 2bb. From HJ on, small pairs and weak aces jam instead.',
+  '15':'Mostly jam or fold. Min-raise only premiums to trap.',
+  '8':'Push or fold. The pool calls wide, so jam value, not offsuit bluffs.'
 };
 function sbTip(d, D){
-  if (d === '100' || d === '50' || d === '30') return `Raise strong hands to ${D.sbOpen}bb for value and complete (limp) the playable middle. Micro big blinds rarely punish a limp with a raise; if yours does, switch to raise-or-fold.`;
-  if (d === '20') return `Jam medium-strength hands, raise premiums to ${D.sbOpen}bb so they get called, and limp hands that want a cheap flop.`;
-  if (d === '15') return 'Jam most of your strong range, min-raise premiums to trap, and limp hands that want a cheap flop.';
-  return 'Jam about half your hands, limp some weak ones for a cheap flop, and fold the worst.';
+  if (d === '100' || d === '50' || d === '30') return `Raise strong hands to ${D.sbOpen}bb, limp the playable middle. If the BB attacks limps, go raise-or-fold.`;
+  if (d === '20') return `Jam medium hands, raise premiums to ${D.sbOpen}bb, limp cheap-flop hands.`;
+  if (d === '15') return 'Jam most strong hands, min-raise premiums, limp cheap-flop hands.';
+  return 'Jam about half your hands, limp some weak ones, fold the rest.';
 }
 const courseOn = () => typeof store !== 'undefined' && store.src === 'course';
 function setSrc(v){
@@ -1168,7 +1230,7 @@ function spRFI(sp, rp){
   const t = spotTable(sp); setStatus(t, H, (i, hi) => i < hi);
   let wf = 1 - rp * 0.4, extra = '';
   const big = sp.avg && rp > 0.05 && S >= 1.6 * sp.avg;
-  if (big){ wf = 1 + rp * 0.8; extra = ' You are one of the big stacks, so you can open a little wider than the chart and lean on the medium stacks.'; }
+  if (big){ wf = 1 + rp * 0.8; extra = ' Big stack: open a bit wider, pressure medium stacks.'; }
   const d = depthFor(S);
   if (d){
     const D = DEPTHS[d], B = bookStrat('rfi', d, H);
@@ -1181,7 +1243,7 @@ function spRFI(sp, rp){
     const keys = actions.map(a => a.k);
     return {title:`${H} first in, ${r1(S)}bb`, short:`${H} RFI · ${r1(S)}bb`, kind:'RFI', table:t, chart:{kind:'rfi', d, hero:H},
       situation:`Everyone folds to you in the ${H}. You have ${r1(S)}bb.`,
-      lesson:`${D.label} chart, ${H}: ${shareTxt(B.strat, keys)} of all hands. ${H === 'SB' ? sbTip(d, D) : RFI_TIP[d]}${rp > 0.05 && !big ? ' With the money close, the weakest opens are trimmed.' : ''}${extra}`,
+      lesson:`${D.label} chart: ${shareTxt(B.strat, keys)}. ${H === 'SB' ? sbTip(d, D) : RFI_TIP[d]}${rp > 0.05 && !big ? ' Near the money, the weakest opens are cut.' : ''}${extra}`,
       actions, strat:finalize(B.strat, keys)};
   }
   let strat, keys, actions, lesson;
@@ -1189,18 +1251,18 @@ function spRFI(sp, rp){
     const pct = Math.min(85, pfPct(H, S) * wf);
     strat = layered(ORDER_PUSH, [{a:'jam', to:pct}], 1.6); keys = ['jam','fold'];
     actions = [{k:'fold'},{k:'jam', size:`${r1(S)}bb`}];
-    lesson = `With ${r1(S)}bb a normal raise commits too much to fold, so the ${H} plays jam or fold and jams about ${Math.round(pct)}% of hands.`;
+    lesson = `${r1(S)}bb is jam or fold. Jam about ${Math.round(pct)}% of hands.`;
   } else if (S <= 25){
     const pct = RFI_MID[H] * wf; const size = H === 'SB' ? 2.5 : 2;
     strat = layered(ORDER_OPEN, [{a:'raise', to:pct}], 1.6);
     split(strat, 'raise', 'jam', h => jamWeight(h) * clamp(1.4 - (S - 14) / 10, 0.2, 1));
     keys = ['jam','raise','fold']; actions = [{k:'fold'},{k:'raise', size:`${size}bb`},{k:'jam', size:`${r1(S)}bb`}];
-    lesson = `At ${r1(S)}bb the ${H} plays about ${Math.round(pct)}% of hands. Hands that hate facing a re-jam (small and middle pairs, weaker aces, KQo) jam themselves; premiums and suited playables raise to ${size}bb.`;
+    lesson = `Play about ${Math.round(pct)}%. Small pairs, weak aces and KQo jam; premiums and suited hands raise to ${size}bb.`;
   } else {
     const pct = RFI_DEEP[H] * wf; const size = H === 'SB' ? 3 : S >= 40 ? 2.3 : 2.1;
     strat = layered(ORDER_OPEN, [{a:'raise', to:pct}], 1.5);
     keys = ['raise','fold']; actions = [{k:'fold'},{k:'raise', size:`${size}bb`}];
-    lesson = `Deep at ${r1(S)}bb, the ${H} opens about ${Math.round(pct)}% to ${size}bb. Suited hands and pairs play well after the flop, so they make the cut before offsuit hands.`;
+    lesson = `Open about ${Math.round(pct)}% to ${size}bb. Suited hands and pairs before offsuit ones.`;
   }
   return {title:`${H} first in, ${r1(S)}bb`, short:`${H} RFI · ${r1(S)}bb`, kind:'RFI', table:t,
     situation:`Everyone folds to you in the ${H}. You have ${r1(S)}bb.`, lesson:lesson + extra, actions, strat:finalize(strat, keys)};
@@ -1225,7 +1287,7 @@ function spLimp(sp, rp){
     if (isBB) moveKey(strat, 'fold', 'check');
     keys = isSB ? ['jam','call','fold'] : ['jam', passive];
     actions = [{k:passive}, ...(isSB ? [{k:'call', label:'Complete', size:'0.5bb'}] : []), {k:'jam', size:`${r1(eff)}bb`}];
-    lesson = `Limpers are usually weak and rarely call a jam. At ${r1(eff)}bb, jamming over ${who} picks up ${fmt(potOf(t))}bb a lot of the time, so you jam about ${Math.round(pct)}% of hands${isBB ? ' and check the rest for free' : isSB ? ' and complete some others cheaply' : ''}.`;
+    lesson = `Limpers are weak and rarely call. Jam about ${Math.round(pct)}% over ${who}${isBB ? ', check the rest' : isSB ? ', complete some others' : ''}.`;
   } else {
     const iso = (isBB ? 14 : isSB ? 16 : RFI_DEEP[H] * 0.6) / (1 + 0.3 * (n - 1)) * (1 - rp * 0.3);
     const extra = isBB ? 0 : isSB ? 22 : (H === 'BU' || H === 'CO') ? 9 : 5;
@@ -1238,9 +1300,9 @@ function spLimp(sp, rp){
     if (!isBB) actions.push({k:'call', label:isSB ? 'Complete' : 'Over-limp', size:isSB ? '0.5bb' : '1bb'});
     actions.push({k:'raise', label:'Iso-raise', size:`${isoSize}bb`});
     if (eff <= 25) actions.push({k:'jam', size:`${r1(eff)}bb`});
-    lesson = `Isolate ${who} with about ${Math.round(iso)}% of hands, raising to ${isoSize}bb (${isBB || isSB ? 'out of position, so a bit bigger' : '3bb plus 1bb per limper'}). ` +
-      (isBB ? 'Everything else checks.' : isSB ? 'From the small blind you complete a wide range at a great price.' : 'Small pairs and suited connectors can over-limp behind.') +
-      (eff <= 25 ? ' At this depth, pairs and weaker aces often just jam.' : '');
+    lesson = `Iso-raise about ${Math.round(iso)}% to ${isoSize}bb. ` +
+      (isBB ? 'Check the rest.' : isSB ? 'Complete wide at a great price.' : 'Small pairs and suited connectors can over-limp.') +
+      (eff <= 25 ? ' Pairs and weak aces often just jam.' : '');
   }
   return {title:`${H} vs ${n > 1 ? n + ' limpers' : V + ' limp'}, ${r1(eff)}bb`, short:`${H} vs limp · ${r1(eff)}bb`, kind:'vs limp', table:t,
     situation:`${n > 1 ? `${n} players limp, starting with the ${V},` : `The ${V} limps`} and it's on you in the ${H}. ${r1(eff)}bb effective.`,
@@ -1253,14 +1315,14 @@ const X3_IP = {UTG:2.8, UTG1:3.2, UTG2:3.6, HJ:4.5, CO:5.5};
 function vsTip(hg, d, V, odds, s3){
   const late = V === 'CO' || V === 'BU' || V === 'SB';
   if (d === '100' || d === '50'){
-    if (hg === 'BB') return `3-bet to ${s3}bb for value. ${late ? 'Late openers at these stakes call 3-bets too wide, so strong hands like AJo and KQo 3-bet, with only a few suited-ace bluffs.' : 'Early opens are strong at these stakes, so only premiums 3-bet.'} Defend wide by calling: you close the action and need about ${odds}% equity. If you get 4-bet, fold everything except QQ+ and AK, because micro 4-bets are rarely bluffs.`;
-    if (hg === 'SB') return `3-bet to ${s3}bb or fold most hands. Flatting out of position invites a squeeze, so only pairs and a few suited broadways call${d === '100' ? ', mostly for set value, since loose players pay off big when you hit' : ''}.`;
-    return `3-bet to ${s3}bb ${V === 'CO' ? 'with a value-heavy range plus a couple of wheel aces' : 'only for value'}. In position, call pairs and suited broadways: players at these stakes pay off too much when you hit sets and strong top pairs.`;
+    if (hg === 'BB') return `3-bet to ${s3}bb for value${late ? ', AJo/KQo included' : ', premiums only'}. Call wide (need ~${odds}%). Vs a 4-bet, keep only QQ+ and AK.`;
+    if (hg === 'SB') return `3-bet to ${s3}bb or fold. Flat only pairs and a few suited broadways.`;
+    return `3-bet to ${s3}bb ${V === 'CO' ? 'for value plus a few wheel aces' : 'for value only'}. Flat pairs and suited broadways in position.`;
   }
-  if (d === '30') return `At 30bb there are three lines: 3-bet small to ${s3}bb with premiums you are happy to get all-in, jam strong but vulnerable hands like TT, AJ and KQ, and ${hg === 'BB' ? `call the rest (you need about ${odds}% equity)` : 'flat only a few pairs and suited hands'}.`;
-  if (d === '20') return hg === 'BB' ? `No small 3-bets at 20bb. Jam for value and call suited, connected hands that play well at this price (about ${odds}% equity needed). Loose openers call jams too wide, so the jam range is built from value, not bluffs.` : 'Jam or fold. Flatting at 20bb wastes your fold equity and leaves awkward stacks after the flop.';
-  if (d === '15') return hg === 'BB' ? `Jam a wide value range and call hands that flop well at a good price (about ${odds}% equity needed).` : 'Re-jam or fold. The opener has to call off a big part of their stack, so your jam takes the pot often.';
-  return 'Jam or fold. With 10bb or less there is no room to call and play a flop.';
+  if (d === '30') return `3-bet to ${s3}bb with premiums, jam TT/AJ/KQ, ${hg === 'BB' ? `call the rest (need ~${odds}%)` : 'flat very little'}.`;
+  if (d === '20') return hg === 'BB' ? `No small 3-bets. Jam value, call suited connected hands (need ~${odds}%).` : 'Jam or fold. Flatting wastes fold equity.';
+  if (d === '15') return hg === 'BB' ? `Jam wide for value, call hands that flop well (need ~${odds}%).` : 'Re-jam or fold.';
+  return 'Jam or fold.';
 }
 function spOpen(sp, rp){
   const H = sp.hero, V = sp.vill, S = sp.stack, z = sp.open || 2.2;
@@ -1296,11 +1358,11 @@ function spOpen(sp, rp){
     if (CS.acts.includes('jam')) acts.push({k:'jam', size:`${r1(eff)}bb`});
     const ks = acts.map(a => a.k);
     const nm = `${CSEAT(d, CS.L.key.split('>')[0])} vs ${CSEAT(d, CS.L.key.split('>')[1])}`;
-    let les = `Course chart, ${D.label === '10–15bb' ? '' : ''}${d}bb ${nm}${CS.L.exact ? '' : ' (closest chart in your course set)'}: ${shareTxt(CS.strat, ks)} of all hands. ${SZ.text}`;
+    let les = `Course ${d}bb ${nm}${CS.L.exact ? '' : ' (closest)'}: ${shareTxt(CS.strat, ks)}. ${SZ.text}`;
     const ct = condText(ch, d); if (ct) les += ' ' + ct;
-    if (ch.note) les += ' Course note: ' + ch.note;
-    if (over > 1.3) les += ` The ${z}bb open is bigger than the chart assumes, so the weakest continues fold.`;
-    if (rp > 0.05) les += ' Stage pressure trims the weakest calls and 3-bets.';
+    if (ch.note) les += ' Note: ' + ch.note;
+    if (over > 1.3) les += ` Big ${z}bb open: fold the weakest.`;
+    if (rp > 0.05) les += ' Stage: weakest continues cut.';
     return {title:`${H} vs ${V} open, ${r1(eff)}bb`, short:`${H} vs ${V} open · ${r1(eff)}bb`, kind:'vs open', table:t,
       chart:{kind:'course', d, hero:CS.L.key.split('>')[0], vill:CS.L.key.split('>')[1]},
       situation:`The ${V} opens to ${z}bb and it's on you in the ${H}. ${r1(eff)}bb effective.`,
@@ -1319,9 +1381,9 @@ function spOpen(sp, rp){
     if (B.acts.includes('jam')) acts.push({k:'jam', size:`${r1(eff)}bb`});
     const ks = acts.map(a => a.k);
     const hg = H === 'BB' ? 'BB' : H === 'SB' ? 'SB' : 'IP';
-    let les = `${D.label} chart, ${H} vs ${V} open: ${shareTxt(B.strat, ks)} of all hands. ${vsTip(hg, d, V, odds, s3)}`;
-    if (over > 1.15) les += ` The ${z}bb open is bigger than the ${exp}bb the chart assumes, so the weakest continues fold. Big opens at these stakes are usually strong.`;
-    if (rp > 0.05) les += ' Stage pressure trims the weakest calls and 3-bets.';
+    let les = `${D.label} chart: ${shareTxt(B.strat, ks)}. ${vsTip(hg, d, V, odds, s3)}`;
+    if (over > 1.15) les += ` Big ${z}bb open (chart: ${exp}bb) is usually strong: fold the weakest.`;
+    if (rp > 0.05) les += ' Stage: weakest continues cut.';
     return {title:`${H} vs ${V} open, ${r1(eff)}bb`, short:`${H} vs ${V} open · ${r1(eff)}bb`, kind:'vs open', table:t, chart:{kind:'vs', d, hero:H, vill:V},
       situation:`The ${V} opens to ${z}bb and it's on you in the ${H}. ${r1(eff)}bb effective.`,
       lesson:les, actions:acts, strat:finalize(B.strat, ks)};
@@ -1331,33 +1393,33 @@ function spOpen(sp, rp){
     const jam = Math.min(70, (H === 'BB' ? X3[V] * 2.8 : H === 'SB' ? X3[V] * 2.3 : x * 2.4) * Math.pow(12 / eff, 0.4) * (1 - rp * 0.6));
     if (H === 'BB'){ strat = valueThenCall([{a:'jam', to:jam}], Math.max(jam, call * 0.7), 1.8, null, ORDER_PUSH); keys = ['jam','call','fold']; }
     else { strat = layered(ORDER_PUSH, [{a:'jam', to:jam}], 1.8); keys = ['jam','fold']; }
-    lesson = `At ${r1(eff)}bb there is no room to 3-bet and fold, so re-jam about ${Math.round(jam)}% of hands over the ${V} open.` +
-      (H === 'BB' ? ` You're getting a good price (about ${odds}% equity needed to call), so some hands just call and see a flop.` : '');
+    lesson = `No room to 3-bet/fold: re-jam about ${Math.round(jam)}%.` +
+      (H === 'BB' ? ` Some hands just call (need ~${odds}%).` : '');
   } else if (eff <= 22){
     const jam = Math.min(60, x * (oop ? 2 : 2.2) * (1 - rp * 0.5));
     const callTo = H === 'BB' ? Math.max(call, jam) : jam + (H === 'SB' ? 1 : 3);
     strat = valueThenCall([{a:'jam', to:jam}], callTo, 1.8, null, ORDER_PUSH);
     if (H !== 'BB') override(strat, ['AA','KK'], 'call', 0.2);
     keys = ['jam','call','fold'];
-    lesson = `With ${r1(eff)}bb, re-jamming about ${Math.round(jam)}% is the main weapon: it wins the ${fmt(pot)}bb pot often and denies equity. ` +
-      (H === 'BB' ? `The big blind also defends by calling (about ${odds}% equity needed).` : 'A few premiums flat to trap, and some suited hands call in position.');
+    lesson = `Re-jam about ${Math.round(jam)}% to take the ${fmt(pot)}bb pot. ` +
+      (H === 'BB' ? `Also call some (need ~${odds}%).` : 'A few premiums flat to trap.');
   } else if (eff <= 35){
     const callTo = H === 'BB' ? call : x * 1.6 + (call - x) * 0.7;
     strat = valueThenCall([{a:'3b', to:x * 0.45}, {a:'jam', to:x * 1.6}], callTo, 1.8);
     override(strat, ['A5s','A4s','A3s'], '3b', 0.25);
     keys = ['jam','3b','call','fold'];
-    lesson = `Around ${r1(eff)}bb, 3-bet small with premiums and some suited-ace bluffs, and jam medium-strong hands (TT, AJ, KQ) that don't want to face a 4-bet. ` +
-      (H === 'BB' ? `Call wide from the big blind — you need about ${odds}% equity.` : oop ? 'Flat rarely from the small blind.' : 'Flat a few playable hands in position.');
+    lesson = `3-bet small with premiums and suited-ace bluffs; jam TT/AJ/KQ. ` +
+      (H === 'BB' ? `Call wide (need ~${odds}%).` : oop ? 'Rarely flat from the SB.' : 'Flat a few hands in position.');
   } else {
     strat = valueThenCall([{a:'3b', to:x}], call, 1.8);
     override(strat, ['A5s','A4s','A3s'], '3b', H === 'BB' ? 0.45 : 0.35);
     if (H === 'BB') override(strat, ['K9s','Q9s','J9s','76s','65s'], '3b', 0.2);
     keys = ['3b','call','fold'];
-    lesson = `Deep at ${r1(eff)}bb, 3-bet about ${Math.round(x)}% (value plus suited-ace bluffs) to ${size3}bb${oop ? ', sized up because you are out of position' : ''}, and ` +
-      (H === 'BB' ? `defend wide by calling — you close the action and need about ${odds}% equity.` : oop ? 'flat very little from the small blind.' : `flat about ${Math.round(call - x)}% in position.`);
+    lesson = `3-bet about ${Math.round(x)}% to ${size3}bb (value + suited aces), ` +
+      (H === 'BB' ? `call wide (need ~${odds}%).` : oop ? 'flat very little.' : `flat about ${Math.round(call - x)}%.`);
   }
-  if (c) lesson += ` With ${c} caller${c > 1 ? 's' : ''} already in, flatting gets tighter and 3-bets (squeezes) gain from the dead money.`;
-  if (z >= 3) lesson += ` A ${z}bb open usually means a stronger range, so everything tightens.`;
+  if (c) lesson += ` ${c} caller${c > 1 ? 's' : ''} in: flat tighter, squeeze more.`;
+  if (z >= 3) lesson += ` Big ${z}bb open: tighten up.`;
   const actions = [{k:'fold'}];
   if (keys.includes('call')) actions.push({k:'call', size:`${callCost}bb`});
   if (keys.includes('3b')) actions.push({k:'3b', size:`${size3}bb`});
@@ -1383,10 +1445,10 @@ function sp3B(sp, rp){
   const vTight = vBlind ? 1 : ({UTG:0.88, UTG1:0.9, UTG2:0.92, HJ:0.96}[V] || 1);
   const m = clamp(0.8 + 0.07 * pIdx(H), 0.8, 1.25) * clamp(Math.pow(ideal / y, 0.6), 0.6, 1.2) * (1 - rp * 0.8) * vTight;
   const popNote = vBlind
-    ? ' Blinds at these stakes 3-bet for value far more often than as a bluff, so 4-bet for value and keep bluffs to a few suited aces.'
+    ? ' Blind 3-bets here are mostly value.'
     : ['UTG','UTG1','UTG2','HJ'].includes(V)
-      ? ` A 3-bet from the ${V} behind you is usually a strong range at these stakes, so fold a little more than against a late-position 3-bettor.`
-      : ' Late-position 3-bets are somewhat wider, but at these stakes they are still mostly value.';
+      ? ` ${V} 3-bets are strong here: fold a bit more.`
+      : ' Late 3-bets are wider but still mostly value.';
   const cost = r1(y - z);
   const pot = potOf(t);
   const odds = Math.round(cost / (pot + cost) * 100);
@@ -1396,28 +1458,28 @@ function sp3B(sp, rp){
     // at 10-15bb you only raise hands that are happy to go all-in, so every one of them jams over a 3-bet
     strat = layered(ORDER_PUSH, [{a:'jam', to:110}], 1.5, elig);
     keys = ['jam','fold'];
-    lesson = `At ${r1(eff)}bb you only raise hands that are happy to go all-in, so jam all of them over a 3-bet. There is nothing to fold and flatting leaves you with no room after the flop.`;
+    lesson = `Jam every hand you opened. No room to flat.`;
   } else if (eff >= 55){
     strat = valueThenCall([{a:'4b', to:9 * m}], (heroIP ? 50 : 36) * m, 3, elig);
     override(strat, ['AA','KK','QQ','AKs'], '4b', 1);
     override(strat, ['AKo'], '4b', 0.7);
     override(strat, ['A5s','A4s'], '4b', 0.3);
     keys = ['4b','call','fold'];
-    lesson = `Deep at ${r1(eff)}bb, 4-bet small to ${size4}bb for value plus a few suited-wheel-ace bluffs — don't jam. ${heroIP ? 'You have position, so call a healthy chunk' : 'You are out of position, so call less'}: it costs ${cost}bb to win ${fmt(pot)}bb (about ${odds}% equity needed).`;
+    lesson = `4-bet to ${size4}bb for value plus a few wheel aces; don't jam. ${heroIP ? 'Call plenty in position' : 'Call less out of position'} (need ~${odds}%).`;
   } else if (eff >= 30){
     strat = valueThenCall([{a:'4b', to:5 * m}, {a:'jam', to:17 * m}], (heroIP ? 46 : 34) * m, 3, elig);
     override(strat, ['A5s','A4s'], '4b', 0.3);
     keys = ['jam','4b','call','fold'];
-    lesson = `At ${r1(eff)}bb, the very best hands can 4-bet small, but hands like TT–JJ and AQ often jam instead so they aren't pushed off their equity. ${heroIP ? 'In position you flat a good number of suited hands and pairs.' : 'Out of position, flat less.'}`;
+    lesson = `Best hands 4-bet small; TT–JJ and AQ jam. ${heroIP ? 'Flat suited hands and pairs in position.' : 'Flat less out of position.'}`;
   } else {
     if (eff < 24){
       strat = layered(ORDER_PUSH, [{a:'jam', to:48 * m}], 3, elig);
       keys = ['jam','fold'];
-      lesson = `At ${r1(eff)}bb there is no room to 4-bet and fold, so it is jam or fold. Jam about ${Math.round(48 * m)}% of your opening range and fold the rest. Flatting leaves awkward stacks after the flop.`;
+      lesson = `Jam or fold: jam about ${Math.round(48 * m)}% of your opens.`;
     } else {
       strat = valueThenCall([{a:'jam', to:42 * m}], 47 * m, 3, elig, ORDER_PUSH);
       keys = ['jam','call','fold'];
-      lesson = `Under 30bb there is no room to 4-bet and fold, so it's mostly jam or fold. You continue with about ${Math.round(42 * m)}% of your opening range.`;
+      lesson = `Mostly jam or fold: continue with about ${Math.round(42 * m)}% of your opens.`;
     }
   }
   const actions = [{k:'fold'}];
@@ -1426,7 +1488,7 @@ function sp3B(sp, rp){
   if (keys.includes('jam')) actions.push({k:'jam', size:`${r1(eff)}bb`});
   return {title:`${H} open vs ${V} 3-bet, ${r1(eff)}bb`, short:`${H} vs ${V} 3-bet · ${r1(eff)}bb`, kind:'vs 3-bet', table:t,
     situation:`You open the ${H} to ${z}bb and the ${V} 3-bets to ${y}bb. ${r1(eff)}bb effective.`,
-    lesson:lesson + popNote + ' Only hands you would have opened are shown.', actions, strat:finalize(strat, keys), restricted:true};
+    lesson:lesson + popNote, actions, strat:finalize(strat, keys), restricted:true};
 }
 
 const JAM_RANGE = {UTG:12, UTG1:13, UTG2:14, HJ:17, CO:23, BU:31, SB:45};
@@ -1455,9 +1517,9 @@ function spJam(sp, rp){
     const share = Math.round(rangeShare(B.strat, ['call']) * 100);
     return {title:`${H} vs ${V} jam, ${r1(J)}bb`, short:`${H} vs ${V} jam · ${r1(J)}bb`, kind:'vs jam', table:t, chart:{kind:'cj', d, hero:H, vill:V},
       situation:`The ${V} goes all-in for ${r1(J)}bb and it's on you in the ${H}${S < J ? ` — you have ${r1(S)}bb, so you're covered` : ''}.`,
-      lesson:`${D.label} chart: call about ${share}% of hands against a ${V} jam. You call ${cost}bb to win about ${fmt(pot)}bb, so you need roughly ${Math.round(req * 100)}% equity. Players at these stakes jam tighter than game-theory ranges, with more value and fewer bluffs, so these calls are tighter than a push/fold calculator shows. Against a known maniac, call wider.` +
-        (H === 'SB' ? ' The big blind still has to act behind you, which tightens the call.' : '') +
-        (covered && rp > 0.05 ? ' You are covered, so busting here costs extra at this stage.' : ''),
+      lesson:`${D.label} chart: call about ${share}%. Need ~${Math.round(req * 100)}% (${cost}bb to win ${fmt(pot)}bb). The pool jams tight, so call tighter than a calculator; wider vs maniacs.` +
+        (H === 'SB' ? ' BB still to act: tighten.' : '') +
+        (covered && rp > 0.05 ? ' You are covered: busting costs extra now.' : ''),
       actions:[{k:'fold'},{k:'call', size:`${cost}bb`}], strat:finalize(B.strat, ['call','fold'])};
   }
   let pct = jr * clamp(2.35 - 2.6 * req, 0.2, 1.6) * Math.pow(0.82, behind) * Math.pow(0.55, c);
@@ -1466,10 +1528,10 @@ function spJam(sp, rp){
   const strat = layered(ORDER_VALUE, [{a:'call', to:pct}], 1.8);
   return {title:`${H} vs ${V} jam, ${r1(J)}bb`, short:`${H} vs ${V} jam · ${r1(J)}bb`, kind:'vs jam', table:t,
     situation:`The ${V} goes all-in for ${r1(J)}bb${c ? `, the ${callers.join(' and ')} call${c > 1 ? '' : 's'},` : ''} and it's on you in the ${H}${S < J ? ` — you have ${r1(S)}bb, so you're covered` : ''}.`,
-    lesson:`You call ${cost}bb to win about ${fmt(pot)}bb, so you need roughly ${Math.round(req * 100)}% equity. A ${r1(J)}bb jam from the ${V} is around the top ${Math.round(jr)}% of hands, so you call about ${Math.round(pct)}%.` +
-      (behind ? ` ${behind} player${behind > 1 ? 's' : ''} still to act behind you, which tightens the call.` : '') +
-      (c ? ' A caller in between means you face a stronger combined range — only premiums continue.' : '') +
-      (covered && rp > 0.05 ? ' You are covered, so busting here costs extra at this stage.' : ''),
+    lesson:`Need ~${Math.round(req * 100)}% (${cost}bb to win ${fmt(pot)}bb). ${V} jams ~top ${Math.round(jr)}%; call about ${Math.round(pct)}%.` +
+      (behind ? ` ${behind} still to act: tighten.` : '') +
+      (c ? ' Caller in between: premiums only.' : '') +
+      (covered && rp > 0.05 ? ' You are covered: busting costs extra now.' : ''),
     actions:[{k:'fold'},{k:'call', size:`${cost}bb`}], strat:finalize(strat, ['call','fold'])};
 }
 
@@ -1491,7 +1553,7 @@ function spOpenJam(sp, rp){
   const strat = layered(ORDER_VALUE, [{a:'call', to:frac * 100}], 3, openRangeMap(H, S));
   return {title:`${H} open vs ${V} jam, ${r1(J)}bb`, short:`${H} vs ${V} re-jam · ${r1(J)}bb`, kind:'vs re-jam', table:t,
     situation:`You open the ${H} to ${z}bb and the ${V} moves all-in for ${r1(J)}bb.`,
-    lesson:`You call ${cost}bb more to win ${fmt(z + eff + dead)}bb, so you need about ${Math.round(req * 100)}% equity. Against a ${V} re-jam you continue with about ${Math.round(frac * 100)}% of your opening range. Only hands you would have opened are shown.`,
+    lesson:`Need ~${Math.round(req * 100)}% (${cost}bb to win ${fmt(z + eff + dead)}bb). Continue with about ${Math.round(frac * 100)}% of your opens.`,
     actions:[{k:'fold'},{k:'call', size:`${cost}bb`}], strat:finalize(strat, ['call','fold']), restricted:true};
 }
 
@@ -1743,10 +1805,10 @@ function describeHand(hole, board){
    villain's betting range, so facing big turn/river bets you fold more. */
 const PX = {vShare:{flop:0.68, turn:0.74, river:0.86}, riverThin:0.55, sizeUp:{flop:0, turn:0.08, river:0.08}, mdf:{flop:0.72, turn:0.6, river:0.45}};
 const PX_NOTE = {
-  cbet:' Micro-stakes note: the flop is played close to balanced. Against a player who never folds, cut the pure bluffs and bet bigger with value.',
-  vcbet:' Micro-stakes note: many players c-bet small on autopilot, so defend at about the normal rate here. The bigger folds come on the turn and river.',
-  barrel:' Micro-stakes note: the pool calls turns too often, so this range carries fewer pure bluffs and more thin value than a solver would use. Keep barrelling draws with real equity and give up with air.',
-  rcall:' Micro-stakes note: river bets at these stakes are under-bluffed, especially big ones, so this range folds more than the minimum-defence number suggests. Hero-calls need a specific read.'
+  cbet:' Vs calling stations: fewer bluffs, bigger value.',
+  vcbet:' Small autopilot c-bets: defend normally, fold more later.',
+  barrel:' The pool overcalls turns: fewer bluffs, more thin value.',
+  rcall:' Micro river bets are under-bluffed: fold more than MDF.'
 };
 function betStrategy(T, ids, myW, oppW, street, o){
   const eq = equityVs(T, oppW, street), oe = equityVs(T, myW, street);
@@ -1881,7 +1943,7 @@ function solvePost(sp){
     const b = betStrategy(T, ids, floorW(ids, R.aggW), R.calW, 'flop', {...o, ip:aggIP, spr:behind / pot});
     st = {check:b.check, bet:b.small, big:b.big}; facing = null;
     situation = `${pre} Flop ${boardTxt(board.slice(0, 3))}, pot ${fmt(pot)}bb. ${heroIP ? `The ${cal} checks to you.` : 'You act first.'}`;
-    lesson = `On this ${b.tx.desc} flop your range has about ${pct(b.RA)}% equity against the ${cal}'s calling range${b.nutMe > b.nutOpp + 0.02 ? ' and more of the very strong hands' : b.nutOpp > b.nutMe + 0.02 ? ', but they have more of the very strong hands' : ''}. So the range bets about ${pct(b.F)}% of the time, ${b.B > 0.55 ? 'mostly big (75%) with a polarized range: strong hands plus draws' : b.B < 0.35 ? 'mostly small (33%) with a wide, merged range' : 'split between small and big sizes'}. ${heroIP ? 'Position lets you bet more often.' : 'Out of position you check more to protect your checking range.'}`;
+    lesson = `${b.tx.desc ? b.tx.desc[0].toUpperCase() + b.tx.desc.slice(1) + ' flop' : 'This flop'}: your range has ~${pct(b.RA)}% equity${b.nutMe > b.nutOpp + 0.02 ? ' and more nuts' : b.nutOpp > b.nutMe + 0.02 ? ', but they have more nuts' : ''}. Bet ~${pct(b.F)}%, ${b.B > 0.55 ? 'mostly big (polar)' : b.B < 0.35 ? 'mostly small (merged)' : 'mixed sizes'}. ${heroIP ? 'In position, bet more.' : 'Out of position, check more.'}`;
     st.stats = b;
   } else if (sp.dec === 'vcbet'){
     T = T1; ids = ids1; heroW = R.calW;
@@ -1892,7 +1954,7 @@ function solvePost(sp){
     const f = facingStrategy(T, ids, floorW(ids, R.calW), bw, 'flop', {...o, ip:!aggIP, s, canRaise:behind > villBet * 1.5});
     st = {fold:f.fold, call:f.call, raise:f.raise}; facing = f;
     situation = `${pre} Flop ${boardTxt(board.slice(0, 3))}, pot ${fmt(pot)}bb. ${heroIP ? 'The' : 'You check, and the'} ${agg} bets ${Math.round(s * 100)}% (${fmt(villBet)}bb).`;
-    lesson = `A ${Math.round(s * 100)}% bet asks for ${pct(f.req)}% equity, and you should defend around ${pct(f.mdf)}% so they can't bluff any two cards. On this ${f.tx.desc} flop their c-bet range bets about ${pct(vb.F)}% overall. Raises are strong hands plus the best draws; calls are pairs and decent draws${heroIP ? ', and position lets you float a little wider' : ''}.`;
+    lesson = `Need ${pct(f.req)}% equity; defend ~${pct(f.mdf)}%. Raise strong hands and top draws, call pairs and decent draws${heroIP ? '; float a bit wider in position' : ''}.`;
   } else {
     // flop: aggressor bets, caller calls
     const vb = betStrategy(T1, ids1, R.aggW, R.calW, 'flop', {...o, ip:aggIP, spr:behind / pot});
@@ -1909,7 +1971,7 @@ function solvePost(sp){
       const b = betStrategy(T, ids, floorW(ids, aggW2), calW2, 'turn', {...o, ip:aggIP, spr:behind / pot});
       st = {check:b.check, bet:b.small, big:b.big}; st.stats = b;
       situation = `${pre} ${flopLine} Turn ${cardTxt(board[3])}, pot ${fmt(pot)}bb. ${heroIP ? `The ${cal} checks to you.` : 'You act first.'}`;
-      lesson = `After a flop bet and call, their range is stronger and your range is thinner. On this turn your betting range has about ${pct(b.RA)}% equity versus their calls, so you keep betting about ${pct(b.F)}% — ${b.B > 0.5 ? 'mostly big, with strong made hands and draws that picked up equity' : 'mostly half-pot, with value and some good-equity bluffs'}. Hands with showdown value but no improvement usually check.`;
+      lesson = `Their range got stronger. Keep betting ~${pct(b.F)}%, ${b.B > 0.5 ? 'mostly big: strong hands and improved draws' : 'mostly half-pot: value and good-equity bluffs'}. Unimproved showdown hands check.`;
     } else {
       // turn: aggressor barrels 75%, caller calls
       const vt = betStrategy(T2, ids2, aggW2, calW2, 'turn', {...o, ip:aggIP, spr:behind / pot});
@@ -1927,7 +1989,7 @@ function solvePost(sp){
       const f = facingStrategy(T, ids, floorW(ids, calW3), bw, 'river', {...o, ip:!aggIP, s, canRaise:behind > villBet * 1.5});
       st = {fold:f.fold, call:f.call, raise:f.raise}; facing = f;
       situation = `${pre} ${flopLine} Turn ${cardTxt(board[3])}: they bet ${Math.round(s2 * 100)}% and you call. River ${cardTxt(board[4])}, pot ${fmt(pot)}bb: ${heroIP ? 'the' : 'you check and the'} ${agg} bets ${villBet >= behind ? 'all-in' : Math.round(s * 100) + '%'} (${fmt(villBet)}bb).`;
-      lesson = `A ${Math.round(s * 100)}% river bet needs ${pct(f.req)}% equity to call. Their betting range is value hands plus bluffs (mostly missed draws), so hands that beat their bluffs can call. Your range after calling two streets is capped, so you call about ${pct(wavg(ids, calW3, new Float32Array(1326).map((_, i) => f.call[i] + f.raise[i])))}% of it.`;
+      lesson = `Need ${pct(f.req)}% to call. Call hands that beat their missed draws: about ${pct(wavg(ids, calW3, new Float32Array(1326).map((_, i) => f.call[i] + f.raise[i])))}% of your range.`;
     }
   }
   lesson += PX_NOTE[sp.dec];
@@ -2505,11 +2567,11 @@ function gSpot(){
   const eff = Math.min(sp.stack, sp.vstack || sp.stack);
   if (sp.scen === 'open' && sp.open >= 0.75 * eff){
     sp.scen = 'jam'; sp.jam = Math.min(sp.open, sp.vstack);
-    routed = `A ${sp.open}bb raise puts in most of the effective stack, so it's treated as an all-in.`;
+    routed = `${sp.open}bb is most of the stack: treated as an all-in.`;
   }
   if (sp.scen === '3b' && sp.threeb && sp.threeb >= 0.75 * eff){
     sp.scen = 'ojam'; sp.jam = Math.min(sp.threeb, sp.vstack);
-    routed = `A ${sp.threeb}bb 3-bet puts in most of the effective stack, so it's treated as a re-jam.`;
+    routed = `${sp.threeb}bb is most of the stack: treated as a re-jam.`;
   }
   return {sp, routed};
 }
@@ -2587,8 +2649,7 @@ function renderGInputs(){
   if ((G.scen === 'open' || G.scen === 'jam') && room){
     h += `<div class="fld"><span class="fl">Callers before you</span><div class="chips">${chipRow('callers', [0,1,2], G.callers, v => v > room)}</div></div>`;
   }
-  if (!['jam','ojam','3b'].includes(G.scen) || G.scen === '3b') h += `<p class="hint">Stacks left blank use the average stack.</p>`;
-  else h += `<p class="hint">The all-in amount is the jammer's stack. Blank uses the average stack.</p>`;
+  h += `<p class="hint">Blank stacks use the average.</p>`;
   sub.innerHTML = h;
 }
 
@@ -2634,7 +2695,7 @@ function gCompute(){
   if (!e || !e.f){
     recHTML += `<div class="rec" style="margin-top:14px"><div class="handbox">${cards}</div><div>
       <div class="verdict" style="color:var(--a-fold)">Fold</div>
-      <p class="tip">${esc(G.hand)} isn't in a normal ${esc(G.hero)} opening range at this stack, so there's no standard line against aggression. Folding is the safe default.</p></div></div>`;
+      <p class="tip">Not in your ${esc(G.hero)} opening range here.</p></div></div>`;
     stickyTxt = 'Fold'; vc = 'var(--a-fold)';
   } else {
     const f = e.f;
@@ -2642,19 +2703,19 @@ function gCompute(){
     const top = order[0], tf = f[top];
     const size = act(top).size ? `<small>${esc(act(top).size)}</small>` : '';
     let head, tip;
-    if (tf >= 0.95){ head = `${esc(lbl(top))} ${size}`; tip = `Clear ${lbl(top).toLowerCase()} — no need to mix.`; }
+    if (tf >= 0.95){ head = `${esc(lbl(top))} ${size}`; tip = ''; }
     else {
       const second = order[1];
       head = tf >= 0.65 ? `Mostly ${esc(lbl(top))} ${size}` : `${esc(lbl(top))} or ${esc(lbl(second))}`;
       const secs = Math.round(tf * 60);
-      tip = `Close spot — both lines are fine. To mix it, glance at your clock's seconds: 0–${secs - 1} → ${lbl(top).toLowerCase()}, ${secs}–59 → ${lbl(second).toLowerCase()}${order[2] ? ' (or the smaller options)' : ''}.`;
+      tip = `Close. Mix by clock seconds: 0–${secs - 1} ${lbl(top).toLowerCase()}, else ${lbl(second).toLowerCase()}.`;
     }
     const bar = ACT_ORDER.filter(k => f[k] > 0 && keys.includes(k)).map(k => `<i style="width:${f[k] * 100}%;background:${ACT[k].color}"></i>`).join('');
     const legend = order.map(k => `<span style="--c:${ACT[k].color}">${esc(lbl(k))}${act(k).size ? ' ' + esc(act(k).size) : ''} ${Math.round(f[k] * 100)}%</span>`).join('');
     recHTML += `<div class="rec" style="margin-top:14px"><div class="handbox">${cards}</div><div style="min-width:0">
       <div class="verdict" style="color:${ACT[top].color}">${head}</div>
       <div class="mixbar" aria-hidden="true">${bar}</div><div class="mixlbl">${legend}</div>
-      <p class="tip">${esc(tip)}</p></div></div>`;
+      ${tip ? `<p class="tip">${esc(tip)}</p>` : ''}</div></div>`;
     stickyTxt = tf >= 0.95 ? `${lbl(top)}${act(top).size ? ' ' + act(top).size : ''}` : `${tf >= 0.65 ? 'Mostly ' : 'Mix: '}${lbl(top)} ${Math.round(tf * 100)}%`;
     vc = ACT[top].color;
   }
@@ -2675,21 +2736,21 @@ function gCompute(){
   for (const h in b.strat){ const x = b.strat[h]; if (!x.f) continue; for (const k of keys) sum[k] += combos(h) * x.w * x.f[k]; }
   $('gSum').innerHTML = [...keys].sort((x, y) => ACT_ORDER.indexOf(x) - ACT_ORDER.indexOf(y))
     .map(k => `<div class="sum" style="--ac:${ACT[k].color}"><b>${esc(lbl(k))}</b><span>${Math.round(sum[k] / 1326 * 100)}%</span></div>`).join('');
-  $('gLegend').textContent = `${b.restricted ? 'Grey hands are not in your opening range. ' : ''}Percentages are shares of all starting hands. Tap any hand to make it yours.`;
+  $('gLegend').textContent = `${b.restricted ? 'Grey = not in your opening range. ' : ''}Tap a hand to pick it.`;
 
   // explanation
   const S0 = numOr(G.stack, 25), A0 = numOr(G.avg, 30), ratio = S0 / A0;
   const pctA = Math.round(ratio * 100);
-  const stackNote = ratio < 0.6 ? `You're short at ${pctA}% of average. Blinds and antes hurt more now, so take good spots to get your stack in rather than waiting for premiums.`
-    : ratio < 0.85 ? `You're a bit below average (${pctA}%). Avoid bleeding chips with loose flats; prefer clear raises, jams and folds.`
-    : ratio <= 1.3 ? `Your stack is close to average (${pctA}%).`
-    : ratio <= 1.8 ? `You're above average (${pctA}%). You can apply pressure to stacks you cover.`
-    : `You're a big stack at ${pctA}% of average. Pressure medium stacks, but avoid marginal all-ins with other big stacks.`;
+  const stackNote = ratio < 0.6 ? `Short (${pctA}% of avg): get it in with good spots.`
+    : ratio < 0.85 ? `Below avg (${pctA}%): prefer raise, jam or fold over loose flats.`
+    : ratio <= 1.3 ? ''
+    : ratio <= 1.8 ? `Above avg (${pctA}%): pressure stacks you cover.`
+    : `Big stack (${pctA}%): pressure medium stacks.`;
   why.innerHTML = `<h3 style="margin:0 0 10px">Why</h3><p>${esc(b.lesson)}</p>` +
     (b.handNote ? `<p><b>${esc(b.handNote({hand:G.hand}))}</b></p>` : '') +
     (routed ? `<p class="warn">${esc(routed)}</p>` : '') +
-    `<p class="muted">${esc(STAGES[G.stage].note)}</p><p class="muted">${esc(stackNote)}</p>` +
-    `<p class="muted" style="font-size:13px">${b.chart && b.chart.kind === 'course' ? 'This spot comes from your course charts (see the Charts tab).' : b.chart ? 'This spot comes from the micro-stakes chart book (see the Charts tab).' : 'This spot is outside the chart book (callers, limpers, a 3-bet or a very short stack), so it uses an equity-based model.'} Stage changes are simple ICM approximations, not solver output. Adjust for reads: tighten against nits, widen against loose players.</p>`;
+    `<p class="muted">${esc(STAGES[G.stage].note)}${stackNote ? ' ' + esc(stackNote) : ''}</p>` +
+    `<p class="muted" style="font-size:13px">Source: ${b.chart && b.chart.kind === 'course' ? 'course charts' : b.chart ? 'chart book' : 'equity model'}. Not solver output.</p>`;
 }
 
 /* ---------- live guide: postflop ---------- */
@@ -2748,11 +2809,11 @@ function renderGPost(){
   h += opts.length ? `<div class="fld"><span class="fl">${who}</span><div class="chips pos">${chipRow('pvill', opts, G.pvill)}</div></div>`
     : `<p class="warn">No valid opponent seat for a ${G.hero} ${G.pt === 'srp' ? 'single-raised pot' : '3-bet pot'} in this role. Change your position or the decision.</p>`;
   if (G.dec === 'vcbet') h += `<div class="fld"><span class="fl">Their bet (% of pot)</span><div class="chips">${chipRow('pbet', [25,33,50,66,75,100,125], G.pbet)}</div></div>`;
-  if (G.dec === 'rcall') h += `<div class="fld"><span class="fl">Their river bet (% of pot)</span><div class="chips">${chipRow('pbet', [33,50,75,100,125,150], G.pbet)}</div><p class="hint">Assumes they bet the flop small and the turn 75%, and you called both.</p></div>`;
+  if (G.dec === 'rcall') h += `<div class="fld"><span class="fl">Their river bet (% of pot)</span><div class="chips">${chipRow('pbet', [33,50,75,100,125,150], G.pbet)}</div><p class="hint">Assumes small flop bet, 75% turn, you called both.</p></div>`;
   if (G.dec === 'barrel') h += `<div class="fld"><span class="fl">Your flop bet</span><div class="chips">${chipRow('flopSize', [['small','Small (33%)'],['big','Big (75%)']], G.flopSize)}</div></div>`;
   h += `</div>`;
   h += `<div id="gSlots" class="slotsrow"></div>
-    <div class="fld"><label for="gCardsTxt">Or type the cards</label><input id="gCardsTxt" class="cardtxt" placeholder="AhKd  Ks7d2c 9h" autocomplete="off" spellcheck="false"><p class="hint" id="gCardsHint">Your two cards first, then the board. Tap a slot, then a card below.</p></div>
+    <div class="fld"><label for="gCardsTxt">Or type the cards</label><input id="gCardsTxt" class="cardtxt" placeholder="AhKd  Ks7d2c 9h" autocomplete="off" spellcheck="false"><p class="hint" id="gCardsHint">Your cards, then the board.</p></div>
     <div class="picker" id="gPicker"></div>
     <button class="btn ghost" id="gClear" style="align-self:flex-start">Clear cards</button>`;
   $('gPost').innerHTML = h;
@@ -2804,7 +2865,7 @@ function gComputePost(){
     recHTML += `<div class="rec" style="margin-top:14px"><div class="handbox">${cardsH}</div><div style="min-width:0">
       <div class="boardrow">${boardH}</div><p class="handdesc">You have ${esc(desc)}.</p>
       <div class="verdict" style="color:var(--muted);font-size:30px">Off the usual line</div>
-      <p class="tip">Most players wouldn't reach this spot with ${esc(C.cls)} — it's usually ${b.post && DECS[G.dec].heroAgg ? 'played differently' : 'folded or raised'} on an earlier street, so there's no modelled answer. Use the chart for the closest hands.</p></div></div>`;
+      <p class="tip">${esc(C.cls)} rarely gets here, so there's no modelled answer.</p></div></div>`;
     stickyTxt = 'No modelled line'; vc = 'var(--muted)';
   } else {
     const f = cf.f;
@@ -2812,12 +2873,12 @@ function gComputePost(){
     const top = order[0], tf = f[top];
     const size = act(top).size ? `<small>${esc(act(top).size)}</small>` : '';
     let head, tip;
-    if (tf >= 0.95){ head = `${esc(lbl(top))} ${size}`; tip = `Clear ${lbl(top).toLowerCase()} — no need to mix.`; }
+    if (tf >= 0.95){ head = `${esc(lbl(top))} ${size}`; tip = ''; }
     else {
       const second = order[1];
       head = tf >= 0.65 ? `Mostly ${esc(lbl(top))} ${size}` : `${esc(lbl(top))} or ${esc(lbl(second))}`;
       const secs = Math.round(tf * 60);
-      tip = `Close spot — both lines are fine. To mix it, glance at your clock's seconds: 0–${secs - 1} → ${lbl(top).toLowerCase()}, ${secs}–59 → ${lbl(second).toLowerCase()}.`;
+      tip = `Close. Mix by clock seconds: 0–${secs - 1} ${lbl(top).toLowerCase()}, else ${lbl(second).toLowerCase()}.`;
     }
     const bar = ACT_ORDER.filter(k => f[k] > 0 && keys.includes(k)).map(k => `<i style="width:${f[k] * 100}%;background:${ACT[k].color}"></i>`).join('');
     const legend = order.map(k => `<span style="--c:${ACT[k].color}">${esc(lbl(k))}${act(k).size ? ' ' + esc(act(k).size) : ''} ${Math.round(f[k] * 100)}%</span>`).join('');
@@ -2825,7 +2886,7 @@ function gComputePost(){
       <div class="boardrow">${boardH}</div><p class="handdesc">You have ${esc(desc)}. Equity vs their range ≈ ${Math.round(cf.eq * 100)}%.</p>
       <div class="verdict" style="color:${ACT[top].color}">${head}</div>
       <div class="mixbar" aria-hidden="true">${bar}</div><div class="mixlbl">${legend}</div>
-      <p class="tip">${esc(tip)}</p>${cf.inRange ? '' : `<p class="warn" style="margin-top:8px">Unusual line: ${esc(C.cls)} is normally played differently earlier (for example ${DECS[G.dec].heroAgg ? 'checked' : G.pt === 'srp' ? '3-bet or folded preflop' : '4-bet or folded'}), so treat this as a rough answer.</p>`}</div></div>`;
+      ${tip ? `<p class="tip">${esc(tip)}</p>` : ''}${cf.inRange ? '' : `<p class="warn" style="margin-top:8px">Unusual line for ${esc(C.cls)}: rough answer.</p>`}</div></div>`;
     stickyTxt = tf >= 0.95 ? `${lbl(top)}${act(top).size ? ' ' + act(top).size : ''}` : `${tf >= 0.65 ? 'Mostly ' : 'Mix: '}${lbl(top)} ${Math.round(tf * 100)}%`;
     vc = ACT[top].color;
   }
@@ -2844,10 +2905,10 @@ function gComputePost(){
   for (const h in b.strat){ const x = b.strat[h]; if (!x.f) continue; for (const k of keys) sum[k] += combos(h) * x.w * x.f[k]; }
   $('gSum').innerHTML = [...keys].sort((x, y) => ACT_ORDER.indexOf(x) - ACT_ORDER.indexOf(y))
     .map(k => `<div class="sum" style="--ac:${ACT[k].color}"><b>${esc(lbl(k))}</b><span>${Math.round(sum[k] / b.sumDen * 100)}%</span></div>`).join('');
-  $('gLegend').textContent = 'Share of your range on this line. Grey hands left the range earlier or are blocked by the board. Colours average all suit combos; your exact cards give the answer above. Tap a hand to use it.';
+  $('gLegend').textContent = 'Grey = out of range or blocked. Tap a hand to pick it.';
   why.innerHTML = `<h3 style="margin:0 0 10px">Why</h3><p>${esc(b.lesson)}</p>` +
     `<p class="muted">${esc(STAGES[G.stage].note)}</p>` +
-    `<p class="muted" style="font-size:13px">Postflop advice comes from an equity model of both ranges on this exact line (preflop ranges, then who bet and called on each street). It's a solid baseline, not solver output — adjust for reads, especially against players who rarely bluff.</p>`;
+    `<p class="muted" style="font-size:13px">Source: range equity model. Not solver output.</p>`;
 }
 function initGuidePost(){
   const gin = $('gIn');
@@ -2901,9 +2962,11 @@ function setMode(m){
   $('tabTrainer').setAttribute('aria-selected', m === 'trainer');
   $('tabCharts').setAttribute('aria-selected', m === 'charts');
   $('tabGuide').setAttribute('aria-selected', m === 'guide');
+  $('tabReview').setAttribute('aria-selected', m === 'review');
   if (m !== 'trainer') stopTimer();
   if (m === 'guide'){ renderGInputs(); gCompute(); }
   else if (m === 'charts') renderCharts();
+  else if (m === 'review') renderReview();
   else if (S.view === 'table' && cur() && !cur().answer) startTimer();
   window.scrollTo({top:0});
 }
@@ -2929,16 +2992,16 @@ function initGuide(){
   hin.value = G.hand;
   hin.addEventListener('input', () => {
     const p = parseHand(hin.value);
-    if (!p){ $('gHandHint').textContent = hin.value.trim() ? 'Try a format like AKs, QJo, 77 or AhKd.' : 'Type it, or tap a hand in the chart.'; return; }
+    if (!p){ $('gHandHint').textContent = hin.value.trim() ? 'Use AKs, QJo, 77 or AhKd.' : 'Or tap the chart.'; return; }
     G.hand = p.hand; G.suits = p.suits || null;
-    $('gHandHint').textContent = p.guessed ? 'Read as offsuit — add s for suited.' : 'Type it, or tap a hand in the chart.';
+    $('gHandHint').textContent = p.guessed ? 'Read as offsuit — add s for suited.' : 'Or tap the chart.';
     gCompute();
   });
   hin.addEventListener('focus', () => hin.select());
   $('gMx').addEventListener('click', ev => {
     if (G.street === 'post') return;
     const c = ev.target.closest('.cell'); if (!c) return;
-    G.hand = c.dataset.h; G.suits = null; hin.value = G.hand; $('gHandHint').textContent = 'Type it, or tap a hand in the chart.';
+    G.hand = c.dataset.h; G.suits = null; hin.value = G.hand; $('gHandHint').textContent = 'Or tap the chart.';
     gCompute();
   });
 }
@@ -3313,13 +3376,222 @@ document.addEventListener('keydown', e => {
   else if (e.key === '?'){ openPop('kbdPop'); }
 });
 
+/* ---------- hand check: screenshot review via /api/analyze (Gemini) ---------- */
+const RV = {img:null, mime:null, preview:null, busy:false, res:null, model:null, err:null, stage:(store.reviewStage || 'mid')};
+const RV_STREETS = ['preflop','flop','turn','river'];
+const vColor = v => (VERDICT[v] || VERDICT.good).color;
+const vLabel = v => (VERDICT[v] || {label:v}).label;
+const cardOk = c => /^[AKQJT2-9][shdc]$/.test(c);
+function normCard(c){
+  c = String(c || '').trim().replace(/^10/, 'T').replace(/[♠]/, 's').replace(/[♥]/, 'h').replace(/[♦]/, 'd').replace(/[♣]/, 'c');
+  return c.length === 2 ? c[0].toUpperCase() + c[1].toLowerCase() : '';
+}
+function miniCard(c){ c = normCard(c); return cardOk(c) ? `<span class="mc" style="background:${SUIT_BG[c[1]]}">${c[0]}${SUIT[c[1]]}</span>` : `<span class="mc" style="background:var(--muted)">?</span>`; }
+
+// downscale big screenshots so they upload fast and stay under the size limit
+function loadImage(file){
+  return new Promise((ok, bad) => {
+    if (!file || !/^image\//.test(file.type)) return bad(new Error('Pick an image file (PNG, JPG or WebP).'));
+    const url = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => {
+      const max = 2000, sc = Math.min(1, max / Math.max(im.width, im.height));
+      const small = file.size < 1.5e6 && sc === 1 && /png|jpe?g|webp/.test(file.type);
+      let dataUrl, mime;
+      if (small){
+        const fr = new FileReader();
+        fr.onload = () => { URL.revokeObjectURL(url); ok({dataUrl:fr.result, mime:file.type === 'image/jpg' ? 'image/jpeg' : file.type}); };
+        fr.onerror = () => bad(new Error('Could not read the file.'));
+        fr.readAsDataURL(file); return;
+      }
+      const cv = document.createElement('canvas'); cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      dataUrl = cv.toDataURL('image/jpeg', 0.9); mime = 'image/jpeg';
+      URL.revokeObjectURL(url); ok({dataUrl, mime});
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); bad(new Error('Could not open that image.')); };
+    im.src = url;
+  });
+}
+async function setReviewImage(file){
+  try {
+    const {dataUrl, mime} = await loadImage(file);
+    RV.preview = dataUrl; RV.mime = mime; RV.img = dataUrl.split(',')[1]; RV.err = null;
+  } catch (e){ RV.err = e.message; }
+  renderReviewInput(); renderReviewOut();
+}
+
+/* ---- map the AI reading onto the app's own preflop engine ---- */
+function chartCheck(R){
+  const hero = R.heroPos, S0 = +R.heroStackBB;
+  if (!POS.includes(hero) || !(S0 > 0)) return null;
+  const cards = (R.heroCards || []).map(normCard);
+  if (cards.length !== 2 || !cards.every(cardOk)) return null;
+  const hp = parseHand(cards.join('')); if (!hp) return null;
+  const pre = (R.streets || []).find(x => x.street === 'preflop'); if (!pre) return null;
+  const acts = (pre.actions || []).filter(a => POS.includes(a.pos));
+  const hi = acts.findIndex(a => a.hero || a.pos === hero); if (hi < 0) return null;
+  const prior = acts.slice(0, hi).filter(a => a.act !== 'fold' && a.act !== 'check');
+  const ha = acts[hi];
+  const eff = Math.min(S0, +R.effStackBB > 0 ? +R.effStackBB : S0);
+  const sp = {stage:RV.stage, stack:r1(S0), avg:r1(S0), hero};
+  const aggr = prior.filter(a => a.act === 'raise' || a.act === 'allin' || a.act === 'bet');
+  const isAllin = a => a.act === 'allin' || (+a.toBB > 0 && +a.toBB >= 0.85 * eff);
+  const limps = prior.filter(a => a.act === 'limp' || a.act === 'call');
+  let label;
+  if (!aggr.length && !limps.length){ if (hero === 'BB') return null; sp.scen = 'rfi'; label = `${hero} first in`; }
+  else if (!aggr.length){ sp.scen = 'limp'; sp.vill = limps[0].pos; sp.limpers = Math.min(3, limps.length); sp.vstack = r1(eff); label = `${hero} vs limp`; }
+  else if (aggr.length === 1){
+    const r = aggr[0]; const ri = prior.indexOf(r);
+    const callers = prior.slice(ri + 1).filter(a => a.act === 'call').length;
+    if (prior.slice(0, ri).some(a => a.act === 'limp' || a.act === 'call')) return null; // limp-raise spots are outside the engine
+    sp.vill = r.pos; sp.vstack = r1(eff); sp.callers = Math.min(2, callers);
+    if (isAllin(r)){ sp.scen = 'jam'; sp.jam = r1(Math.min(+r.toBB || eff, S0 * 10)); label = `${hero} vs ${r.pos} all-in`; }
+    else { sp.scen = 'open'; sp.open = +r.toBB > 1 ? r1(+r.toBB) : 2.2; label = `${hero} vs ${r.pos} open`; }
+  } else return null;
+  if (POS.indexOf(sp.vill) >= POS.indexOf(hero)) return null;
+  // what did hero do?
+  const heroKey = (scen, a) => {
+    if (a.act === 'fold') return 'fold';
+    if (a.act === 'check') return 'check';
+    if (a.act === 'limp') return scen === 'rfi' ? 'limp' : 'call';
+    if (a.act === 'call') return 'call';
+    if (isAllin(a)) return 'jam';
+    return scen === 'open' ? '3b' : 'raise';
+  };
+  let key = heroKey(sp.scen, ha);
+  let b; try { b = solveSpot(sp); } catch (e){ return null; }
+  const keys = b.actions.map(a => a.k);
+  if (key === 'jam' && !keys.includes('jam') && keys.includes('3b')) key = '3b';
+  if (key === '3b' && !keys.includes('3b') && keys.includes('jam')) key = 'jam';
+  if (key === 'raise' && !keys.includes('raise') && keys.includes('jam')) key = 'jam';
+  const e = b.strat[hp.hand];
+  const f = e && e.f ? e.f : {fold:1};
+  const g = grade(f, key);
+  const best = Object.keys(f).filter(k => f[k] > 0).sort((x, y) => f[y] - f[x]);
+  const lbl = k => (b.actions.find(a => a.k === k) || {}).label || (ACT[k] || {label:k}).label;
+  return {sp, hand:hp.hand, suits:hp.suits, label, played:lbl(key), playedKey:key, best:best.map(k => `${lbl(k)} ${Math.round(f[k] * 100)}%`).join(' / '), verdict:g.verdict, lesson:b.lesson};
+}
+function openInSpotReview(c){
+  const sp = c.sp;
+  Object.assign(G, {street:'pre', stage:sp.stage, stack:sp.stack, avg:sp.avg, hero:sp.hero, scen:sp.scen, hand:c.hand, suits:c.suits || null});
+  if (sp.vill) G.vill = sp.vill;
+  if (sp.vstack) G.vstack = sp.vstack;
+  if (sp.open) G.open = sp.open;
+  if (sp.limpers) G.limpers = sp.limpers;
+  if (sp.callers != null) G.callers = sp.callers;
+  if (sp.jam) G.jam = sp.jam;
+  const hin = $('gHand'); if (hin) hin.value = c.hand;
+  setMode('guide');
+}
+
+/* ---- rendering ---- */
+function renderReviewInput(){
+  const d = $('rDrop');
+  d.innerHTML = RV.preview
+    ? `<img src="${RV.preview}" alt="Your screenshot"><button class="x" id="rClear" aria-label="Remove image">✕</button>`
+    : `<div><b>Tap to choose a screenshot</b><span>or drop / paste it here (Ctrl+V)</span></div>`;
+  const x = $('rClear'); if (x) x.onclick = ev => { ev.stopPropagation(); RV.img = RV.preview = null; renderReviewInput(); };
+  $('rStage').innerHTML = Object.entries(STAGES).map(([k, v]) => `<button data-rs="${k}" aria-pressed="${RV.stage === k}">${v.label}</button>`).join('');
+  const go = $('rGo'); go.disabled = !RV.img || RV.busy; go.textContent = RV.busy ? 'Analyzing…' : 'Analyze hand';
+  const rec = store.reviews || [];
+  $('rRecentBox').innerHTML = rec.length ? `<p class="kicker" style="margin-bottom:6px">Recent checks</p><ul class="r-recent">${rec.map((r, i) =>
+    `<li><button data-ri="${i}">${(r.result.heroCards || []).map(miniCard).join('')}<span>${esc(r.result.heroPos || '?')} · ${esc((r.result.summary || '').slice(0, 38))}${(r.result.summary || '').length > 38 ? '…' : ''}</span><small>${esc(r.when)}</small></button></li>`).join('')}</ul>` : '';
+}
+function renderReviewOut(){
+  const out = $('rOut');
+  if (RV.busy){ out.innerHTML = `<section class="panel"><div class="r-load"><i class="spin"></i>Reading the hand… this takes 5–20 seconds.</div></section>`; return; }
+  if (RV.err){ out.innerHTML = `<section class="panel"><h2>Couldn't check this hand</h2><p class="warn" style="margin-top:8px">${esc(RV.err)}</p></section>`; return; }
+  const R = RV.res;
+  if (!R){
+    out.innerHTML = `<section class="panel"><h2>How it works</h2><div class="why" style="margin-top:10px">
+      <p>1. Screenshot a finished hand: the table, the replayer or the hand history.</p>
+      <p>2. Upload it and tap <b>Analyze hand</b>.</p>
+      <p>3. You get each decision graded, the better play, and lessons for next time.</p>
+      <p class="muted">The preflop decision is also checked against this app's charts.</p></div></section>`;
+    return;
+  }
+  if (R.readable === false){ out.innerHTML = `<section class="panel"><h2>Couldn't read this image</h2><p class="warn" style="margin-top:8px">${esc(R.problem || 'Try a clearer screenshot of the whole table or hand history.')}</p></section>`; return; }
+  const cards = (R.heroCards || []).map(normCard);
+  const cardsH = cards.length === 2 && cards.every(cardOk) ? cards.map(c => cardHTML(c[0], c[1])).join('') : '';
+  const decs = R.decisions || [];
+  const worst = ['mistake','inaccuracy','good','best'].find(v => decs.some(d => d.verdict === v)) || 'good';
+  const meta = [
+    R.heroPos && `<span>Seat <b>${esc(R.heroPos)}</b></span>`,
+    +R.heroStackBB > 0 && `<span>Stack <b>${r1(+R.heroStackBB)}bb</b></span>`,
+    +R.effStackBB > 0 && `<span>Effective <b>${r1(+R.effStackBB)}bb</b></span>`,
+    R.blinds && `<span>Blinds <b>${esc(R.blinds)}</b></span>`,
+    R.players && `<span><b>${+R.players}</b> players</span>`
+  ].filter(Boolean).join('');
+  const board = (R.board || []).map(normCard).filter(cardOk);
+  let h = `<section class="panel"><div class="r-hand">${cardsH ? `<div class="handbox">${cardsH}</div>` : ''}<div style="min-width:0">
+      <div class="r-meta">${meta}</div>${board.length ? `<div class="boardrow" style="margin-top:8px">${board.map(miniCard).join('')}</div>` : ''}</div></div>
+    <p class="r-sum" style="color:${vColor(worst)}">${esc(R.summary || '')}</p></section>`;
+  if (decs.length) h += `<section class="panel"><h2 style="margin-bottom:6px">Your decisions</h2>${decs.map(d => {
+      const same = String(d.better || '').trim().toLowerCase() === String(d.played || '').trim().toLowerCase();
+      return `<div class="r-dec"><span class="pill" style="--vc:${vColor(d.verdict)}">${esc(vLabel(d.verdict))}</span>
+        <div><div class="st">${esc(d.street || '')}${d.spot ? ' · ' + esc(d.spot) : ''}</div>
+        <div class="pl">${same || d.verdict === 'best' ? `<b>${esc(d.played)}</b>` : `<s>${esc(d.played)}</s> → <b>${esc(d.better)}</b>`}</div></div>
+        <p class="wy">${esc(d.why || '')}</p></div>`; }).join('')}</section>`;
+  const cc = chartCheck(R);
+  if (cc) h += `<section class="panel"><p class="kicker">Chart check · preflop</p><div class="r-chart" style="margin-top:8px">
+      <span class="pill" style="--vc:${vColor(cc.verdict)}">${esc(vLabel(cc.verdict))}</span>
+      <span>${esc(cc.label)}, ${esc(cc.hand)}: you <b>${esc(cc.played)}</b>. Chart: <b>${esc(cc.best)}</b></span>
+      <button class="btn ghost" id="rOpenSpot">Open in Spot review</button></div>
+      <p class="hint" style="margin-top:8px">${esc(cc.lesson)}</p></section>`;
+  if ((R.lessons || []).length) h += `<section class="panel"><h2 style="margin-bottom:10px">For next time</h2><ul class="r-lessons">${R.lessons.map(l => `<li>${esc(l)}</li>`).join('')}</ul></section>`;
+  const streets = (R.streets || []).filter(s => (s.actions || []).length);
+  if (streets.length) h += `<section class="panel"><p class="kicker" style="margin-bottom:8px">What the AI read</p><div class="r-line">${streets.map(s =>
+      `<div><b>${esc(s.street)}</b> ${s.actions.map(a => `${a.hero || a.pos === R.heroPos ? '<b>' : ''}${esc(a.pos)} ${esc(a.act)}${+a.toBB > 0 ? ' ' + r1(+a.toBB) : ''}${a.hero || a.pos === R.heroPos ? '</b>' : ''}`).join(', ')}</div>`).join('')}</div>
+      <p class="hint" style="margin-top:10px">Reading: ${esc(R.confidence || '?')} confidence${(R.unclear || []).length ? ` · unclear: ${esc(R.unclear.join(', '))}` : ''}. If it misread something, add it in the notes box and analyze again.</p></section>`;
+  out.innerHTML = h;
+  const ob = $('rOpenSpot'); if (ob) ob.onclick = () => openInSpotReview(cc);
+}
+function renderReview(){ renderReviewInput(); renderReviewOut(); }
+
+async function analyzeHand(){
+  if (!RV.img || RV.busy) return;
+  RV.busy = true; RV.err = null; RV.res = null; renderReview();
+  const ctx = [`Stage: ${STAGES[RV.stage].label}`, $('rCtx').value.trim()].filter(Boolean).join('. ');
+  try {
+    const r = await fetch('/api/analyze', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({image:RV.img, mime:RV.mime, context:ctx})});
+    let data = null; try { data = await r.json(); } catch (e){}
+    if (!r.ok || !data || !data.result) throw new Error((data && data.error) || (r.status === 404 ? 'The analysis service is not deployed yet (api/analyze.js missing).' : `Server error (${r.status}).`));
+    RV.res = data.result; RV.model = data.model;
+    if (RV.res.readable !== false){
+      const d = new Date();
+      store.reviews = [{when:`${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`, result:RV.res}, ...(store.reviews || [])].slice(0, 8);
+      save();
+    }
+  } catch (e){ RV.err = e.message === 'Failed to fetch' ? 'No connection to the server. Check your internet and try again.' : e.message; }
+  RV.busy = false; renderReview();
+}
+function initReview(){
+  $('tabReview').onclick = () => setMode('review');
+  const file = $('rFile'), drop = $('rDrop');
+  drop.addEventListener('click', () => file.click());
+  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); file.click(); } });
+  file.addEventListener('change', () => { if (file.files[0]) setReviewImage(file.files[0]); file.value = ''; });
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) setReviewImage(f); });
+  document.addEventListener('paste', e => {
+    if (store.mode !== 'review') return;
+    const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith('image/'));
+    if (it){ e.preventDefault(); setReviewImage(it.getAsFile()); }
+  });
+  $('rStage').addEventListener('click', e => { const b = e.target.closest('[data-rs]'); if (!b) return; RV.stage = b.dataset.rs; store.reviewStage = RV.stage; save(); renderReview(); });
+  $('rGo').onclick = analyzeHand;
+  $('rRecentBox').addEventListener('click', e => { const b = e.target.closest('[data-ri]'); if (!b) return; RV.res = store.reviews[+b.dataset.ri].result; RV.err = null; renderReviewOut(); $('rOut').scrollIntoView({behavior:'smooth', block:'start'}); });
+}
+
 applyTheme();
 setSrc(store.src === 'course' ? 'course' : 'book');
 startPack('quick');
 initGuide();
 initGuidePost();
 initCharts();
-setMode(['guide','charts'].includes(store.mode) ? store.mode : 'trainer');
+initReview();
+setMode(['guide','charts','review'].includes(store.mode) ? store.mode : 'trainer');
 </script>
 </body>
 </html>
