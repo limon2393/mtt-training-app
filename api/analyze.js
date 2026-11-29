@@ -26,7 +26,7 @@ const SCHEMA = {
     heroCards: { type: 'ARRAY', items: S('Card like "Ah", "Td"'), description: "Hero's two hole cards" },
     heroStackBB: N('Hero stack in big blinds at the start of the hand'),
     effStackBB: N('Effective stack in big blinds vs the main opponent'),
-    board: { type: 'ARRAY', items: S('Card like "Ks"'), description: 'Board cards in order, empty if none' },
+    board: { type: 'ARRAY', items: S('Card like "Ks"'), description: 'Board cards read LEFT TO RIGHT exactly as shown: [flop1, flop2, flop3, turn, river]. Empty if no flop.' },
     streets: {
       type: 'ARRAY',
       items: {
@@ -79,11 +79,12 @@ function prompt(ctx) {
   return `You are a poker MTT coach for micro and low stakes. The image is a screenshot of a finished No-Limit Hold'em tournament hand (a table, a replayer, or a text hand history).
 
 1. Read it carefully: hero's cards, positions, stacks, blinds/ante, every action and the board. Convert all amounts to big blinds.
-2. Name seats by distance from the button, using only: BU, CO, HJ, UTG2, UTG1, UTG, plus SB and BB. Example: at 6-handed the first seat is UTG2; at 9-handed the seat after UTG is UTG1, then UTG2.
-3. Grade every hero decision against sound micro-stakes MTT strategy (chipEV early, ICM pressure near the bubble and at final tables; the pool calls too much preflop, under-bluffs big river bets, and jams tight).
+2. Board order: community cards are always dealt and shown LEFT TO RIGHT. The three leftmost cards are the flop, the 4th card from the left is the turn, the 5th (rightmost) is the river. Never read the board right to left. If the image also shows cards per street (e.g. Flop / Turn / River columns in a replayer or hand history), use those to confirm which card came on which street.
+3. Name seats by distance from the button, using only: BU, CO, HJ, UTG2, UTG1, UTG, plus SB and BB. Example: at 6-handed the first seat is UTG2; at 9-handed the seat after UTG is UTG1, then UTG2.
+4. Grade every hero decision against sound micro-stakes MTT strategy (chipEV early, ICM pressure near the bubble and at final tables; the pool calls too much preflop, under-bluffs big river bets, and jams tight).
    best = top play, good = fine alternative, inaccuracy = small leak, mistake = clear error.
-4. Be very brief. Plain words, no jargon walls.
-5. If you cannot read something, say so in "unclear" and lower confidence. Never invent cards. If it is not a poker hand, set readable=false.
+5. Be very brief. Plain words, no jargon walls.
+6. If you cannot read something, say so in "unclear" and lower confidence. Never invent cards. If it is not a poker hand, set readable=false.
 ${ctx ? `\nExtra context from the player (trust it over guesses): ${ctx}` : ''}`;
 }
 
