@@ -3500,7 +3500,7 @@ function renderReviewInput(){
 function renderReviewOut(){
   const out = $('rOut');
   if (RV.busy){ out.innerHTML = `<section class="panel"><div class="r-load"><i class="spin"></i>Reading the hand… this takes 5–20 seconds.</div></section>`; return; }
-  if (RV.err){ out.innerHTML = `<section class="panel"><h2>Couldn't check this hand</h2><p class="warn" style="margin-top:8px">${esc(RV.err)}</p></section>`; return; }
+  if (RV.err){ out.innerHTML = `<section class="panel"><h2>Couldn't check this hand</h2><p class="warn" style="margin-top:8px">${esc(RV.err)}</p>${RV.img ? '<button class="btn primary" id="rRetry" style="margin-top:12px">Try again</button>' : ''}</section>`; const rt = $('rRetry'); if (rt) rt.onclick = analyzeHand; return; }
   const R = RV.res;
   if (!R){
     out.innerHTML = `<section class="panel"><h2>How it works</h2><div class="why" style="margin-top:10px">
@@ -3555,7 +3555,7 @@ async function analyzeHand(){
   try {
     const r = await fetch('/api/analyze', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({image:RV.img, mime:RV.mime, context:ctx})});
     let data = null; try { data = await r.json(); } catch (e){}
-    if (!r.ok || !data || !data.result) throw new Error((data && data.error) || (r.status === 404 ? 'The analysis service is not deployed yet (api/analyze.js missing).' : r.status === 504 ? 'The server timed out. Tap Analyze again; if it keeps happening, crop the screenshot.' : `Server error (${r.status}).`));
+    if (!r.ok || !data || !data.result) throw new Error((data && data.error) || (r.status === 404 ? 'The analysis service is not deployed yet (api/analyze.js missing).' : r.status === 504 ? 'The server timed out. Tap Analyze again; if it keeps happening, crop the screenshot.' : r.status === 503 ? "Google's free AI is busy right now. Wait a minute and try again." : `Server error (${r.status}).`));
     RV.res = data.result; RV.model = data.model;
     if (RV.res.readable !== false){
       const d = new Date();
