@@ -2,9 +2,12 @@
 // (free tier) and returns a structured review as JSON.
 // Setup: add GEMINI_API_KEY in Vercel -> Project -> Settings -> Environment Variables.
 // Optional: GEMINI_MODEL to pin a model (otherwise the list below is tried in order).
+// Each attempt gets its own time limit so the whole call finishes inside 60 seconds.
 
-const MODELS = (process.env.GEMINI_MODEL || 'gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite,gemini-2.5-flash')
+const MODELS = (process.env.GEMINI_MODEL || 'gemini-3.8-flash,gemini-3.5-flash-lite,gemini-2.5-flash')
   .split(',').map(s => s.trim()).filter(Boolean);
+const BUDGET_MS = 50_000;   // stay under Vercel's 60s limit
+const PER_CALL_MS = 28_000; // one slow model can't eat the whole budget
 const MAX_B64 = 4_000_000; // ~3MB image; Vercel's request limit is 4.5MB
 const POSITIONS = ['UTG', 'UTG1', 'UTG2', 'HJ', 'CO', 'BU', 'SB', 'BB'];
 const VERDICTS = ['best', 'good', 'inaccuracy', 'mistake'];
@@ -84,12 +87,18 @@ function prompt(ctx) {
 ${ctx ? `\nExtra context from the player (trust it over guesses): ${ctx}` : ''}`;
 }
 
-async function callGemini(model, key, body) {
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify(body)
-  });
+async function callGemini(model, key, body, ms) {
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), ms);
+  let r;
+  try {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body),
+      signal: ac.signal
+    });
+  } finally { clearTimeout(timer); }
   const text = await r.text();
   let data = null; try { data = JSON.parse(text); } catch (e) {}
   return { status: r.status, data, text };
@@ -120,13 +129,29 @@ async function handler(req, res) {
 
   const gBody = {
     contents: [{ role: 'user', parts: [{ text: prompt(ctx) }, { inline_data: { mime_type: m === 'image/jpg' ? 'image/jpeg' : m, data: image } }] }],
-    generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseSchema: SCHEMA, maxOutputTokens: 4096 }
+    generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseSchema: SCHEMA, maxOutputTokens: 4096, thinkingConfig: { thinkingLevel: 'low' } }
   };
 
+  const t0 = Date.now();
   let lastErr = 'The AI service did not answer.', lastStatus = 502;
   for (const model of MODELS) {
+    const left = BUDGET_MS - (Date.now() - t0);
+    if (left < 6000) break;
     let r;
-    try { r = await callGemini(model, key, gBody); } catch (e) { lastErr = 'Could not reach the AI service.'; continue; }
+    try { r = await callGemini(model, key, gBody, Math.min(PER_CALL_MS, left)); }
+    catch (e) {
+      if (e.name === 'AbortError') { lastErr = 'The AI took too long. Try again, or crop the screenshot to the table and action.'; lastStatus = 504; }
+      else lastErr = 'Could not reach the AI service.';
+      continue;
+    }
+    // older/other models may not accept the thinking setting: retry once without it
+    if (r.status === 400 && /thinking/i.test(r.text) && gBody.generationConfig.thinkingConfig) {
+      delete gBody.generationConfig.thinkingConfig;
+      const left2 = BUDGET_MS - (Date.now() - t0);
+      if (left2 < 6000) break;
+      try { r = await callGemini(model, key, gBody, Math.min(PER_CALL_MS, left2)); }
+      catch (e) { lastErr = e.name === 'AbortError' ? 'The AI took too long. Try again.' : 'Could not reach the AI service.'; lastStatus = e.name === 'AbortError' ? 504 : 502; continue; }
+    }
     if (r.status === 200) {
       const out = readJSON(r.data);
       if (out) return res.status(200).json({ model, result: out });

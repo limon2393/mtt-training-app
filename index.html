@@ -3555,7 +3555,7 @@ async function analyzeHand(){
   try {
     const r = await fetch('/api/analyze', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({image:RV.img, mime:RV.mime, context:ctx})});
     let data = null; try { data = await r.json(); } catch (e){}
-    if (!r.ok || !data || !data.result) throw new Error((data && data.error) || (r.status === 404 ? 'The analysis service is not deployed yet (api/analyze.js missing).' : `Server error (${r.status}).`));
+    if (!r.ok || !data || !data.result) throw new Error((data && data.error) || (r.status === 404 ? 'The analysis service is not deployed yet (api/analyze.js missing).' : r.status === 504 ? 'The server timed out. Tap Analyze again; if it keeps happening, crop the screenshot.' : `Server error (${r.status}).`));
     RV.res = data.result; RV.model = data.model;
     if (RV.res.readable !== false){
       const d = new Date();
