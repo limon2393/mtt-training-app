@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Poker MTT Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/config.js"></script>
+<script>document.documentElement.removeAttribute('data-auth');</script>
+<style>
+.ad{max-width:1280px;margin:0 auto;padding:18px 20px 40px;display:flex;flex-direction:column;gap:18px}
+.ad-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ad-top h1{margin:0;font-size:24px;margin-right:auto}
+.ad-top .hint{margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi small{display:block;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.kpi b{display:block;font-family:var(--cond);font-size:40px;line-height:1.1;margin-top:4px}
+.kpi span{font-size:13px;color:var(--muted)}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--best);margin-right:6px;box-shadow:0 0 0 0 color-mix(in srgb,var(--best) 60%,transparent);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.charts2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.chart h2{margin:0 0 2px;font-size:17px}
+.chart .hint{margin:0 0 10px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid line{stroke:var(--line);stroke-width:1}
+.chart .ax text{fill:var(--muted);font:12px var(--sans)}
+.chart .bar{fill:var(--a-raise)}
+.chart .hit{fill:transparent;cursor:default}
+.chart .hit:hover + .bar,.chart g.col:hover .bar{fill:color-mix(in srgb,var(--a-raise) 78%,var(--text))}
+.chart .lbl{fill:var(--text);font:600 12px var(--sans)}
+.tip{position:fixed;pointer-events:none;background:var(--text);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;transition:opacity .1s;z-index:50;white-space:nowrap}
+.tip.on{opacity:1}
+.ad-users .bar2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.ad-users h2{margin:0;font-size:17px;margin-right:auto}
+.ad-users input[type=search]{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);width:min(260px,100%)}
+.ad-users label{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600}
+.ut{width:100%;border-collapse:collapse;font-size:14px}
+.ut th{text-align:left;color:var(--muted);font-weight:600;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ut td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ut td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ut th.n{text-align:right}
+.who b{display:block}
+.who small{color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:6px}
+.dot.on{background:var(--best)}
+.wrapx{overflow-x:auto}
+.ad-msg{max-width:440px;margin:12vh auto;text-align:center}
+.ad-login{max-width:380px;margin:8vh auto;display:flex;flex-direction:column;gap:12px}
+.ad-login input{font:inherit;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--text)}
+@media (max-width:860px){ .charts2{grid-template-columns:1fr} .ad{padding:12px} .ut .hide-s{display:none} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">♠</div><span>MTT Trainer <b>Admin</b></span></div>
+  <a class="btn ghost" href="./" style="text-decoration:none">Open app</a>
+  <button class="btn ghost" id="adOut" hidden>Log out</button>
+</header>
+<main id="ad"></main>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

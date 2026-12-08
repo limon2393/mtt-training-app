@@ -183,7 +183,9 @@ async function analyzeHand(){
   RV.busy = true; RV.err = null; RV.res = null; renderReview();
   const ctx = [`Stage: ${STAGES[RV.stage].label}`, $('rCtx').value.trim()].filter(Boolean).join('. ');
   try {
-    const r = await fetch('/api/analyze', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({image:RV.img, mime:RV.mime, context:ctx})});
+    const headers = {'content-type':'application/json'};
+    if (typeof AUTH !== 'undefined' && AUTH.sb){ const {data} = await AUTH.sb.auth.getSession(); if (data.session) headers.authorization = 'Bearer ' + data.session.access_token; }
+    const r = await fetch('/api/analyze', {method:'POST', headers, body:JSON.stringify({image:RV.img, mime:RV.mime, context:ctx})});
     let data = null; try { data = await r.json(); } catch (e){}
     if (!r.ok || !data || !data.result) throw new Error((data && data.error) || (r.status === 404 ? 'The analysis service is not deployed yet (api/analyze.js missing).' : r.status === 504 ? 'The server timed out. Tap Analyze again; if it keeps happening, crop the screenshot.' : r.status === 503 ? "Google's free AI is busy right now. Wait a minute and try again." : `Server error (${r.status}).`));
     RV.res = data.result; RV.model = data.model;

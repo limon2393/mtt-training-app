@@ -19,7 +19,7 @@ TEMPLATES.drill = {name:'Chart drill', build:solveSpot, gen:r => drillParams(r)}
 const STORE_KEY = 'pokerquiz.v2';
 let store = {solved:0, scoreSum:0, days:[], saved:[], recent:[], guide:null, mode:'trainer', settings:{timer:true, secs:30, theme:'system'}};
 try { const raw = localStorage.getItem(STORE_KEY); if (raw) store = Object.assign(store, JSON.parse(raw)); } catch (e) {}
-const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} };
+const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} if (window.onStoreSaved) window.onStoreSaved(); };
 function streakDays(){
   const set = new Set(store.days); let n = 0; const d = new Date();
   if (!set.has(todayKey())) d.setDate(d.getDate() - 1);

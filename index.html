@@ -8,8 +8,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<script src="js/config.js"></script>
 </head>
 <body data-mode="trainer">
+<div id="authGate" class="auth-gate"></div>
 <header class="topbar">
   <button class="icon-btn" id="menuBtn" aria-label="Open menu">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -27,6 +29,7 @@
     <input id="search" type="search" placeholder="Search training packs">
   </label>
   <div class="streak" id="streak" title="Days in a row with at least one solved spot">🔥 0</div>
+  <button class="acct-btn" id="acctBtn" hidden aria-label="Account"></button>
 </header>
 
 <main class="learn" id="learn" aria-label="Learn">
@@ -182,6 +185,9 @@
     <button class="btn primary" style="margin-top:18px;width:100%" data-close>Got it</button>
   </div>
 </div>
+<div class="pop" id="acctPop">
+  <div class="sheet acct-sheet" role="dialog" aria-modal="true" aria-label="Account"><div id="acctBody"></div></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="js/core.js"></script>
@@ -201,6 +207,8 @@
 <script src="js/progress.js"></script>
 <script src="js/path.js"></script>
 <script src="js/hhimport.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

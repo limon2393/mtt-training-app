@@ -10,3 +10,4 @@ initLearn();
 initHH();
 const firstVisit = !store.visited; store.visited = true; save();
 setMode(firstVisit && !store.solved ? 'learn' : ['guide','charts','review','learn'].includes(store.mode) ? store.mode : 'trainer');
+initAuth();
