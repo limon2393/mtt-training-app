@@ -329,6 +329,10 @@ function postValid(sp){
   return sp.cal !== 'BB' && pIdx(sp.agg) > pIdx(sp.cal);
 }
 function solvePost(sp){
+  const b = solvePostBase(sp);
+  return sp.prof && !b.invalid ? applyProfile(b, sp) : b;
+}
+function solvePostBase(sp){
   const rp = (STAGES[sp.stage] || STAGES.early).rp;
   const D = DECS[sp.dec];
   const board = sp.board.map(x => typeof x === 'number' ? x : cardId(x));

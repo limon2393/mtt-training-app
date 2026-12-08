@@ -313,6 +313,28 @@ function sp3B(sp, rp){
   const pot = potOf(t);
   const odds = Math.round(cost / (pot + cost) * 100);
   const size4 = r1(y * (heroIP ? 2.2 : 2.5));
+  // chart book: open, then facing a 3-bet (26bb+)
+  const d3 = depthFor(eff);
+  const B3 = eff >= 26 && (d3 === '100' || d3 === '50' || d3 === '30') ? bookStrat('v3', d3, H, V) : null;
+  if (B3){
+    for (const h in B3.strat) B3.strat[h].w = elig[h] || 0;
+    const mm = clamp(Math.pow(ideal / y, 0.6), 0.6, 1.2) * (1 - rp * 0.8);
+    if (mm < 0.97){ tighten(B3.strat, ['call'], clamp((1 - mm) * 1.2, 0, 0.5), ORDER_OPEN); tighten(B3.strat, ['4b','jam'], clamp((1 - mm) * 0.6, 0, 0.4), ORDER_VALUE); }
+    const D = DEPTHS[d3];
+    const acts = [{k:'fold'}];
+    if (B3.acts.includes('call')) acts.push({k:'call', size:`${cost}bb`});
+    if (B3.acts.includes('4b')) acts.push({k:'4b', size:`${size4}bb`});
+    if (B3.acts.includes('jam')) acts.push({k:'jam', size:`${r1(eff)}bb`});
+    const ks = acts.map(a => a.k);
+    const V3_TIP = {
+      '100':`Micro 3-bets are value-heavy. 4-bet to ${size4}bb with QQ+/AK (plus a few wheel aces), flat pairs and suited broadways (need ~${odds}%), fold the rest.`,
+      '50':`4-bet small with QQ+/AK, jam JJ–TT and AQ, flat pairs and suited broadways.`,
+      '30':'Mostly jam or fold. Flat only a few pairs and suited hands.'};
+    return {title:`${H} open vs ${V} 3-bet, ${r1(eff)}bb`, short:`${H} vs ${V} 3-bet · ${r1(eff)}bb`, kind:'vs 3-bet', table:t, chart:{kind:'v3', d:d3, hero:H, vill:V},
+      situation:`You open the ${H} to ${z}bb and the ${V} 3-bets to ${y}bb. ${r1(eff)}bb effective.`,
+      lesson:`${D.label} chart: ${shareTxt(B3.strat, ks)}. ${V3_TIP[d3]}${popNote}${mm < 0.97 ? ' Bigger 3-bet or stage pressure: weakest continues cut.' : ''}`,
+      actions:acts, strat:finalize(B3.strat, ks), restricted:true};
+  }
   let strat, keys, lesson;
   if (eff <= 16.5){
     // at 10-15bb you only raise hands that are happy to go all-in, so every one of them jams over a 3-bet
@@ -419,7 +441,14 @@ function spOpenJam(sp, rp){
 
 function solveSpot(sp){
   const rp = (STAGES[sp.stage] || STAGES.early).rp;
-  return ({rfi:spRFI, limp:spLimp, open:spOpen, jam:spJam, '3b':sp3B, ojam:spOpenJam})[sp.scen](sp, rp);
+  let b = ({rfi:spRFI, limp:spLimp, open:spOpen, jam:spJam, '3b':sp3B, ojam:spOpenJam})[sp.scen](sp, rp);
+  // exact all-in maths when a tournament context (ICM payouts and/or bounties) is set
+  const m = sp.ctx ? applyTourney(b, sp) : null;
+  if (m) b = m;
+  // villain profile: the math path already used it for the villain's range
+  else if (sp.prof) b = applyProfile(b, sp);
+  if (sp.prof && b.table && !(b.table.prof)) b.table = Object.assign({}, b.table, {prof:{type:sp.prof, seats:profSeats(b, sp)}});
+  return b;
 }
 
 /* extra quiz spot types, built from the same engine */

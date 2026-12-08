@@ -44,11 +44,11 @@ const BOOK = {
       SB:  [['raise','66+, A8s+, A5s-A4s, KTs+, QJs, ATo+, KJo+'], ['limp', SB_LIMP_DEEP]]
     },
     vs:{
-      'BB>EP':[['3b','QQ+, AKs, AKo'], ['call','22+, A2s+, K9s+, Q9s+, J9s+, T8s+, 97s+, 86s+, 75s+, 65s, 54s, AJo+, KQo']],
-      'BB>MP':[['3b','JJ+, AQs+, AKo'], ['call','22+, A2s+, K7s+, Q8s+, J8s+, T8s+, 97s+, 86s+, 75s+, 64s+, 54s, ATo+, KJo+, QJo']],
-      'BB>CO':[['3b','TT+, AJs+, KQs, AQo+, A5s@50, A4s@50'], ['call','22+, A2s+, K4s+, Q6s+, J7s+, T7s+, 96s+, 85s+, 74s+, 64s+, 53s+, A8o+, KTo+, QTo+, JTo, T9o']],
-      'BB>BU':[['3b','99+, ATs+, KJs+, AJo+, KQo, A5s-A4s'], ['call','22+, A2s+, K2s+, Q4s+, J6s+, T6s+, 95s+, 85s+, 74s+, 63s+, 53s+, 43s, A2o+, K8o+, Q9o+, J9o+, T8o+, 98o, 87o']],
-      'BB>SB':[['3b','88+, A9s+, KTs+, QJs, ATo+, KJo+, A5s-A3s'], ['call','22+, A2s+, K2s+, Q2s+, J4s+, T6s+, 95s+, 84s+, 74s+, 63s+, 52s+, 43s, A2o+, K5o+, Q8o+, J8o+, T8o+, 97o+, 87o, 76o']],
+      'BB>EP':[['3b','QQ+, AKs, AKo'], ['call','22+, A2s+, K7s+, Q8s+, J8s+, T8s+, 97s+, 86s+, 75s+, 64s+, 54s, ATo+, KJo+, QJo']],
+      'BB>MP':[['3b','JJ+, AQs+, AKo'], ['call','22+, A2s+, K5s+, Q7s+, J7s+, T7s+, 96s+, 85s+, 74s+, 64s+, 53s+, A8o+, KTo+, QTo+, JTo']],
+      'BB>CO':[['3b','TT+, AJs+, KQs, AQo+, A5s@50, A4s@50'], ['call','22+, A2s+, K2s+, Q4s+, J6s+, T6s+, 95s+, 85s+, 74s+, 63s+, 53s+, 43s, A5o+, K9o+, Q9o+, J9o+, T9o, 98o']],
+      'BB>BU':[['3b','99+, ATs+, KJs+, AJo+, KQo, A5s-A4s'], ['call','22+, A2s+, K2s+, Q2s+, J4s+, T5s+, 95s+, 84s+, 73s+, 63s+, 52s+, 42s+, 32s, A2o+, K5o+, Q7o+, J7o+, T7o+, 97o+, 86o+, 76o, 65o']],
+      'BB>SB':[['3b','88+, A9s+, KTs+, QJs, ATo+, KJo+, A5s-A3s'], ['call','22+, A2s+, K2s+, Q2s+, J2s+, T3s+, 94s+, 84s+, 73s+, 62s+, 52s+, 42s+, 32s, A2o+, K3o+, Q6o+, J7o+, T7o+, 97o+, 86o+, 76o, 65o']],
       'SB>EP':[['3b','QQ+, AKs, AKo'], ['call','77-JJ, AJs-AQs, KQs']],
       'SB>MP':[['3b','JJ+, AQs+, AKo'], ['call','66-TT, ATs-AJs, KJs+, QJs, JTs']],
       'SB>CO':[['3b','TT+, AJs+, KQs, AQo+, A5s'], ['call','55-99, ATs, KJs, QJs, JTs, T9s']],
@@ -56,6 +56,16 @@ const BOOK = {
       'IP>EP':[['3b','QQ+, AKs, AKo'], ['call','22-JJ, AJs-AQs, KJs+, QJs, JTs, T9s, AQo']],
       'IP>MP':[['3b','JJ+, AQs+, AKo, A5s@50'], ['call','22-TT, ATs-AJs, A5s, KTs+, QTs+, JTs, T9s, 98s, AQo, KQo']],
       'IP>CO':[['3b','TT+, AJs+, KQs, AQo+, A5s-A4s'], ['call','22-99, A8s-ATs, K9s-KJs, Q9s+, J9s+, T9s, 98s, 87s, 76s, AJo, KQo']]
+    },
+    v3:{
+      'EP>IP':[['4b','QQ+, AKs, AKo'], ['call','TT-JJ, AQs, AJs, KQs, 99@50']],
+      'EP>BL':[['4b','QQ+, AKs, AKo'], ['call','88-JJ, AJs+, KQs, AQo@50']],
+      'MP>IP':[['4b','QQ+, AKs, AKo, A5s@30'], ['call','99-JJ, AJs+, KQs, AQo@50']],
+      'MP>BL':[['4b','QQ+, AKs, AKo, A5s@30'], ['call','77-JJ, ATs+, KJs+, QJs, JTs, AQo']],
+      'CO>IP':[['4b','QQ+, AKs, AKo, A5s@40, A4s@30'], ['call','88-JJ, ATs+, KJs+, QJs, JTs, T9s, AQo']],
+      'CO>BL':[['4b','QQ+, AKs, AKo, A5s@40'], ['call','55-JJ, A9s+, KTs+, QTs+, JTs, T9s, 98s, AJo+, KQo']],
+      'BU>BL':[['4b','QQ+, AKs, AKo, JJ@30, A5s@40, A4s@40'], ['call','33-JJ, A7s+, K9s+, Q9s+, J9s+, T9s, 98s, 87s, ATo+, KJo+']],
+      'SB>BB':[['4b','QQ+, AKs, AKo, A5s@40, A4s@40'], ['call','44-JJ, A8s+, KTs+, QTs+, JTs, AJo+, KQo']]
     }
   },
   '50':{
@@ -69,11 +79,11 @@ const BOOK = {
       SB:  [['raise','55+, A7s+, A5s-A3s, KTs+, QJs, A9o+, KJo+'], ['limp', SB_LIMP_DEEP]]
     },
     vs:{
-      'BB>EP':[['3b','QQ+, AKs, AKo'], ['call','22+, A2s+, K8s+, Q9s+, J9s+, T8s+, 97s+, 86s+, 76s, 65s, 54s, AJo+, KQo']],
-      'BB>MP':[['3b','JJ+, AQs+, AKo'], ['call','22+, A2s+, K6s+, Q8s+, J8s+, T8s+, 97s+, 86s+, 75s+, 64s+, 54s, ATo+, KJo+, QJo']],
-      'BB>CO':[['3b','TT+, AJs+, KQs, AQo+, A5s@50, A4s@50'], ['call','22+, A2s+, K3s+, Q5s+, J7s+, T7s+, 96s+, 85s+, 74s+, 63s+, 53s+, A7o+, KTo+, QTo+, JTo, T9o']],
-      'BB>BU':[['3b','99+, ATs+, KJs+, AJo+, KQo, A5s-A4s'], ['call','22+, A2s+, K2s+, Q3s+, J5s+, T6s+, 95s+, 84s+, 74s+, 63s+, 52s+, 43s, A2o+, K7o+, Q9o+, J9o+, T8o+, 98o, 87o']],
-      'BB>SB':[['3b','88+, A9s+, KTs+, QJs, ATo+, KJo+, A5s-A3s'], ['call','22+, A2s+, K2s+, Q2s+, J4s+, T6s+, 95s+, 84s+, 74s+, 63s+, 52s+, 43s, A2o+, K5o+, Q8o+, J8o+, T8o+, 97o+, 87o, 76o']],
+      'BB>EP':[['3b','QQ+, AKs, AKo'], ['call','22+, A2s+, K7s+, Q8s+, J8s+, T8s+, 97s+, 86s+, 75s+, 64s+, 54s, ATo+, KJo+, QJo']],
+      'BB>MP':[['3b','JJ+, AQs+, AKo'], ['call','22+, A2s+, K5s+, Q7s+, J7s+, T7s+, 96s+, 85s+, 74s+, 64s+, 53s+, A8o+, KTo+, QTo+, JTo']],
+      'BB>CO':[['3b','TT+, AJs+, KQs, AQo+, A5s@50, A4s@50'], ['call','22+, A2s+, K2s+, Q4s+, J6s+, T6s+, 95s+, 85s+, 74s+, 63s+, 53s+, 43s, A5o+, K9o+, Q9o+, J9o+, T9o, 98o']],
+      'BB>BU':[['3b','99+, ATs+, KJs+, AJo+, KQo, A5s-A4s'], ['call','22+, A2s+, K2s+, Q2s+, J4s+, T5s+, 95s+, 84s+, 73s+, 63s+, 52s+, 42s+, 32s, A2o+, K5o+, Q7o+, J7o+, T7o+, 97o+, 86o+, 76o, 65o']],
+      'BB>SB':[['3b','88+, A9s+, KTs+, QJs, ATo+, KJo+, A5s-A3s'], ['call','22+, A2s+, K2s+, Q2s+, J2s+, T3s+, 94s+, 84s+, 73s+, 62s+, 52s+, 42s+, 32s, A2o+, K3o+, Q6o+, J7o+, T7o+, 97o+, 86o+, 76o, 65o']],
       'SB>EP':[['3b','QQ+, AKs, AKo'], ['call','88-JJ, AQs, KQs']],
       'SB>MP':[['3b','JJ+, AQs+, AKo'], ['call','77-TT, AJs, KJs+']],
       'SB>CO':[['3b','TT+, AJs+, KQs, AQo+, A5s-A4s'], ['call','66-99, ATs, KJs, QJs']],
@@ -81,6 +91,16 @@ const BOOK = {
       'IP>EP':[['3b','QQ+, AKs, AKo'], ['call','44-JJ, AJs-AQs, KQs, QJs, JTs, AQo']],
       'IP>MP':[['3b','JJ+, AQs+, AKo, A5s@50'], ['call','33-TT, ATs-AJs, A5s, KJs+, QJs, JTs, T9s, AQo']],
       'IP>CO':[['3b','TT+, AJs+, KQs, AQo+, A5s-A4s'], ['call','22-99, A9s-ATs, KTs-KJs, QTs+, JTs, T9s, 98s, AJo, KQo']]
+    },
+    v3:{
+      'EP>IP':[['4b','QQ+, AKs, AKo'], ['jam','JJ@40'], ['call','TT-JJ, AQs, AJs@50, KQs']],
+      'EP>BL':[['4b','QQ+, AKs, AKo'], ['jam','JJ@40'], ['call','99-JJ, AQs, AJs, KQs']],
+      'MP>IP':[['4b','QQ+, AKs, AKo'], ['jam','JJ@50, AQs@50'], ['call','99-JJ, AQs, AJs, KQs']],
+      'MP>BL':[['4b','QQ+, AKs, AKo'], ['jam','JJ@50, TT@30, AQs@50'], ['call','77-JJ, ATs+, KJs+, QJs, AQo']],
+      'CO>IP':[['4b','QQ+, AKs, AKo, A5s@30'], ['jam','JJ, TT@50, AQs, AQo@50'], ['call','77-TT, ATs-AJs, KJs+, QJs, JTs']],
+      'CO>BL':[['4b','QQ+, AKs, AKo, A5s@30'], ['jam','JJ, TT@50, AQs, AQo@50'], ['call','55-TT, A9s-AJs, KTs+, QTs+, JTs, T9s, AJo, KQo']],
+      'BU>BL':[['4b','QQ+, AKs, AKo, A5s@30, A4s@30'], ['jam','JJ, TT, AQs, AJs@50, AQo, KQs@50'], ['call','33-99, A7s-AJs, K9s+, Q9s+, J9s+, T9s, 98s, 87s, ATo-AJo, KJo+']],
+      'SB>BB':[['4b','QQ+, AKs, AKo, A5s@30'], ['jam','JJ, TT, AQs, AQo'], ['call','44-99, A8s-AJs, KTs+, QTs+, JTs, AJo, KQo']]
     }
   },
   '30':{
@@ -94,11 +114,11 @@ const BOOK = {
       SB:  [['raise','55+, A7s+, A5s-A3s, KTs+, QJs, A9o+, KJo+'], ['limp','22+, A2s+, K2s+, Q5s+, J7s+, T7s+, 96s+, 86s+, 75s+, 64s+, 54s, A2o+, K8o+, Q9o+, J9o+, T9o']]
     },
     vs:{
-      'BB>EP':[['3b','QQ+, AKs, AKo'], ['jam','JJ, TT@50, AQs'], ['call','22+, A2s+, K9s+, Q9s+, J9s+, T8s+, 98s, 87s, 76s, 65s, AJo+, KQo']],
-      'BB>MP':[['3b','QQ+, AKs, AKo'], ['jam','TT-JJ, AJs-AQs, AQo'], ['call','22+, A2s+, K7s+, Q8s+, J8s+, T8s+, 97s+, 86s+, 75s+, 65s, 54s, ATo+, KJo+, QJo']],
-      'BB>CO':[['3b','QQ+, AKs, AKo, A5s@50, A4s@50'], ['jam','88-JJ, ATs-AQs, KQs, AJo-AQo'], ['call','22+, A2s+, K4s+, Q6s+, J7s+, T7s+, 96s+, 85s+, 75s+, 64s+, 54s, A8o+, KTo+, QTo+, JTo']],
-      'BB>BU':[['3b','QQ+, AKs, AKo, A5s-A4s, K9s@50'], ['jam','66-JJ, A8s-AQs, KJs+, ATo-AQo, KQo'], ['call','22+, A2s+, K2s+, Q4s+, J6s+, T6s+, 95s+, 85s+, 74s+, 63s+, 53s+, 43s, A2o+, K8o+, Q9o+, J9o+, T8o+, 98o']],
-      'BB>SB':[['3b','QQ+, AKs, AKo, A5s-A3s, K9s, Q9s'], ['jam','55-JJ, A7s-AQs, KTs+, QJs, A9o-AQo, KJo+'], ['call','22+, A2s+, K2s+, Q2s+, J4s+, T6s+, 95s+, 84s+, 74s+, 63s+, 53s+, 43s, A2o+, K5o+, Q8o+, J8o+, T8o+, 98o, 87o']],
+      'BB>EP':[['3b','QQ+, AKs, AKo'], ['jam','JJ, TT@50, AQs'], ['call','22+, A2s+, K8s+, Q9s+, J9s+, T8s+, 98s, 87s, 76s, 65s, ATo+, KQo']],
+      'BB>MP':[['3b','QQ+, AKs, AKo'], ['jam','TT-JJ, AJs-AQs, AQo'], ['call','22+, A2s+, K6s+, Q8s+, J8s+, T8s+, 97s+, 86s+, 75s+, 65s, 54s, ATo+, KTo+, QJo']],
+      'BB>CO':[['3b','QQ+, AKs, AKo, A5s@50, A4s@50'], ['jam','88-JJ, ATs-AQs, KQs, AJo-AQo'], ['call','22+, A2s+, K2s+, Q5s+, J7s+, T7s+, 96s+, 85s+, 74s+, 64s+, 53s+, A5o+, K9o+, Q9o+, J9o+, T9o']],
+      'BB>BU':[['3b','QQ+, AKs, AKo, A5s-A4s, K9s@50'], ['jam','66-JJ, A8s-AQs, KJs+, ATo-AQo, KQo'], ['call','22+, A2s+, K2s+, Q2s+, J5s+, T6s+, 95s+, 85s+, 74s+, 63s+, 53s+, 43s, A2o+, K6o+, Q8o+, J8o+, T8o+, 98o, 87o, 76o']],
+      'BB>SB':[['3b','QQ+, AKs, AKo, A5s-A3s, K9s, Q9s'], ['jam','55-JJ, A7s-AQs, KTs+, QJs, A9o-AQo, KJo+'], ['call','22+, A2s+, K2s+, Q2s+, J3s+, T5s+, 95s+, 84s+, 73s+, 63s+, 52s+, 42s+, A2o+, K4o+, Q7o+, J7o+, T7o+, 97o+, 87o, 76o']],
       'SB>EP':[['3b','QQ+, AKs, AKo'], ['jam','JJ, AQs'], ['call','88-TT']],
       'SB>MP':[['3b','QQ+, AKs, AKo'], ['jam','TT-JJ, AJs-AQs, AQo'], ['call','77-99, KQs']],
       'SB>CO':[['3b','QQ+, AKs, AKo, A5s@50'], ['jam','77-JJ, ATs-AQs, KQs, AJo-AQo'], ['call','55-66, KJs, QJs']],
@@ -106,6 +126,16 @@ const BOOK = {
       'IP>EP':[['3b','QQ+, AKs, AKo'], ['jam','JJ, AQs'], ['call','55-TT, AJs, KQs, QJs, JTs']],
       'IP>MP':[['3b','QQ+, AKs, AKo'], ['jam','TT-JJ, AJs-AQs, AQo'], ['call','44-99, ATs, KJs+, QJs, JTs, T9s']],
       'IP>CO':[['3b','QQ+, AKs, AKo, A5s-A4s'], ['jam','88-JJ, ATs-AQs, KQs, AJo-AQo'], ['call','22-77, A9s, KTs-KJs, QTs+, JTs, T9s, 98s, KQo']]
+    },
+    v3:{
+      'EP>IP':[['jam','TT+, AQs+, AKo'], ['call','99@30']],
+      'EP>BL':[['jam','TT+, AQs+, AKo'], ['call','99@50, AJs@50']],
+      'MP>IP':[['jam','99+, AJs+, AQo+, KQs@50']],
+      'MP>BL':[['jam','99+, AJs+, AQo+, KQs'], ['call','77-88@50, ATs@50']],
+      'CO>IP':[['jam','88+, ATs+, KQs, AJo+, A5s@40'], ['call','66-77@50, KJs@50']],
+      'CO>BL':[['jam','77+, ATs+, KJs+, AJo+, KQo, A5s@50'], ['call','55-66, A9s, QJs, JTs@50']],
+      'BU>BL':[['jam','55+, A8s+, A5s-A4s, KTs+, QJs, ATo+, KQo'], ['call','33-44, A6s-A7s, K9s, QTs, JTs, T9s']],
+      'SB>BB':[['jam','55+, A8s+, A5s, KTs+, QJs, ATo+, KJo+'], ['call','33-44, A6s-A7s, K9s, QTs, JTs']]
     }
   },
   '20':{
@@ -121,8 +151,8 @@ const BOOK = {
     vs:{
       'BB>EP':[['jam','TT+, AQs+, AKo'], ['call','22-99, A2s-AJs, KTs+, QTs+, JTs, T9s, 98s, 87s, 76s, AJo-AQo, KQo']],
       'BB>MP':[['jam','99+, AJs+, AQo+'], ['call','22-88, A2s-ATs, K8s+, Q9s+, J9s+, T8s+, 97s+, 87s, 76s, 65s, ATo-AJo, KJo+, QJo']],
-      'BB>CO':[['jam','77+, A9s+, A5s-A4s, KJs+, ATo+, KQo'], ['call','22-66, A2s-A8s, K5s+, Q7s+, J7s+, T7s+, 97s+, 86s+, 75s+, 64s+, 54s, A8o-A9o, KTo-KJo, QTo+, JTo']],
-      'BB>BU':[['jam','55+, A2s+, KTs+, QJs, A8o+, KJo+'], ['call','22-44, K2s-K9s, Q5s+, J6s+, T6s+, 96s+, 85s+, 74s+, 64s+, 53s+, 43s, A2o-A7o, K7o-KTo, Q9o+, J9o+, T8o+, 98o, 87o']],
+      'BB>CO':[['jam','77+, A9s+, A5s-A4s, KJs+, ATo+, KQo'], ['call','22-66, A2s-A8s, K4s+, Q6s+, J7s+, T7s+, 96s+, 86s+, 75s+, 64s+, 54s, A5o-A9o, K9o-KJo, QTo+, JTo, T9o']],
+      'BB>BU':[['jam','55+, A2s+, KTs+, QJs, A8o+, KJo+'], ['call','22-44, K2s-K9s, Q4s+, J6s+, T6s+, 95s+, 85s+, 74s+, 63s+, 53s+, 43s, A2o-A7o, K5o-KTo, Q8o+, J8o+, T8o+, 97o+, 87o, 76o']],
       'BB>SB':[['jam','44+, A2s+, K9s+, QTs+, JTs, A5o+, KTo+, QJo'], ['call','22-33, K2s-K8s, Q2s-Q9s, J4s+, T5s+, 95s+, 84s+, 74s+, 63s+, 53s+, 43s, A2o-A4o, K5o-K9o, Q8o+, J8o+, T8o+, 97o+, 87o, 76o']],
       'SB>EP':[['jam','TT+, AQs+, AKo']],
       'SB>MP':[['jam','99+, AJs+, AQo+']],
@@ -239,6 +269,7 @@ function compileSpec(spec){
 }
 function chartKey(kind, hero, vill){
   if (kind === 'rfi') return hero;
+  if (kind === 'v3') return hero === 'SB' ? 'SB>BB' : `${OGRP[hero]}>${vill === 'SB' || vill === 'BB' ? 'BL' : 'IP'}`;
   const hg = hero === 'BB' ? 'BB' : hero === 'SB' ? 'SB' : 'IP';
   return `${hg}>${OGRP[vill]}`;
 }

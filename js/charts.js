@@ -299,6 +299,7 @@ function openChart(ch){
   if (ch.kind === 'course'){ if (!courseOn()) setSrc('course'); CH.chero = ch.hero; CH.cvill = ch.vill; setMode('charts'); return; }
   if (courseOn()) setSrc('book');
   if (ch.kind === 'rfi'){ CH.spot = 'rfi'; CH.pos = ch.hero; }
+  else if (ch.kind === 'v3'){ CH.spot = 'f3'; CH.pos = ch.hero; CH.v3 = ch.vill; }
   else if (ch.kind === 'vs'){ CH.spot = ch.hero === 'BB' ? 'bb' : ch.hero === 'SB' ? 'sb' : 'ip'; CH.opp = OGRP[ch.vill]; }
   else { CH.spot = ch.hero === 'BB' ? 'cjbb' : 'cjsb'; CH.opp = OGRP[ch.vill]; }
   setMode('charts');
