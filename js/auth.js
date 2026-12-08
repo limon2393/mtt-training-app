@@ -7,6 +7,8 @@ const SYNC_KEYS = ['solved','scoreSum','days','saved','skills','leaks','units','
 const PROGRESS_DEFAULTS = () => ({solved:0, scoreSum:0, days:[], saved:[], skills:{}, leaks:[], units:{}, goal:30, unlockAll:false, hhLast:null, visited:false});
 const authOn = () => !!(AUTH.sb);
 
+const GOOGLE_SVG = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>`;
+const emailLogin = () => !!(window.APP_CONFIG || {}).emailLogin;
 function authGateHTML(){
   const v = AUTH.view;
   const field = (id, type, label, ac, extra = '') => `<label class="ag-f"><span>${label}</span><input id="${id}" type="${type}" autocomplete="${ac}" ${extra}></label>`;
@@ -27,12 +29,15 @@ function authGateHTML(){
     <div class="ag-brand"><div class="brand-mark" aria-hidden="true">♠</div><b>Poker MTT Trainer</b></div>
     <h1 id="agTitle">${{signin:'Sign in to train', signup:'Create your account', forgot:'Reset your password', reset:'Set a new password'}[v]}</h1>
     <p class="hint">Your progress, skills and leak queue are saved to your account.</p>
-    ${v === 'signin' || v === 'signup' ? `<button class="ag-google" id="agGoogle" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>Continue with Google</button>
+    ${!emailLogin() && v !== 'reset' ? `${AUTH.err ? `<p class="ag-err" role="alert">${esc(AUTH.err)}</p>` : ''}<button class="ag-google ag-solo" id="agGoogle" type="button" ${AUTH.busy ? 'disabled' : ''}>${GOOGLE_SVG}${AUTH.busy ? 'Opening Google…' : 'Continue with Google'}</button>
+    <p class="ag-foot">Study tool for finished sessions only. GGPoker bans charts and tools while you play.</p>
+  </div>` : ''}${!emailLogin() && v !== 'reset' ? '' : `
+    ${v === 'signin' || v === 'signup' ? `<button class="ag-google" id="agGoogle" type="button">${GOOGLE_SVG}Continue with Google</button>
       <div class="ag-or"><span>or</span></div>` : ''}
     ${AUTH.err ? `<p class="ag-err" role="alert">${esc(AUTH.err)}</p>` : ''}${AUTH.msg ? `<p class="ag-msg" role="status">${esc(AUTH.msg)}</p>` : ''}
     ${form}
     <p class="ag-foot">Study tool for finished sessions only. GGPoker bans charts and tools while you play.</p>
-  </div>`;
+  </div>`}`;
 }
 function showGate(view){
   if (view) AUTH.view = view;

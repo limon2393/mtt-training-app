@@ -32,13 +32,11 @@ Until step 4 is done the app works exactly as before, without sign-in, so you ca
    - Redirect URLs: add `https://mtt-training-app.vercel.app/**` and `https://mtt-training-app-*.vercel.app/**` (preview deploys)
 4. Vercel → project → **Settings → Environment Variables**: add `SUPABASE_URL` and `SUPABASE_ANON_KEY` with the same two values, then redeploy. This makes the screenshot check (Gemini) work only for signed-in users, protecting your free quota.
 
-## 5. Email + password sign-ups
-Supabase's built-in email sender only delivers 2 emails per hour, and only to your project's own team, so confirmation and reset emails will not reach real users. Pick one:
-- **Recommended:** free custom SMTP. For example, Brevo (free 300 emails/day): create an account, verify a sender email, copy the SMTP login and key, then in Supabase **Authentication → Emails → SMTP Settings** enable custom SMTP and paste them. Then raise **Authentication → Rate Limits → emails per hour** (for example to 100).
-- **Quick start:** Supabase **Authentication → Sign In / Providers → Email** → turn off **Confirm email**. People can sign up instantly, but "Forgot password" emails still need custom SMTP.
+## 5. Email + password sign-ups (later)
+Sign-in is Google only for now. To add email + password later: set up a free email sender in Supabase (Authentication → Emails → SMTP Settings, e.g. Brevo), then set `emailLogin: true` in `js/config.js`. Supabase's built-in sender only delivers 2 emails per hour to your own team, so it can't serve real users.
 
 ## Using it
-- App: users must sign in (Google or email). They stay signed in until they log out (account button, top right). Progress saves to their account and follows them to any device.
+- App: users must sign in with Google. They stay signed in until they log out (account button, top right). Progress saves to their account and follows them to any device.
 - Dashboard: `https://mtt-training-app.vercel.app/admin.html`. Sign in with your admin email. You see total users, online now (active in the last 2 minutes), active today / 7 / 30 days, new sign-ups, spots solved, 30-day charts and the user list. It refreshes every 30 seconds.
 
 Free-plan note: Supabase pauses a free project after a week with no activity. Opening the app at least once a week keeps it awake.

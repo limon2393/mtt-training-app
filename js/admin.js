@@ -100,11 +100,11 @@ async function load(manual){
 function loginForm(msg){
   $('ad').innerHTML = `<form class="panel ad-login" id="adLogin"><h2 style="margin:0">Admin sign-in</h2>
     <button type="button" class="ag-google" id="adGoogle">Continue with Google</button>
-    <div class="ag-or"><span>or</span></div>
+    ${(window.APP_CONFIG || {}).emailLogin ? `<div class="ag-or"><span>or</span></div>
     ${msg ? `<p class="ag-err">${esc(msg)}</p>` : ''}
     <input type="email" id="adEmail" placeholder="Email" autocomplete="email" required>
     <input type="password" id="adPass" placeholder="Password" autocomplete="current-password" required>
-    <button class="btn primary" type="submit">Sign in</button></form>`;
+    <button class="btn primary" type="submit">Sign in</button>` : ''}</form>`;
   $('adGoogle').onclick = () => AD.sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin + location.pathname}});
   $('adLogin').onsubmit = async e => { e.preventDefault();
     const {error} = await AD.sb.auth.signInWithPassword({email:$('adEmail').value.trim(), password:$('adPass').value});
