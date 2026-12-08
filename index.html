@@ -16,10 +16,11 @@
   </button>
   <div class="brand"><div class="brand-mark" aria-hidden="true">♠</div><span>Poker MTT Trainer</span></div>
   <div class="modes" role="tablist" aria-label="Mode">
+    <button role="tab" id="tabLearn" aria-selected="false"><span class="tl">Learn</span><span class="ts">Learn</span></button>
     <button role="tab" id="tabTrainer" aria-selected="true"><span class="tl">Trainer</span><span class="ts">Train</span></button>
     <button role="tab" id="tabCharts" aria-selected="false"><span class="tl">Charts</span><span class="ts">Charts</span></button>
     <button role="tab" id="tabGuide" aria-selected="false"><span class="tl">Spot review</span><span class="ts">Spot</span></button>
-    <button role="tab" id="tabReview" aria-selected="false"><span class="tl">Hand check</span><span class="ts">Hand</span></button>
+    <button role="tab" id="tabReview" aria-selected="false"><span class="tl">My hands</span><span class="ts">Hands</span></button>
   </div>
   <label class="search"><span class="sr">Search training packs</span>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -28,6 +29,10 @@
   <div class="streak" id="streak" title="Days in a row with at least one solved spot">🔥 0</div>
 </header>
 
+<main class="learn" id="learn" aria-label="Learn">
+  <section class="panel l-path" id="lPath"></section>
+  <div class="col" id="lSide"></div>
+</main>
 <main class="layout" id="trainer">
   <div class="col left">
     <section class="panel now" aria-live="polite">
@@ -78,11 +83,13 @@
       <div class="fld"><label for="gf_avg">Average stack</label><div class="num"><button data-step="avg:-1" aria-label="Less">−</button><input id="gf_avg" data-num="avg" inputmode="decimal" type="number" min="1" step="1" placeholder="30"><span>bb</span><button data-step="avg:1" aria-label="More">+</button></div></div>
     </div>
     <div class="fld"><span class="fl">Your position</span><div class="chips pos" id="gHero"></div></div>
+    <div class="fld"><span class="fl">Villain type</span><div class="chips" id="gProf"></div><p class="hint" id="gProfHint"></p></div>
     <div class="g-sec" id="gPre">
       <div class="fld"><span class="fl">Action before you</span><div class="chips" id="gScen"></div></div>
       <div class="sub" id="gSub"></div>
     </div>
     <div class="g-sec" id="gPost"></div>
+    <div class="g-sec" id="gTour"></div>
     <p class="policy">Study only. GGPoker bans charts and tools while you play.</p>
   </section>
   <div class="g-main">
@@ -113,7 +120,9 @@
     <section class="panel notes" id="cNotes"></section>
   </div>
 </main>
-<main class="review" id="review" aria-label="Hand check">
+<main class="review" id="review" aria-label="My hands">
+  <div class="subtabs" role="tablist"><button data-sub="hh" role="tab">Hand histories</button><button data-sub="shot" role="tab">Screenshot</button></div>
+  <div class="rv-shot">
   <section class="panel r-in">
     <div><h2>Check a hand</h2><p class="hint">Upload a screenshot of a finished hand. AI reads it and grades your play.</p></div>
     <input type="file" id="rFile" accept="image/png,image/jpeg,image/webp" hidden>
@@ -125,6 +134,19 @@
     <div id="rRecentBox"></div>
   </section>
   <div class="r-out" id="rOut"></div>
+  </div>
+  <div class="rv-hh">
+  <section class="panel r-in">
+    <div><h2>Import hand histories</h2><p class="hint">GGPoker PokerCraft or PokerStars tournament hands (.txt or .zip). Graded against the charts in your browser.</p></div>
+    <input type="file" id="hhFile" accept=".txt,.zip,text/plain,application/zip" multiple hidden>
+    <div class="drop" id="hhDrop" tabindex="0" role="button" aria-label="Choose hand history files"><div><b>Tap to choose files</b><span>or drop .txt / .zip here</span></div></div>
+    <p class="hint" id="hhNames"></p>
+    <div class="fld"><span class="fl">Grade as tournament stage</span><div class="chips" id="hhStage"></div></div>
+    <button class="btn primary r-go" id="hhGo" disabled>Analyze</button>
+    <p class="policy">Review finished sessions only. GGPoker bans tools while you play. Files stay on your device.</p>
+  </section>
+  <div class="r-out" id="hhOut"></div>
+  </div>
 </main>
 <div class="stickybar" id="gSticky"></div>
 
@@ -175,6 +197,10 @@
 <script src="js/charts.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/handcheck.js"></script>
+<script src="js/templates-extra.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/path.js"></script>
+<script src="js/hhimport.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -448,6 +448,8 @@ function solveSpot(sp){
   // villain profile: the math path already used it for the villain's range
   else if (sp.prof) b = applyProfile(b, sp);
   if (sp.prof && b.table && !(b.table.prof)) b.table = Object.assign({}, b.table, {prof:{type:sp.prof, seats:profSeats(b, sp)}});
+  if (sp.prof && PROFILES[sp.prof]) b = Object.assign({}, b, {situation:`${b.situation} ${sp.scen === 'rfi' ? 'Players behind' : 'Villain'}: ${PROFILES[sp.prof].label.toLowerCase()}.`});
+  if (sp.ctx && b.math) b = Object.assign({}, b, {situation:`${b.situation} ${ctxText(sp.ctx, sp)}`});
   return b;
 }
 

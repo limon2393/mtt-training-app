@@ -1,20 +1,48 @@
 # Poker MTT Trainer
 
-Preflop/postflop trainer, charts, spot review and screenshot hand check for micro and low-stakes MTTs.
+A free, exploit-first training app for micro and low-stakes tournament players: from zero to pro.
+
+## What's inside
+- **Learn**: a 7-level, 22-unit path (short stacks → defending → aggression → player types → postflop → ICM & bounties → pro exam). Each unit has a short lesson and a drill with a pass mark. Daily goal, streak, per-skill ratings and a spaced-repetition **leak queue** (missed spots come back after 1, 3, 7 and 21 days).
+- **Trainer**: 10-spot packs, including Exploit lab (fish / nit / maniac / reg), ICM & bounties, and Fix my leaks.
+- **Charts**: exploit chart book at six stack depths (100bb to 5bb), including the facing-a-3-bet charts.
+- **Spot review**: any preflop or postflop spot, with villain type, ICM payouts and PKO bounty inputs. All-in calls and short-stack jams are solved exactly (preflop equity table + Malmuth-Harville ICM + bounty value).
+- **My hands**: import GGPoker PokerCraft / PokerStars tournament hand histories (.txt or .zip) for a free preflop leak report (runs in the browser, nothing uploaded), or check a single hand from a screenshot with AI.
 
 ## Files
-- `index.html`: the whole app
-- `api/analyze.js`: Vercel function for **Hand check** (reads a screenshot with Google Gemini)
-- `vercel.json`: gives the function up to 60 s
+```
+index.html            page shell
+css/app.css           styles
+js/core.js            constants, RNG, range model
+js/data-book.js       exploit chart book
+js/data-course.js     course charts (private study copy)
+js/data-eq169.js      preflop all-in equity table, 169x169 (generated)
+js/engine-pre.js      preflop engine
+js/engine-post.js     postflop engine + hand evaluator
+js/icm.js             ICM, bounties, exact all-in decisions
+js/profiles.js        villain profiles (exploit layer)
+js/trainer.js         trainer UI
+js/guide.js           Spot review UI
+js/charts.js          Charts UI
+js/settings.js        settings, keys
+js/handcheck.js       screenshot hand check
+js/templates-extra.js extra drill types
+js/progress.js        skills, leak queue, daily goal
+js/path.js            Learn tab and the zero-to-pro path
+js/hhimport.js        hand-history import and leak report
+js/main.js            start-up
+api/analyze.js        Vercel function for screenshot hand check (Gemini)
+vercel.json           function time limit
+```
+No build step: Vercel serves the files as they are.
 
-## Hand check setup (free)
-1. Get a free API key at https://aistudio.google.com/apikey (sign in with Google, then "Create API key").
-2. Vercel → your project → Settings → Environment Variables → add `GEMINI_API_KEY` = your key (all environments).
-3. Redeploy (Deployments → ⋯ → Redeploy). That's it.
+## Screenshot hand check setup (free)
+1. Get a free API key at https://aistudio.google.com/apikey.
+2. Vercel → project → Settings → Environment Variables → add `GEMINI_API_KEY`.
+3. Redeploy.
 
-Optional: set `GEMINI_MODEL` (for example `gemini-3.5-flash-lite`) to pin one model. By default the function tries
-`gemini-3.8-flash`, then `gemini-3.6-flash`, `gemini-3.5-flash-lite`, then `gemini-2.5-flash`.
+Optional `GEMINI_MODEL` pins one model. Free-tier limits apply; Google may use free-tier inputs to improve its models.
 
-Free-tier notes: requests per minute and per day are limited (the app shows a message when the limit is hit),
-and Google may use free-tier inputs to improve its models. Use it for finished hands only: GGPoker bans
-assistance tools while playing.
+## Notes
+Charts and models are exploit-leaning estimates for micro/low-stakes pools, not solver output.
+Study between sessions only: GGPoker bans charts and assistance tools while playing.

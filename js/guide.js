@@ -7,7 +7,7 @@ const SCENS = [
   {id:'3b', label:'I raised, got 3-bet'},
   {id:'ojam', label:'I raised, got jammed on'}
 ];
-const G_DEFAULT = {stage:'mid', stack:25, avg:30, hero:'BU', scen:'rfi', vill:'CO', vstack:null, open:2.2, limpers:1, callers:0, threeb:null, jam:null, hand:'AQo', suits:null};
+const G_DEFAULT = {stage:'mid', stack:25, avg:30, hero:'BU', scen:'rfi', vill:'CO', vstack:null, open:2.2, limpers:1, callers:0, threeb:null, jam:null, hand:'AQo', suits:null, prof:'', ctx:{icm:false, preset:'ftb', others:'', pko:false, buyin:10, bounty:5, startBB:40}};
 let G = Object.assign({}, G_DEFAULT, store.guide || {});
 const numOr = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ? n : d; };
 const beforeScen = s => s === 'limp' || s === 'open' || s === 'jam';
@@ -37,6 +37,12 @@ function gSpot(){
   if (G.scen === 'jam'){ sp.jam = sp.vstack; sp.callers = G.callers; }
   if (G.scen === '3b'){ sp.open = numOr(G.open, 2.2); if (numOr(G.threeb, 0)) sp.threeb = numOr(G.threeb, 0); }
   if (G.scen === 'ojam'){ sp.open = numOr(G.open, 2.2); sp.jam = sp.vstack; }
+  if (G.prof) sp.prof = G.prof;
+  const c = G.ctx || {};
+  if (c.icm || c.pko){
+    sp.ctx = {icm:!!c.icm, preset:c.preset || 'ftb', pko:!!c.pko, buyin:numOr(c.buyin, 10), bounty:numOr(c.bounty, 5), startBB:numOr(c.startBB, 40),
+      others:String(c.others || '').split(/[,\s]+/).map(Number).filter(v => v > 0)};
+  }
   let routed = '';
   const eff = Math.min(sp.stack, sp.vstack || sp.stack);
   if (sp.scen === 'open' && sp.open >= 0.75 * eff){
@@ -78,8 +84,27 @@ function numField(key, label, value, placeholder, step){
     <input id="gf_${key}" data-num="${key}" type="number" inputmode="decimal" min="0.5" step="${step}" value="${value ?? ''}" placeholder="${placeholder}">
     <span>bb</span><button data-step="${key}:${step}" aria-label="More">+</button></div></div>`;
 }
+function renderProf(){
+  $('gProf').innerHTML = chipRow('prof', [['', 'Unknown'], ...PROF_IDS.map(k => [k, `${PROFILES[k].icon} ${PROFILES[k].label}`])], G.prof || '');
+  $('gProfHint').textContent = G.prof ? PROFILES[G.prof].blurb : 'Pick one when you have a read on the player.';
+}
+function renderTour(){
+  const el = $('gTour');
+  if (G.street === 'post'){ el.innerHTML = ''; return; }
+  const c = G.ctx;
+  let h = `<div class="tour"><div class="fld"><span class="fl">Tournament maths</span><div class="chips">
+    <button data-t="icm" aria-pressed="${!!c.icm}">ICM payouts</button><button data-t="pko" aria-pressed="${!!c.pko}">Bounty (PKO)</button></div>
+    <p class="hint">Solves all-in calls, re-jams and jams up to 12bb exactly.</p></div>`;
+  if (c.icm) h += `<div class="fld"><label class="fl" for="tPreset">Payout situation</label><select id="tPreset">${Object.entries(PAY_PRESETS).map(([k, v]) => `<option value="${k}" ${c.preset === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></div>
+    <div class="fld"><label class="fl" for="tOthers">Other players' stacks (bb)</label><input type="text" id="tOthers" value="${esc(c.others || '')}" placeholder="e.g. 40, 22, 15 — blank = average"></div>`;
+  if (c.pko) h += `<div class="row3"><label class="mini">Buy-in $<input type="text" inputmode="decimal" data-tn="buyin" value="${esc(c.buyin)}"></label><label class="mini">Their bounty $<input type="text" inputmode="decimal" data-tn="bounty" value="${esc(c.bounty)}"></label><label class="mini">Start stack (bb)<input type="text" inputmode="decimal" data-tn="startBB" value="${esc(c.startBB)}"></label></div>
+    <p class="hint">Start stack in today's big blinds: starting chips ÷ current big blind. You win half the shown bounty when you cover them.</p>`;
+  el.innerHTML = h + '</div>';
+}
 function renderGInputs(){
   fixG();
+  G.ctx = Object.assign({}, G_DEFAULT.ctx, G.ctx || {});
+  renderProf(); renderTour();
   document.body.dataset.street = G.street;
   $('gStreet').innerHTML = chipRow('street', [['pre','Preflop'],['post','Postflop']], G.street);
   if (G.street === 'post'){
@@ -224,7 +249,7 @@ function gCompute(){
     (b.handNote ? `<p><b>${esc(b.handNote({hand:G.hand}))}</b></p>` : '') +
     (routed ? `<p class="warn">${esc(routed)}</p>` : '') +
     `<p class="muted">${esc(STAGES[G.stage].note)}${stackNote ? ' ' + esc(stackNote) : ''}</p>` +
-    `<p class="muted" style="font-size:13px">Source: ${b.chart && b.chart.kind === 'course' ? 'course charts' : b.chart ? 'chart book' : 'equity model'}. Not solver output.</p>`;
+    `<p class="muted" style="font-size:13px">Source: ${b.math ? 'exact all-in maths (equity table' + (sp.ctx.icm ? ' + ICM' : '') + (sp.ctx.pko ? ' + bounty' : '') + ') against an estimated range' : b.chart && b.chart.kind === 'course' ? 'course charts' : b.chart ? 'chart book' : 'equity model'}${G.prof ? ', adjusted for a ' + PROFILES[G.prof].label.toLowerCase() : ''}. Not solver output.</p>`;
 }
 
 /* ---------- live guide: postflop ---------- */
@@ -322,6 +347,7 @@ function gComputePost(){
   if (new Set(all).size !== all.length) return empty('The same card is entered twice. Fix the cards to continue.');
   const {agg, cal} = postRoles();
   const sp = {scen:'post', dec:G.dec, pt:G.pt, agg, cal, stack:numOr(G.stack, 25), avg:numOr(G.avg, 30), stage:G.stage, board, bet:+G.pbet || 33, flopSize:G.flopSize};
+  if (G.prof) sp.prof = G.prof;
   let b;
   try { b = solvePost(sp); } catch (e){ return empty('Could not work out this spot. Check the inputs.'); }
   if (b.invalid) return empty(b.invalid);
@@ -437,10 +463,12 @@ function setMode(m){
   $('tabCharts').setAttribute('aria-selected', m === 'charts');
   $('tabGuide').setAttribute('aria-selected', m === 'guide');
   $('tabReview').setAttribute('aria-selected', m === 'review');
+  $('tabLearn').setAttribute('aria-selected', m === 'learn');
   if (m !== 'trainer') stopTimer();
   if (m === 'guide'){ renderGInputs(); gCompute(); }
   else if (m === 'charts') renderCharts();
   else if (m === 'review') renderReview();
+  else if (m === 'learn') renderLearn();
   else if (S.view === 'table' && cur() && !cur().answer) startTimer();
   window.scrollTo({top:0});
 }
@@ -461,7 +489,15 @@ function initGuide(){
     if (k === 'open'){ document.querySelectorAll('#gSub button[data-g="open"]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === +G.open))); }
     gCompute();
   });
-  gin.addEventListener('change', ev => { if (ev.target.dataset && ev.target.dataset.num === 'open') renderGInputs(); });
+  gin.addEventListener('change', ev => {
+    if (ev.target.dataset && ev.target.dataset.num === 'open') renderGInputs();
+    if (ev.target.id === 'tPreset'){ G.ctx.preset = ev.target.value; gCompute(); }
+  });
+  gin.addEventListener('click', ev => { const t = ev.target.closest('[data-t]'); if (!t) return; G.ctx[t.dataset.t] = !G.ctx[t.dataset.t]; renderTour(); gCompute(); });
+  gin.addEventListener('input', ev => {
+    if (ev.target.id === 'tOthers'){ G.ctx.others = ev.target.value; gCompute(); }
+    const tn = ev.target.dataset && ev.target.dataset.tn; if (tn){ G.ctx[tn] = ev.target.value; gCompute(); }
+  });
   const hin = $('gHand');
   hin.value = G.hand;
   hin.addEventListener('input', () => {

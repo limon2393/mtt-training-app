@@ -1,3 +1,4 @@
+progressStore();
 applyTheme();
 setSrc(store.src === 'course' ? 'course' : 'book');
 startPack('quick');
@@ -5,4 +6,7 @@ initGuide();
 initGuidePost();
 initCharts();
 initReview();
-setMode(['guide','charts','review'].includes(store.mode) ? store.mode : 'trainer');
+initLearn();
+initHH();
+const firstVisit = !store.visited; store.visited = true; save();
+setMode(firstVisit && !store.solved ? 'learn' : ['guide','charts','review','learn'].includes(store.mode) ? store.mode : 'trainer');

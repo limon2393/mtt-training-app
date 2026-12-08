@@ -330,7 +330,10 @@ function postValid(sp){
 }
 function solvePost(sp){
   const b = solvePostBase(sp);
-  return sp.prof && !b.invalid ? applyProfile(b, sp) : b;
+  if (!sp.prof || b.invalid) return b;
+  const out = applyProfile(b, sp);
+  out.situation = `${b.situation} Villain: ${PROFILES[sp.prof].label.toLowerCase()}.`;
+  return out;
 }
 function solvePostBase(sp){
   const rp = (STAGES[sp.stage] || STAGES.early).rp;
@@ -534,8 +537,14 @@ function pickSuits(h, r){
   return [a, pick(r, rest)];
 }
 function makeSpot(tid, r = rand){
+  // a rare generated spot leaves the hero no hand to deal (or is invalid): try a fresh one
+  for (let t = 0; t < 6; t++){ try { const sp = makeSpotOnce(tid, r); if (sp) return sp; } catch (e){ if (t === 5) throw e; } }
+  return makeSpotOnce(tid, r);
+}
+function makeSpotOnce(tid, r){
   const params = {tid, ...TEMPLATES[tid].gen(r)};
   const b = built(params);
+  if (b.invalid) return null;
   if (b.comboF){
     let best = null;
     for (let i = 0; i < 900; i++){
@@ -545,6 +554,7 @@ function makeSpot(tid, r = rand){
       if (!best || cf.w > best[1].w) best = [C, cf];
       if (r() < cf.w * (cf.mixed ? 1 : 0.3)){ best = [C, cf]; break; }
     }
+    if (!best) return null;
     const C = best[0];
     params.hand = C.cls; params.suits = [C.key[1], C.key[3]];
     return {params, answer:null, score:null, verdict:null};

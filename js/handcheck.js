@@ -43,7 +43,7 @@ async function setReviewImage(file){
 }
 
 /* ---- map the AI reading onto the app's own preflop engine ---- */
-function chartCheck(R){
+function chartCheck(R, stage){
   const hero = R.heroPos, S0 = +R.heroStackBB;
   if (!POS.includes(hero) || !(S0 > 0)) return null;
   const cards = (R.heroCards || []).map(normCard);
@@ -55,7 +55,7 @@ function chartCheck(R){
   const prior = acts.slice(0, hi).filter(a => a.act !== 'fold' && a.act !== 'check');
   const ha = acts[hi];
   const eff = Math.min(S0, +R.effStackBB > 0 ? +R.effStackBB : S0);
-  const sp = {stage:RV.stage, stack:r1(S0), avg:r1(S0), hero};
+  const sp = {stage:stage || RV.stage, stack:r1(S0), avg:r1(S0), hero};
   const aggr = prior.filter(a => a.act === 'raise' || a.act === 'allin' || a.act === 'bet');
   const isAllin = a => a.act === 'allin' || (+a.toBB > 0 && +a.toBB >= 0.85 * eff);
   const limps = prior.filter(a => a.act === 'limp' || a.act === 'call');
@@ -81,7 +81,7 @@ function chartCheck(R){
     return scen === 'open' ? '3b' : 'raise';
   };
   let key = heroKey(sp.scen, ha);
-  let b; try { b = solveSpot(sp); } catch (e){ return null; }
+  let b; try { b = built({tid:'hh', ...sp}); } catch (e){ return null; }
   const keys = b.actions.map(a => a.k);
   if (key === 'jam' && !keys.includes('jam') && keys.includes('3b')) key = '3b';
   if (key === '3b' && !keys.includes('3b') && keys.includes('jam')) key = 'jam';
@@ -91,10 +91,12 @@ function chartCheck(R){
   const g = grade(f, key);
   const best = Object.keys(f).filter(k => f[k] > 0).sort((x, y) => f[y] - f[x]);
   const lbl = k => (b.actions.find(a => a.k === k) || {}).label || (ACT[k] || {label:k}).label;
-  return {sp, hand:hp.hand, suits:hp.suits, label, played:lbl(key), playedKey:key, best:best.map(k => `${lbl(k)} ${Math.round(f[k] * 100)}%`).join(' / '), verdict:g.verdict, lesson:b.lesson};
+  return {sp, hand:hp.hand, suits:hp.suits, label, played:lbl(key), playedKey:key, best:best.map(k => `${lbl(k)} ${Math.round(f[k] * 100)}%`).join(' / '), topLabel:lbl(best[0]), verdict:g.verdict, score:g.score, lesson:b.lesson, cat:catOf(sp, b)};
 }
 function openInSpotReview(c){
   const sp = c.sp;
+  G.threeb = sp.threeb || null; G.jam = sp.jam || null; G.vstack = sp.vstack || null; G.callers = sp.callers || 0;
+  if (sp.prof) G.prof = sp.prof;
   Object.assign(G, {street:'pre', stage:sp.stage, stack:sp.stack, avg:sp.avg, hero:sp.hero, scen:sp.scen, hand:c.hand, suits:c.suits || null});
   if (sp.vill) G.vill = sp.vill;
   if (sp.vstack) G.vstack = sp.vstack;
@@ -168,7 +170,13 @@ function renderReviewOut(){
   out.innerHTML = h;
   const ob = $('rOpenSpot'); if (ob) ob.onclick = () => openInSpotReview(cc);
 }
-function renderReview(){ renderReviewInput(); renderReviewOut(); }
+function setSub(v){
+  store.rsub = v === 'shot' ? 'shot' : 'hh'; save();
+  $('review').dataset.sub = store.rsub;
+  document.querySelectorAll('#review .subtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sub === store.rsub)));
+  if (store.rsub === 'hh') renderHH(); else { renderReviewInput(); renderReviewOut(); }
+}
+function renderReview(){ setSub(store.rsub || 'hh'); }
 
 async function analyzeHand(){
   if (!RV.img || RV.busy) return;
@@ -189,6 +197,7 @@ async function analyzeHand(){
 }
 function initReview(){
   $('tabReview').onclick = () => setMode('review');
+  document.querySelector('#review .subtabs').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) setSub(b.dataset.sub); });
   const file = $('rFile'), drop = $('rDrop');
   drop.addEventListener('click', () => file.click());
   drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); file.click(); } });

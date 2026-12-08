@@ -7,6 +7,9 @@ const PACKS = [
   {id:'aggro', name:'Facing aggression', desc:'Opens, 3-bets and jams in front of you.', icon:'♥', color:'#B93A45', tids:['vs_3bet','vs_open_jam','call_jam','g_cold','g_3b','g_ojam','g_jam']},
   {id:'mix', name:'Deep-stack mix', desc:'Random 30bb+ spots: opens, defends, cold 3-bets and 4-bets.', icon:'🎲', color:'#4B6F8A', tids:['rfi_deep','bb_def','vs_3bet','g_cold','g_3b','g_sb']},
   {id:'post', name:'Postflop drills', desc:'C-bets, facing c-bets, turn barrels and river calls on random boards.', icon:'🂠', color:'#8A4FB8', tids:['p_cbet','p_vcbet','p_barrel','p_rcall']},
+  {id:'leaks', name:'Fix my leaks', desc:'Spots you missed, brought back on a spaced schedule until you get them right four times.', icon:'🩹', color:'#D6453D', tids:[]},
+  {id:'exploit', name:'Exploit lab', desc:'Spots against fish, nits, maniacs and regs. Same cards, different best play.', icon:'🐟', color:'#1FA4A0', tids:['x_pre','x_pre','x_post']},
+  {id:'tourney', name:'ICM & bounties', desc:'Bubble, final-table and bounty all-ins, solved with real ICM and bounty maths.', icon:'🏆', color:'#9B3FC0', tids:['i_call','i_push','i_bub','k_call','k_push']},
   {id:'saved', name:'Saved spots', desc:'Spots you bookmarked, in the order you saved them.', icon:'🔖', color:'#6B55B8', tids:[]},
   {id:'drill', name:'Chart drill', desc:'', icon:'▦', color:'#1F8C88', tids:['drill'], hidden:true}
 ];
@@ -32,10 +35,21 @@ const handKey = p => { const q = {...p}; delete q.suits; return spotKey(q); };
 /* ---------- state ---------- */
 const S = {pack:'quick', quiz:[], idx:0, view:'table', done:false, timer:null, left:0, search:''};
 
+function getPack(id){
+  const p = PACKS.find(x => x.id === id); if (p) return p;
+  if (String(id).startsWith('unit:')){ const u = UNIT_BY_ID[id.slice(5)]; if (u) return {id, name:u.title, desc:`Learn path · pass with an average of ${u.pass.avg}+ over your last ${u.pass.n} spots.`, icon:'🎓', color:'#C2872A', tids:u.tids, unit:u, hidden:true}; }
+  if (String(id).startsWith('cat:')){ const c = CATS[id.slice(4)]; if (c) return {id, name:'Drill: ' + c.label, desc:`Ten spots of ${c.label.toLowerCase()} (${c.sub}).`, icon:'🎯', color:'#3C74C9', tids:c.tids, hidden:true}; }
+  return PACKS[0];
+}
 function startPack(id){
-  const pack = PACKS.find(p => p.id === id);
+  const pack = getPack(id); id = pack.id;
   let quiz;
-  if (id === 'saved'){
+  if (id === 'leaks'){
+    progressStore();
+    const due = dueLeaks();
+    if (!due.length){ toast(store.leaks.length ? 'No leaks due right now. Come back later.' : 'No leaks yet. Missed spots land here.'); return; }
+    quiz = due.slice(0, 10).map(l => ({params:{...l.p}, answer:null, score:null, verdict:null}));
+  } else if (id === 'saved'){
     if (!store.saved.length){ toast('Save a spot with the bookmark button first'); return; }
     quiz = store.saved.slice(-10).map(params => ({params:{...params}, answer:null, score:null, verdict:null}));
   } else {
@@ -53,6 +67,7 @@ function startPack(id){
     save();
   }
   Object.assign(S, {pack:id, quiz, idx:0, done:false});
+  if (store.mode !== 'trainer' && typeof setMode === 'function' && document.body.dataset.mode && document.body.dataset.mode !== 'trainer') setMode('trainer');
   $('packTitle').textContent = pack.name;
   $('packDesc').textContent = pack.desc;
   startQuestion();
@@ -90,6 +105,8 @@ function answer(key){
   const g = grade(spotF(b, s.params), key);
   Object.assign(s, {answer:key}, g);
   store.solved++; store.scoreSum += g.score;
+  const lm = recordResult(s.params, b, g, S.pack);
+  if (lm === 'fixed') setTimeout(() => toast('Leak fixed ✓ Out of your review queue.'), 200);
   const tk = todayKey(); if (!store.days.includes(tk)) store.days.push(tk);
   store.days = store.days.slice(-400);
   save();
@@ -156,8 +173,9 @@ function renderTable(){
     }
     const tagCol = {'all-in':ACT.jam.color, call:ACT.call.color, limp:ACT.check.color, check:ACT.check.color, '3-bet':ACT['3b'].color}[seat.tag] || ACT.raise.color;
     const tag = seat.tag ? `<div class="tag" style="background:${tagCol}">${seat.tag}</div>` : '';
+    const pb = t.prof && t.prof.seats.includes(pos) && !isHero ? `<div class="pbadge">${PROFILES[t.prof.type].icon} ${PROFILES[t.prof.type].label}</div>` : '';
     html += `<div class="seat ${seat.status}${isHero ? ' hero' : ''}" style="--x:${w[0]}%;--y:${w[1]}%;--mx:${n[0]}%;--my:${n[1]}%">
-      ${top}<div class="plate"><div class="p">${isHero ? 'Hero · ' + pos : pos}</div><div class="st">${fmt(Math.max(0, behind))}</div></div>${tag}</div>`;
+      ${top}<div class="plate"><div class="p">${isHero ? 'Hero · ' + pos : pos}</div><div class="st">${fmt(Math.max(0, behind))}</div></div>${tag}${pb}</div>`;
     if (seat.bet > 0){
       const bw = isHero ? [50, 63] : [lerp(w[0], 50, 0.4), lerp(w[1], 50, 0.4)];
       const bn = isHero ? [50, 67] : [lerp(n[0], 50, 0.52), lerp(n[1], 50, 0.5)];
@@ -170,6 +188,7 @@ function renderTable(){
       html += `<div class="dealer" style="--x:${dw[0]}%;--y:${dw[1]}%;--mx:${dn[0]}%;--my:${dn[1]}%">D</div>`;
     }
   });
+  if (s.params.ctx) html += `<div class="ctxchip">${esc(ctxText(s.params.ctx, s.params))}</div>`;
   const saved = store.saved.some(x => spotKey(x) === spotKey(s.params));
   html += `<div class="timer" id="timer" ${store.settings.timer && !s.answer ? '' : 'hidden'}><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3.5"/><circle class="fg" cx="20" cy="20" r="17" fill="none" stroke="var(--best)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="106.8" stroke-dashoffset="0"/></svg><span></span></div>`;
   html += `<div class="tbl-tools">
@@ -294,7 +313,7 @@ function sessionStats(){
 function ringColor(avg, n){ return !n ? 'var(--panel-2)' : avg >= 85 ? 'var(--best)' : avg >= 65 ? 'var(--good)' : avg >= 40 ? 'var(--inacc)' : 'var(--mistake)'; }
 function renderResults(){
   const {done, c, avg} = sessionStats();
-  const pack = PACKS.find(p => p.id === S.pack);
+  const pack = getPack(S.pack);
   const rows = S.quiz.map((q, i) => {
     const b = built(q.params); const f = spotF(b, q.params);
     const bestK = Object.keys(f).sort((x, y) => f[y] - f[x])[0];
@@ -307,7 +326,7 @@ function renderResults(){
   $('results').innerHTML = `
     <div class="res-top">
       <div class="ring" style="margin:0;width:140px;height:140px">${ringSVG(avg, ringColor(avg, done.length))}<div class="in"><div class="big" style="font-size:44px">${avg}</div><div class="sm">avg score</div></div></div>
-      <div><h3>${esc(pack.name)} complete</h3><p>${msg}</p>
+      <div><h3>${esc(pack.name)} complete</h3><p>${msg}</p>${pack.unit ? (() => { const st = unitState(pack.unit); return `<p style="margin-top:8px"><b>Unit:</b> ${st.done ? '<span style="color:var(--best)">passed ✓</span>' : `${st.n}/${pack.unit.pass.n} spots, avg ${st.avg} (need ${pack.unit.pass.avg})`}</p>`; })() : ''}
         <p style="margin-top:8px">${c.best} best, ${c.good} good, ${c.inaccuracy} inaccuracies, ${c.mistake} mistakes</p></div>
     </div>
     <div class="res-wrap"><table class="res-table"><thead><tr><th>#</th><th>Spot</th><th>Hand</th><th>You</th><th>Top play</th><th>Result</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -319,7 +338,7 @@ function renderResults(){
     tr.onclick = () => review(+tr.dataset.i);
     tr.onkeydown = e => { if (e.key === 'Enter'){ e.stopPropagation(); review(+tr.dataset.i); } };
   });
-  $('againBtn').onclick = () => startPack(S.pack === 'saved' ? 'quick' : S.pack);
+  $('againBtn').onclick = () => startPack(S.pack === 'saved' ? 'quick' : S.pack === 'leaks' && !dueLeaks().length ? 'quick' : S.pack);
   const mb = $('missBtn'); if (mb) mb.onclick = () => review(S.quiz.findIndex(q => q.verdict !== 'best'));
 }
 function ringSVG(val, color){
@@ -357,9 +376,10 @@ function renderRight(){
   $('streak').textContent = `🔥 ${streakDays()}`;
   $('streak').setAttribute('aria-label', `${streakDays()} day streak`);
   const q = S.search.trim().toLowerCase();
-  const list = PACKS.filter(p => (!p.hidden || p.id === S.pack) && (!q || (p.name + ' ' + p.desc).toLowerCase().includes(q)));
+  const cp = getPack(S.pack);
+  const list = [...(cp.hidden && !PACKS.includes(cp) ? [cp] : []), ...PACKS].filter(p => (!p.hidden || p.id === S.pack) && (!q || (p.name + ' ' + p.desc).toLowerCase().includes(q)));
   $('packs').innerHTML = list.length ? list.map(p => {
-    const meta = p.id === S.pack ? (p.id === 'drill' ? 'Playing now: ' + p.desc.split('.')[0] : 'Playing now') : p.id === 'saved' ? `${store.saved.length} saved` : 'New random 10';
+    const meta = p.id === S.pack ? (p.id === 'drill' ? 'Playing now: ' + p.desc.split('.')[0] : 'Playing now') : p.id === 'saved' ? `${store.saved.length} saved` : p.id === 'leaks' ? `${dueLeaks().length} due · ${(store.leaks || []).length} in queue` : 'New random 10';
     return `<li><button data-p="${p.id}" aria-current="${p.id === S.pack}"><span class="pk-ic" style="background:${p.color}">${p.icon}</span><span><span class="pk-t">${esc(p.name)}</span><br><span class="pk-m">${meta}</span></span></button></li>`;
   }).join('') : `<li class="empty">No packs match “${esc(S.search)}”.</li>`;
   $('packs').querySelectorAll('button[data-p]').forEach(bt => bt.onclick = () => { startPack(bt.dataset.p); window.scrollTo({top:0, behavior:'smooth'}); });
