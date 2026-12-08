@@ -4,7 +4,7 @@
 // Optional: GEMINI_MODEL to pin a model (otherwise the list below is tried in order).
 // Each attempt gets its own time limit so the whole call finishes inside 60 seconds.
 
-const MODELS = (process.env.GEMINI_MODEL || 'gemini-3.8-flash,gemini-3.5-flash-lite,gemini-2.5-flash')
+const MODELS = (process.env.GEMINI_MODEL || 'gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite,gemini-2.5-flash')
   .split(',').map(s => s.trim()).filter(Boolean);
 const BUDGET_MS = 50_000;   // stay under Vercel's 60s limit
 const PER_CALL_MS = 28_000; // one slow model can't eat the whole budget
@@ -163,6 +163,19 @@ async function handler(req, res) {
     if (r.status === 404 || r.status === 400 && /model/i.test(r.text)) continue; // model not available: try next
     if (r.status === 429) { lastErr = 'Free AI limit reached for now. Wait a minute (or until tomorrow) and try again.'; lastStatus = 429; continue; }
     if (r.status === 401 || r.status === 403) return res.status(500).json({ error: 'The Gemini API key was rejected. Check GEMINI_API_KEY in Vercel.' });
+    if (r.status === 503 || r.status === 500) {
+      // Google says the model is busy: wait a moment and retry the same model once, then move on
+      lastErr = "Google's free AI is busy right now. Wait a minute and tap Analyze again."; lastStatus = 503;
+      const left3 = BUDGET_MS - (Date.now() - t0);
+      if (left3 > 12000) {
+        await new Promise(ok => setTimeout(ok, 1500));
+        try {
+          const r2 = await callGemini(model, key, gBody, Math.min(PER_CALL_MS, left3 - 1500));
+          if (r2.status === 200) { const out = readJSON(r2.data); if (out) return res.status(200).json({ model, result: out }); }
+        } catch (e) {}
+      }
+      continue;
+    }
     lastErr = `AI service error (${r.status}). Try again.`; lastStatus = 502;
   }
   return res.status(lastStatus).json({ error: lastErr });
