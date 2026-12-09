@@ -153,4 +153,4 @@ grant execute on function public.admin_users(text, integer, integer, boolean) to
 grant execute on function public.is_admin()            to authenticated;
 
 -- ---------- YOUR ADMIN EMAIL: change it, then run this line ----------
-insert into public.admins (email) values ('your-email@gmail.com') on conflict do nothing;
+insert into public.admins (email) values ('limon2393@gmail.com') on conflict do nothing;
