@@ -4,8 +4,8 @@
      supabaseAnonKey = the "anon" / "publishable" key (safe to be public: the database rules protect the data)
    Leave them empty and the app runs without accounts. */
 window.APP_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://yiibwypcelhqiljneusz.supabase.co',
+  supabaseAnonKey: 'sb_publishable_UeqnOYsgjxQO5DdKn_YfLA_vmqPTq_O',
   // email + password sign-in: off for now (needs an email sender in Supabase first). Set to true to turn it on.
   emailLogin: false
 };
