@@ -65,7 +65,7 @@ function buildSession(R){
   for (const k in cats){ cats[k].bb = r1(cats[k].bb); cats[k].avg = Math.round(cats[k].sum / cats[k].n); delete cats[k].sum; }
   const ts = R.meta.map(h => h.ts).filter(Boolean);
   const ids = R.meta.map(h => h.id).sort();
-  const top = bad.slice().sort((a, b) => b.cost.bb - a.cost.bb).slice(0, 10).map(r => ({p:{tid:'hh', ...r.sp, hand:r.hand, suits:r.suits}, cards:r.cards, hand:r.hand, label:r.label, played:r.played, best:r.best, top:r.topLabel, cost:r.cost, cat:r.cat, tname:(tmap[r.tid || '?'] || {}).name || ''}));
+  const top = bad.slice().sort((a, b) => b.cost.bb - a.cost.bb).slice(0, 10).map(r => ({p:r.post ? {...r.sp, hand:r.hand, suits:r.suits} : {tid:'hh', ...r.sp, hand:r.hand, suits:r.suits}, post:!!r.post, board:r.board || null, cards:r.cards, hand:r.hand, label:r.label, played:r.played, best:r.best, top:r.topLabel, cost:r.cost, cat:r.cat, tname:(tmap[r.tid || '?'] || {}).name || ''}));
   return {
     id:`${ids[0] || ''}~${ids[ids.length - 1] || ''}~${ids.length}`, at:Date.now(),
     from:ts.length ? Math.min(...ts) : Date.now(), to:ts.length ? Math.max(...ts) : Date.now(),
@@ -73,7 +73,7 @@ function buildSession(R){
     avg:rows.length ? Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length) : 0,
     bb:r1(bad.reduce((a, r) => a + r.cost.bb, 0)), misses:bad.length,
     tourneys:Object.values(tmap).sort((a, b) => (a.from || 0) - (b.from || 0)).slice(0, 20).map(t => ({...t, bb:r1(t.bb), acc:t.graded ? Math.round(t.ok / t.graded * 100) : null})),
-    cats, top
+    cats, top, pre:rows.filter(r => !r.post).length, postN:rows.filter(r => r.post).length, freq:postFreq(rows)
   };
 }
 function saveSession(ses){
@@ -108,12 +108,24 @@ function barChart(series, {max, suffix = '', label}){
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}: ${series.map(p => `${p.x} ${p.v}${suffix}`).join(', ')}">${g}${ax}${cols}${lbl}</svg>`;
 }
 
+/* ---- postflop frequencies: you vs the charts, for the hands you actually held ---- */
+const FREQ_DRILL = {cbet:'cat:post_cbet', xr:'xr', fvc:'cat:post_vcbet', rip:'cat:post_vcbet', barrel:'cat:post_barrel', rfold:'cat:post_rcall'};
+function freqVerdict(x){ const d = x.you - x.chart; return Math.abs(d) < 8 ? {t:'About right', c:'var(--best)'} : d < 0 ? {t:'Too rarely', c:'var(--mistake)'} : {t:'Too often', c:'var(--mistake)'}; }
+function freqPanel(fr){
+  const worst = fr.slice().sort((a, b) => Math.abs(b.you - b.chart) - Math.abs(a.you - a.chart))[0];
+  return `<section class="panel"><p class="kicker">Postflop frequencies</p><p class="hint">How often you took each line, against how often the charts would with the same hands.${worst && Math.abs(worst.you - worst.chart) >= 8 ? ` Biggest gap: <b>${esc(worst.label.toLowerCase())}</b> (${worst.you}% vs ${worst.chart}%).` : ''}</p>
+    <div class="pfq">${fr.map(x => { const v = freqVerdict(x); return `<div class="pfq-row"><div class="pfq-l"><b>${esc(x.label)}</b><small>${esc(x.sub ? x.sub + ' · ' : '')}${x.n} spots</small></div>
+      <div class="pfq-bar" role="img" aria-label="You ${x.you}%, charts ${x.chart}%"><i style="width:${x.you}%"></i><u style="left:${x.chart}%"></u></div>
+      <div class="pfq-v"><span>You <b>${x.you}%</b></span><span>Charts <b>${x.chart}%</b></span><em style="color:${v.c}">${v.t}</em>${Math.abs(x.you - x.chart) >= 8 && FREQ_DRILL[x.k] ? `<button class="btn ghost" data-fqdrill="${FREQ_DRILL[x.k]}" style="padding:5px 10px">Drill</button>` : ''}</div></div>`; }).join('')}</div>
+    <p class="hint pfq-key"><i></i> you <u></u> charts</p></section>`;
+}
+
 /* ---- the report ---- */
 function costRow(r, i){
   return `<div class="hh-row co-row"><span class="co-cost${r.cost.exact ? '' : ' est'}">${fmtBB(r.cost)}</span>
     <span>${r.cards.map(miniCard).join('')}</span>
-    <span class="hh-t">${esc(r.label)}: you <b>${esc(r.played)}</b>, chart <b>${esc(r.best)}</b>${r.tname ? `<small class="co-tn">${esc(r.tname)}</small>` : ''}</span>
-    <button class="btn ghost" data-coopen="${i}" style="padding:6px 10px">Open</button></div>`;
+    <span class="hh-t">${r.board ? `<span class="co-board">${r.board.map(miniCard).join('')}</span>` : ''}${esc(r.label)}: you <b>${esc(r.played)}</b>, chart <b>${esc(r.best)}</b>${r.tname ? `<small class="co-tn">${esc(r.tname)}</small>` : ''}</span>
+    <button class="btn ghost" data-coopen="${i}" style="padding:6px 10px">${r.post ? 'Replay' : 'Open'}</button></div>`;
 }
 function renderSessionReport(ses, rows){
   const verdictCol = ringColor(ses.avg, ses.graded);
@@ -122,7 +134,7 @@ function renderSessionReport(ses, rows){
   const kpi = (l, v, n, col) => `<div class="kpi"><small>${l}</small><b${col ? ` style="color:${col}"` : ''}>${v}</b><span>${n}</span></div>`;
   let h = `<section class="panel"><p class="kicker">Session review · ${esc(sesLong(ses))}</p>
     <h2 style="margin:2px 0 6px">${ses.misses ? `${ses.misses} decision${ses.misses === 1 ? '' : 's'} to fix` : 'Clean session'}</h2>
-    <p class="hint">${ses.hands} hands across ${ses.tourneys.length} tournament${ses.tourneys.length === 1 ? '' : 's'}. ${ses.graded} preflop decisions graded against the charts.${worst ? ` Biggest leak: <b>${esc(worst.label.toLowerCase())}</b> (${fmtBB({bb:worst.bb, exact:false})}).` : ''}</p>
+    <p class="hint">${ses.hands} hands across ${ses.tourneys.length} tournament${ses.tourneys.length === 1 ? '' : 's'}. ${ses.graded} decisions graded${ses.postN != null ? ` (${ses.pre} preflop, ${ses.postN} postflop)` : ''}.${worst ? ` Biggest leak: <b>${esc(worst.label.toLowerCase())}</b> (${fmtBB({bb:worst.bb, exact:false})}).` : ''}</p>
     <div class="kpis co-kpis">
       ${kpi('Matched the charts', ses.graded ? ses.acc + '%' : '–', `${ses.graded - ses.misses} of ${ses.graded}`, ses.graded ? verdictCol : '')}
       ${kpi('Average score', ses.graded ? ses.avg : '–', ses.avg >= 85 ? 'excellent' : ses.avg >= 75 ? 'solid' : ses.avg >= 60 ? 'improving' : 'keep drilling')}
@@ -131,6 +143,7 @@ function renderSessionReport(ses, rows){
     </div>
     ${ses.top.length ? `<div class="co-cta"><button class="btn primary" data-codrill="1">Drill these ${Math.min(10, ses.top.length)} hands now →</button><span class="hint">Replays your costliest spots until you get them right.</span></div>` : ''}</section>`;
   if (ses.top.length) h += `<section class="panel"><p class="kicker">Fix these first</p><p class="hint">Your costliest decisions, biggest first. Exact chipEV for all-ins and short-stack jams; ≈ marks an estimate.</p><div class="hh-list">${ses.top.map(costRow).join('')}</div></section>`;
+  if (ses.freq && ses.freq.length) h += freqPanel(ses.freq);
   if (catList.length) h += `<section class="panel"><p class="kicker">Leaks by spot</p><div class="res-wrap"><table class="res-table"><thead><tr><th>Spot</th><th>Hands</th><th>Missed</th><th>Avg</th><th>Lost</th><th></th></tr></thead><tbody>${catList.map(c => {
       const lv = LEVEL_OF(c.avg, Math.max(c.n, 8));
       return `<tr><td>${esc(c.label)}</td><td>${c.n}</td><td>${c.bad}</td><td><b style="color:${lv.col}">${c.avg}</b></td><td>${c.bb > 0 ? fmtBB({bb:c.bb, exact:false}) : '–'}</td><td>${CATS[c.k] ? `<button class="btn ghost" data-hhcat="${c.k}" style="padding:6px 10px">Drill</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div></section>`;
@@ -231,6 +244,9 @@ function warmupQuiz(){
   sessionQuiz(5).forEach(q => add(q.params));
   if (out.length < 5) leaks.slice(0, 5).forEach(l => add(l.p));
   const weak = weakest(3), tids = weak.length ? weak.flatMap(w => w.tids) : ['pf_rfi', 'call_jam', 'bb_def', 'vs_3bet', 'rfi_mid'];
+  // the biggest postflop frequency gap from last session gets a few spots of its own
+  const s0 = (store.sessions || [])[0], gap = s0 && (s0.freq || []).filter(x => Math.abs(x.you - x.chart) >= 8).sort((a, b) => Math.abs(b.you - b.chart) - Math.abs(a.you - a.chart))[0];
+  if (gap){ const t = {cbet:'p_cbet', xr:'p_xr', fvc:'p_vcbet', rip:'p_vcbet', barrel:'p_barrel', rfold:'p_rcall'}[gap.k]; for (let i = 0; i < 3 && out.length < 12; i++){ try { const sp = makeSpot(t); const k = handKey(sp.params); if (!keys.has(k)){ keys.add(k); out.push(sp); } } catch (e) {} } }
   let g = 0; while (out.length < 12 && g++ < 200){ const s = makeSpot(tids[Math.floor(Math.random() * tids.length)]); const k = handKey(s.params); if (!keys.has(k)){ keys.add(k); out.push(s); } }
   return shuffle(out);
 }

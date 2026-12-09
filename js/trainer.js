@@ -8,6 +8,7 @@ const PACKS = [
   {id:'mix', name:'Deep-stack mix', desc:'Random 30bb+ spots: opens, defends, cold 3-bets and 4-bets.', icon:'🎲', color:'#4B6F8A', tids:['rfi_deep','bb_def','vs_3bet','g_cold','g_3b','g_sb']},
   {id:'post', name:'Postflop drills', desc:'C-bets, facing c-bets, turn barrels and river calls on random boards.', icon:'🂠', color:'#8A4FB8', tids:['p_cbet','p_vcbet','p_barrel','p_rcall']},
   {id:'leaks', name:'Fix my leaks', desc:'Spots you missed, brought back on a spaced schedule until you get them right four times.', icon:'🩹', color:'#D6453D', tids:[]},
+  {id:'xr', name:'Check-raise lab', desc:'Big blind against flop c-bets: when to check-raise, call or fold. Dealt toward the hands that should raise.', icon:'⤴', color:'#8A4FB8', tids:['p_xr']},
   {id:'exploit', name:'Exploit lab', desc:'Spots against fish, nits, maniacs and regs. Same cards, different best play.', icon:'🐟', color:'#1FA4A0', tids:['x_pre','x_pre','x_post']},
   {id:'tourney', name:'ICM & bounties', desc:'Bubble, final-table and bounty all-ins, solved with real ICM and bounty maths.', icon:'🏆', color:'#9B3FC0', tids:['i_call','i_push','i_bub','k_call','k_push']},
   {id:'warmup', name:'Pre-session warm-up', desc:'Twelve spots before you play: leaks that are due, your costliest hands from last session, and your weakest skills.', icon:'🔥', color:'#C2872A', tids:[]},

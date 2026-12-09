@@ -37,10 +37,11 @@ function homeSession(){
       <p class="hint">After you play, import your GGPoker PokerCraft hand histories. You get the decisions that cost you the most, in big blinds, and they go straight into your leak queue.</p></div>
       <button class="btn ghost" data-hgo="review">Review a session</button></section>`;
   const prev = ss[1], trend = prev && prev.graded && s.graded ? s.acc - prev.acc : null;
+  const gap = (s.freq || []).filter(x => Math.abs(x.you - x.chart) >= 8).sort((a, b) => Math.abs(b.you - b.chart) - Math.abs(a.you - a.chart))[0];
   const worst = Object.entries(s.cats).filter(([, c]) => c.bb > 0).sort((a, b) => b[1].bb - a[1].bb)[0];
   return `<section class="panel hm-hh"><div><h2 class="hm-h2">Last session · ${esc(sesLong(s))}</h2>
-      <p class="hint">${s.hands} hands, ${s.tourneys.length} tournament${s.tourneys.length === 1 ? '' : 's'}. <b>${s.acc}%</b> matched the charts${trend != null ? ` (${trend >= 0 ? '+' : ''}${trend} vs the session before)` : ''}. Lost to mistakes: <b>${fmtBB({bb:s.bb, exact:false})}</b>.${worst ? ` Biggest leak: ${esc(((CATS[worst[0]] || {label:'other'}).label).toLowerCase())}.` : ''}</p></div>
-      <div class="hm-cta">${s.top.length ? '<button class="btn primary" data-hgo="pack:session">Drill costliest hands</button>' : ''}<button class="btn ghost" data-hgo="review">Review a session</button></div></section>`;
+      <p class="hint">${s.hands} hands, ${s.tourneys.length} tournament${s.tourneys.length === 1 ? '' : 's'}. <b>${s.acc}%</b> matched the charts${trend != null ? ` (${trend >= 0 ? '+' : ''}${trend} vs the session before)` : ''}. Lost to mistakes: <b>${fmtBB({bb:s.bb, exact:false})}</b>.${worst ? ` Biggest leak: ${esc(((CATS[worst[0]] || {label:'other'}).label).toLowerCase())}.` : ''}${gap ? ` ${esc(gap.label)}: you ${gap.you}%, charts ${gap.chart}%.` : ''}</p></div>
+      <div class="hm-cta">${s.top.length ? '<button class="btn primary" data-hgo="pack:session">Drill costliest hands</button>' : ''}${gap && gap.k === 'xr' ? '<button class="btn ghost" data-hgo="pack:xr">Check-raise lab</button>' : ''}<button class="btn ghost" data-hgo="review">Review a session</button></div></section>`;
 }
 function renderHome(){
   progressStore();

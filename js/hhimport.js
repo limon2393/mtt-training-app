@@ -101,7 +101,7 @@ function parseHH(txt){
     if (ai && act === 'raise') act = 'allin';
     acts.push({pos:posOf[name], name, act, toBB:to / bb, hero:name === hero, allin:!!ai});
   }
-  return {id, tid, tname, ts, hero, bb, chips, posOf, acts, cards:[dm[2], dm[3]]};
+  return {id, tid, tname, ts, hero, bb, chips, posOf, acts, cards:[dm[2], dm[3]], lines, holeIdx, posts};
 }
 function hhToR(h){
   const S0 = h.chips[h.hero] / h.bb;
@@ -149,7 +149,7 @@ async function analyzeHH(files){
   try {
     const docs = await readHHFiles(files);
     const hands = docs.map(d => d.text).flatMap(splitHH);
-    let parsed = 0, skipped = 0; const rows = [], meta = [], ids = new Set();
+    let parsed = 0, skipped = 0; const rows = [], meta = [], ids = new Set(), postKeys = new Set();
     for (let i = 0; i < hands.length; i++){
       if (i % 200 === 0){ HH.prog = `Checking hand ${i + 1} of ${hands.length}…`; renderHHProg(); await new Promise(r => setTimeout(r, 0)); }
       const h = parseHH(hands[i]);
@@ -162,15 +162,22 @@ async function analyzeHH(files){
       if (cc) rows.push({...cc, ...base});
       let c2 = null; try { c2 = secondDecision(h, cc, HH.stage); } catch (e){ c2 = null; }
       if (c2) rows.push({...c2, ...base});
+      let nodes = []; try { nodes = postNodes(h, HH.stage); } catch (e){ nodes = []; }
+      for (const n of nodes){
+        let r = null; try { r = gradePost(n); } catch (e){ r = null; }
+        if (r) rows.push({...r, ...base});
+        postKeys.add(JSON.stringify({...n.p, hand:undefined, suits:undefined}));
+      }
     }
+    for (const k of postKeys) buildCache.delete(k);   // one-off boards: don't keep them in memory
     if (!hands.length) throw new Error('No hands found. Use the .txt hand histories (or the .zip) from PokerCraft → Tournaments → Download hand history.');
     if (!parsed) throw new Error('No tournament hands with your cards were found in these files (cash games are skipped).');
-    for (const r of rows) r.cost = costOf(r);
+    for (const r of rows) r.cost = r.post ? costPost(r) : costOf(r);
     const ses = buildSession({rows, meta, parsed});
     HH.res = {files:docs.length, hands:hands.length, parsed, skipped, rows, ses};
     // every miss goes into the spaced-repetition leak queue
     progressStore();
-    for (const r of rows) if (r.cost.bb > 0) addLeak({tid:'hh', ...r.sp, hand:r.hand, suits:r.suits}, r.cat);
+    for (const r of rows) if (r.cost.bb > 0) addLeak(r.post ? {...r.sp, hand:r.hand, suits:r.suits} : {tid:'hh', ...r.sp, hand:r.hand, suits:r.suits}, r.cat);
     saveSession(ses);
     if (typeof updateNavBadge === 'function') updateNavBadge();
   } catch (e){ HH.err = e.message || String(e); }
@@ -198,7 +205,7 @@ function renderHH(){
     h += `<section class="panel"><h2>Your post-session coach</h2><div class="why" style="margin-top:10px">
       <p>1. After you play, open <b>PokerCraft → Tournament results</b> in GGPoker, select the tournaments and download the hand histories (.zip). PokerStars .txt files work too.</p>
       <p>2. Drop them here (or link the folder they download to) and tap <b>Analyze</b>.</p>
-      <p>3. You get the decisions that cost you the most, in big blinds, and every miss joins your leak queue. Next time, start with the <b>warm-up</b> on Home.</p>
+      <p>3. Preflop and postflop decisions (c-bets, check-raises, turn barrels, river calls) are graded. You get the ones that cost you the most, in big blinds, and every miss joins your leak queue. Next time, start with the <b>warm-up</b> on Home.</p>
       <p class="muted">Everything runs in your browser. Your files are never uploaded.</p></div></section>`;
   }
   if (!R || HH.view == null) h += renderSessionHistory();
@@ -216,10 +223,11 @@ function initHH(){
   $('hhStage').addEventListener('click', e => { const b = e.target.closest('[data-hs]'); if (!b) return; HH.stage = b.dataset.hs; store.hhStage = HH.stage; save(); renderHH(); });
   $('hhGo').onclick = () => analyzeHH(HH.files);
   $('hhOut').addEventListener('click', e => {
-    const o = e.target.closest('[data-coopen]'); if (o){ const ses = HH.view != null ? store.sessions[HH.view] : HH.res.ses; const t = ses.top[+o.dataset.coopen]; openInSpotReview({sp:t.p, hand:t.hand, suits:t.p.suits}); return; }
+    const o = e.target.closest('[data-coopen]'); if (o){ const ses = HH.view != null ? store.sessions[HH.view] : HH.res.ses; const t = ses.top[+o.dataset.coopen]; if (t.post) startQuizPack('session', 'Replay a hand', `${t.label} from ${sesLong(ses)}.`, [{params:{...t.p}, answer:null, score:null, verdict:null}]); else openInSpotReview({sp:t.p, hand:t.hand, suits:t.p.suits}); return; }
     const v = e.target.closest('[data-coses]'); if (v){ HH.view = +v.dataset.coses; renderHH(); $('hhOut').scrollIntoView({behavior:'smooth', block:'start'}); return; }
     if (e.target.closest('#coBack')){ HH.view = null; renderHH(); return; }
     const d = e.target.closest('[data-codrill]'); if (d){ const ses = HH.view != null ? store.sessions[HH.view] : HH.res.ses; startQuizPack('session', 'Your costliest hands', `The ${Math.min(10, ses.top.length)} decisions that cost you the most on ${sesLong(ses)}.`, ses.top.slice(0, 10).map(t => ({params:{...t.p}, answer:null, score:null, verdict:null}))); return; }
+    const fq = e.target.closest('[data-fqdrill]'); if (fq){ setMode('trainer'); startPack(fq.dataset.fqdrill); return; }
     const c = e.target.closest('[data-hhcat]'); if (c){ setMode('trainer'); startPack('cat:' + c.dataset.hhcat); return; }
   });
   $('hhFolder').addEventListener('click', e => {
