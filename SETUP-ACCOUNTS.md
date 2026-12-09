@@ -9,7 +9,7 @@ Until step 4 is done the app works exactly as before, without sign-in, so you ca
 ## 2. Create the tables
 1. In the project, open **SQL Editor → New query**.
 2. Open `supabase/setup.sql` from this repo and copy everything into the editor.
-3. On the **last line**, replace `your-email@gmail.com` with the email you will use to sign in as admin.
+3. On the **last line**, replace `limon2393@gmail.com` with the email you will use to sign in as admin.
 4. Press **Run**. You should see "Success. No rows returned".
    (To add another admin later, run: `insert into public.admins (email) values ('their@email.com');`)
 
