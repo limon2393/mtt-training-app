@@ -55,6 +55,10 @@ function parseHH(txt){
   if (!/tournament/i.test(head)) return {skip:'cash'};
   const holeIdx = lines.findIndex(l => /^\*\*\* HOLE CARDS/.test(l)); if (holeIdx < 0) return {skip:'format'};
   const id = (head.match(/#\s*([A-Z]*\d+)/) || [])[1] || '';
+  const tid = (head.match(/Tournament #(\d+)/i) || [])[1] || '';
+  const tname = ((head.match(/Tournament #\d+,\s*(.+?)\s+(?:Hold'?em|Omaha)/i) || [])[1] || '').trim();
+  const dt = head.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  const ts = dt ? new Date(+dt[1], +dt[2] - 1, +dt[3], +dt[4], +dt[5], +(dt[6] || 0)).getTime() : 0;
   let sbAmt = 0, bb = 0;
   const lv = head.match(/\(([\d,.]+)\/([\d,.]+)(?:\(([\d,.]+)\))?\)/); if (lv){ sbAmt = hnum(lv[1]); bb = hnum(lv[2]); }
   const btn = +((txt.match(/Seat #(\d+) is the button/) || [])[1] || 0);
@@ -97,7 +101,7 @@ function parseHH(txt){
     if (ai && act === 'raise') act = 'allin';
     acts.push({pos:posOf[name], name, act, toBB:to / bb, hero:name === hero, allin:!!ai});
   }
-  return {id, hero, bb, chips, posOf, acts, cards:[dm[2], dm[3]]};
+  return {id, tid, tname, ts, hero, bb, chips, posOf, acts, cards:[dm[2], dm[3]]};
 }
 function hhToR(h){
   const S0 = h.chips[h.hero] / h.bb;
@@ -141,80 +145,63 @@ function secondDecision(h, cc, stage){
 }
 
 async function analyzeHH(files){
-  HH.busy = true; HH.err = null; HH.res = null; HH.prog = 'Reading files…'; renderHH();
+  HH.busy = true; HH.err = null; HH.res = null; HH.view = null; HH.prog = 'Reading files…'; renderHH();
   try {
     const docs = await readHHFiles(files);
-    const texts = docs.map(d => d.text);
-    let parsed = 0, skipped = 0; const rows = [];
-    const hands = texts.flatMap(splitHH);
+    const hands = docs.map(d => d.text).flatMap(splitHH);
+    let parsed = 0, skipped = 0; const rows = [], meta = [], ids = new Set();
     for (let i = 0; i < hands.length; i++){
       if (i % 200 === 0){ HH.prog = `Checking hand ${i + 1} of ${hands.length}…`; renderHHProg(); await new Promise(r => setTimeout(r, 0)); }
       const h = parseHH(hands[i]);
       if (h.skip){ skipped++; continue; }
-      parsed++;
-      let cc = null; try { cc = chartCheck(hhToR(h), HH.stage); } catch (e){ cc = null; }
-      if (cc) rows.push({...cc, id:h.id, cards:h.cards});
+      if (h.id && ids.has(h.id)) continue;   // same hand in two files
+      ids.add(h.id); parsed++;
+      meta.push({id:h.id, tid:h.tid, tname:h.tname, ts:h.ts});
+      const R = hhToR(h), base = {id:h.id, cards:h.cards, tid:h.tid, eff:R.effStackBB};
+      let cc = null; try { cc = chartCheck(R, HH.stage); } catch (e){ cc = null; }
+      if (cc) rows.push({...cc, ...base});
       let c2 = null; try { c2 = secondDecision(h, cc, HH.stage); } catch (e){ c2 = null; }
-      if (c2) rows.push({...c2, id:h.id, cards:h.cards});
+      if (c2) rows.push({...c2, ...base});
     }
     if (!hands.length) throw new Error('No hands found. Use the .txt hand histories (or the .zip) from PokerCraft → Tournaments → Download hand history.');
-    HH.res = {files:docs.length, hands:hands.length, parsed, skipped, rows};
-    const ok = rows.filter(r => r.verdict === 'best' || r.verdict === 'good').length;
-    store.hhLast = {date:todayKey(), hands:parsed, graded:rows.length, acc:rows.length ? Math.round(ok / rows.length * 100) : 0};
-    save();
+    if (!parsed) throw new Error('No tournament hands with your cards were found in these files (cash games are skipped).');
+    for (const r of rows) r.cost = costOf(r);
+    const ses = buildSession({rows, meta, parsed});
+    HH.res = {files:docs.length, hands:hands.length, parsed, skipped, rows, ses};
+    // every miss goes into the spaced-repetition leak queue
+    progressStore();
+    for (const r of rows) if (r.cost.bb > 0) addLeak({tid:'hh', ...r.sp, hand:r.hand, suits:r.suits}, r.cat);
+    saveSession(ses);
+    if (typeof updateNavBadge === 'function') updateNavBadge();
   } catch (e){ HH.err = e.message || String(e); }
   HH.busy = false; renderHH();
 }
 
 /* ---- report ---- */
-function hhReport(rows){
-  const by = {};
-  for (const r of rows){
-    const k = r.cat || 'other';
-    const c = by[k] || (by[k] = {n:0, bad:0, sum:0});
-    c.n++; c.sum += r.score; if (r.verdict === 'mistake' || r.verdict === 'inaccuracy') c.bad++;
-  }
-  const cats = Object.entries(by).map(([k, c]) => ({k, label:(CATS[k] || {label:'Other'}).label, n:c.n, bad:c.bad, avg:Math.round(c.sum / c.n)})).sort((a, b) => a.avg - b.avg);
-  const pat = {};
-  for (const r of rows){ if (r.verdict !== 'mistake' && r.verdict !== 'inaccuracy') continue;
-    const k = `${r.label}|${r.played}|${r.topLabel}`; const p = pat[k] || (pat[k] = {label:r.label, played:r.played, top:r.topLabel, n:0, hands:new Set()}); p.n++; p.hands.add(r.hand); }
-  const pats = Object.values(pat).sort((a, b) => b.n - a.n).slice(0, 8);
-  return {cats, pats};
-}
 function renderHHProg(){ const el = $('hhProg'); if (el) el.textContent = HH.prog; }
 function renderHH(){
   const box = $('hhOut'); if (!box) return;
   $('hhStage').innerHTML = Object.entries(STAGES).map(([k, v]) => `<button data-hs="${k}" aria-pressed="${HH.stage === k}">${v.label}</button>`).join('');
   $('hhGo').disabled = HH.busy || !HH.files || !HH.files.length;
   $('hhNames').textContent = HH.files && HH.files.length ? HH.files.map(f => f.name).join(', ') : '';
+  const fb = $('hhFolder'); if (fb) fb.innerHTML = folderBox();
   if (HH.busy){ box.innerHTML = `<section class="panel"><div class="r-load"><i class="spin"></i><span id="hhProg">${esc(HH.prog)}</span></div></section>`; return; }
-  if (HH.err){ box.innerHTML = `<section class="panel"><h2>Couldn't read these files</h2><p class="warn" style="margin-top:8px">${esc(HH.err)}</p></section>`; return; }
+  let h = '';
+  if (HH.err) h += `<section class="panel"><h2>Couldn't read these files</h2><p class="warn" style="margin-top:8px">${esc(HH.err)}</p></section>`;
   const R = HH.res;
-  if (!R){
-    box.innerHTML = `<section class="panel"><h2>Find leaks in your real hands</h2><div class="why" style="margin-top:10px">
-      <p>1. In GGPoker open <b>PokerCraft → Tournament results</b>, pick tournaments and download the hand histories (a .zip or .txt files). PokerStars .txt files work too.</p>
-      <p>2. Drop them here and tap <b>Analyze</b>.</p>
-      <p>3. Every preflop decision the charts cover is graded: first-in, facing opens, limps and all-ins, and your answer to 3-bets and re-jams.</p>
-      <p class="muted">Everything runs in your browser. Your files are never uploaded. Free, no AI needed.</p></div></section>`;
-    return;
+  if (HH.view != null && store.sessions && store.sessions[HH.view]){
+    h += `<div class="co-back"><button class="linkbtn" id="coBack">← All sessions</button></div>` + renderSessionReport(store.sessions[HH.view], null);
+  } else if (R){
+    h += renderSessionReport(R.ses, R.rows);
+    if (R.skipped) h += `<p class="hint" style="padding:0 4px">${R.skipped} hand${R.skipped === 1 ? '' : 's'} skipped (cash games or unreadable).</p>`;
+  } else if (!(store.sessions || []).length && !HH.err){
+    h += `<section class="panel"><h2>Your post-session coach</h2><div class="why" style="margin-top:10px">
+      <p>1. After you play, open <b>PokerCraft → Tournament results</b> in GGPoker, select the tournaments and download the hand histories (.zip). PokerStars .txt files work too.</p>
+      <p>2. Drop them here (or link the folder they download to) and tap <b>Analyze</b>.</p>
+      <p>3. You get the decisions that cost you the most, in big blinds, and every miss joins your leak queue. Next time, start with the <b>warm-up</b> on Home.</p>
+      <p class="muted">Everything runs in your browser. Your files are never uploaded.</p></div></section>`;
   }
-  const rows = R.rows; const ok = rows.filter(r => r.verdict === 'best' || r.verdict === 'good').length;
-  const bad = rows.filter(r => r.verdict === 'mistake' || r.verdict === 'inaccuracy');
-  const avg = rows.length ? Math.round(rows.reduce((a, r) => a + r.score, 0) / rows.length) : 0;
-  const {cats, pats} = hhReport(rows);
-  let h = `<section class="panel"><div class="res-top"><div class="ring" style="margin:0;width:120px;height:120px">${ringSVG(avg, ringColor(avg, rows.length))}<div class="in"><div class="big" style="font-size:38px">${avg}</div><div class="sm">avg score</div></div></div>
-    <div><h3 style="margin:0 0 4px">${rows.length} decisions graded</h3><p class="hint">${R.parsed} tournament hands from ${R.files} file${R.files === 1 ? '' : 's'}${R.skipped ? ` (${R.skipped} skipped: cash games or unreadable)` : ''}. ${rows.length ? `${Math.round(ok / rows.length * 100)}% matched the charts.` : 'No hands fit the charts (most were folds the charts do not grade, or limp/3-bet pots).'}</p>
-    ${bad.length ? `<button class="btn primary" id="hhToLeaks" style="margin-top:10px">Add ${bad.length} misses to my leak queue</button>` : ''}</div></div></section>`;
-  if (cats.length) h += `<section class="panel"><p class="kicker">Leaks by spot</p><div class="res-wrap"><table class="res-table"><thead><tr><th>Spot</th><th>Hands</th><th>Missed</th><th>Avg</th><th></th></tr></thead><tbody>${cats.map(c => {
-      const lv = LEVEL_OF(c.avg, Math.max(c.n, 8));
-      return `<tr><td>${esc(c.label)}</td><td>${c.n}</td><td>${c.bad}</td><td><b style="color:${lv.col}">${c.avg}</b></td><td>${CATS[c.k] ? `<button class="btn ghost" data-hhcat="${c.k}" style="padding:6px 10px">Drill</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div></section>`;
-  if (pats.length) h += `<section class="panel"><p class="kicker">Biggest patterns</p><div class="r-line" style="margin-top:8px">${pats.map(p =>
-      `<div><b style="min-width:0">${p.n}×</b> ${esc(p.label)}: you <b>${esc(p.played)}</b>, chart <b>${esc(p.top)}</b> <span class="hint">(${[...p.hands].slice(0, 6).join(', ')}${p.hands.size > 6 ? '…' : ''})</span></div>`).join('')}</div></section>`;
-  if (bad.length) h += `<section class="panel"><p class="kicker">Hands to review</p><div class="hh-list">${bad.slice(0, 60).map((r, i) =>
-      `<div class="hh-row"><span class="pill" style="--vc:${VERDICT[r.verdict].color}">${VERDICT[r.verdict].label}</span>
-        <span>${r.cards.map(miniCard).join('')}</span><span class="hh-t">${esc(r.label)}: you ${esc(r.played)}, chart ${esc(r.best)}</span>
-        <button class="btn ghost" data-hhopen="${rows.indexOf(r)}" style="padding:6px 10px">Open</button></div>`).join('')}</div>
-      ${bad.length > 60 ? `<p class="hint" style="margin-top:8px">Showing 60 of ${bad.length}.</p>` : ''}</section>`;
+  if (!R || HH.view == null) h += renderSessionHistory();
   box.innerHTML = h;
 }
 function initHH(){
@@ -229,13 +216,17 @@ function initHH(){
   $('hhStage').addEventListener('click', e => { const b = e.target.closest('[data-hs]'); if (!b) return; HH.stage = b.dataset.hs; store.hhStage = HH.stage; save(); renderHH(); });
   $('hhGo').onclick = () => analyzeHH(HH.files);
   $('hhOut').addEventListener('click', e => {
-    const o = e.target.closest('[data-hhopen]'); if (o){ openInSpotReview(HH.res.rows[+o.dataset.hhopen]); return; }
+    const o = e.target.closest('[data-coopen]'); if (o){ const ses = HH.view != null ? store.sessions[HH.view] : HH.res.ses; const t = ses.top[+o.dataset.coopen]; openInSpotReview({sp:t.p, hand:t.hand, suits:t.p.suits}); return; }
+    const v = e.target.closest('[data-coses]'); if (v){ HH.view = +v.dataset.coses; renderHH(); $('hhOut').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+    if (e.target.closest('#coBack')){ HH.view = null; renderHH(); return; }
+    const d = e.target.closest('[data-codrill]'); if (d){ const ses = HH.view != null ? store.sessions[HH.view] : HH.res.ses; startQuizPack('session', 'Your costliest hands', `The ${Math.min(10, ses.top.length)} decisions that cost you the most on ${sesLong(ses)}.`, ses.top.slice(0, 10).map(t => ({params:{...t.p}, answer:null, score:null, verdict:null}))); return; }
     const c = e.target.closest('[data-hhcat]'); if (c){ setMode('trainer'); startPack('cat:' + c.dataset.hhcat); return; }
-    if (e.target.closest('#hhToLeaks')){
-      progressStore(); let n = 0;
-      for (const r of HH.res.rows) if (r.verdict === 'mistake' || r.verdict === 'inaccuracy'){ addLeak({tid:'hh', ...r.sp, hand:r.hand, suits:r.suits}, r.cat); n++; }
-      save(); toast(`${n} spots added to your leak queue`);
-    }
+  });
+  $('hhFolder').addEventListener('click', e => {
+    if (e.target.closest('#coLink')) linkFolder();
+    else if (e.target.closest('#coScan')) scanFolder(true);
+    else if (e.target.closest('#coUnlink')) unlinkFolder();
   });
   renderHH();
+  loadFolder().then(() => { renderHH(); if (COACH.perm === 'granted' && store.mode === 'review') scanFolder(false); });
 }

@@ -136,7 +136,7 @@
   </div>
 </main>
 <main class="review" id="review" aria-label="My hands">
-  <div class="subtabs" role="tablist"><button data-sub="hh" role="tab">Hand histories</button><button data-sub="shot" role="tab">Screenshot</button></div>
+  <div class="subtabs" role="tablist"><button data-sub="hh" role="tab">Session review</button><button data-sub="shot" role="tab">Screenshot</button></div>
   <div class="rv-shot">
   <section class="panel r-in">
     <div><h2>Check a hand</h2><p class="hint">Upload a screenshot of a finished hand. AI reads it and grades your play.</p></div>
@@ -152,12 +152,13 @@
   </div>
   <div class="rv-hh">
   <section class="panel r-in">
-    <div><h2>Import hand histories</h2><p class="hint">GGPoker PokerCraft or PokerStars tournament hands (.txt or .zip). Graded against the charts in your browser.</p></div>
+    <div><h2>Review a session</h2><p class="hint">GGPoker PokerCraft or PokerStars tournament hands (.txt or .zip). Graded against the charts in your browser.</p></div>
     <input type="file" id="hhFile" accept=".txt,.zip,text/plain,application/zip" multiple hidden>
     <div class="drop" id="hhDrop" tabindex="0" role="button" aria-label="Choose hand history files"><div><b>Tap to choose files</b><span>or drop .txt / .zip here</span></div></div>
     <p class="hint" id="hhNames"></p>
     <div class="fld"><span class="fl">Grade as tournament stage</span><div class="chips" id="hhStage"></div></div>
     <button class="btn primary r-go" id="hhGo" disabled>Analyze</button>
+    <div id="hhFolder"></div>
     <p class="policy">Review finished sessions only. GGPoker bans tools while you play. Files stay on your device.</p>
   </section>
   <div class="r-out" id="hhOut"></div>
@@ -233,6 +234,7 @@
 <script src="js/templates-extra.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/path.js"></script>
+<script src="js/coach.js"></script>
 <script src="js/hhimport.js"></script>
 <script src="js/home.js"></script>
 <script src="js/shell.js"></script>

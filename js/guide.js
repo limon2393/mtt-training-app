@@ -463,7 +463,7 @@ function setMode(m){
   if (m !== 'trainer') stopTimer();
   if (m === 'guide'){ renderGInputs(); gCompute(); }
   else if (m === 'charts') renderCharts();
-  else if (m === 'review') renderReview();
+  else if (m === 'review'){ renderReview(); if (typeof COACH !== 'undefined' && COACH.perm === 'granted') scanFolder(false); }
   else if (m === 'learn') renderLearn();
   else if (m === 'home') renderHome();
   else if (m === 'settings') renderSettings();

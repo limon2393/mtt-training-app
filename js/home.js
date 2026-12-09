@@ -31,6 +31,17 @@ function spotsChart(series){
   const lbl = last && last.n ? `<text class="lbl" x="${L + (n - 1) * cw + cw / 2}" y="${y(last.n) - 6}" text-anchor="middle">${last.n}</text>` : '';
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Spots solved per day: ${series.map(p => `${shortDay(p.d)} ${p.n}`).join(', ')}">${g}${ax}${cols}${lbl}</svg>`;
 }
+function homeSession(){
+  const ss = store.sessions || [], s = ss[0];
+  if (!s) return `<section class="panel hm-hh"><div><h2 class="hm-h2">Your real hands</h2>
+      <p class="hint">After you play, import your GGPoker PokerCraft hand histories. You get the decisions that cost you the most, in big blinds, and they go straight into your leak queue.</p></div>
+      <button class="btn ghost" data-hgo="review">Review a session</button></section>`;
+  const prev = ss[1], trend = prev && prev.graded && s.graded ? s.acc - prev.acc : null;
+  const worst = Object.entries(s.cats).filter(([, c]) => c.bb > 0).sort((a, b) => b[1].bb - a[1].bb)[0];
+  return `<section class="panel hm-hh"><div><h2 class="hm-h2">Last session · ${esc(sesLong(s))}</h2>
+      <p class="hint">${s.hands} hands, ${s.tourneys.length} tournament${s.tourneys.length === 1 ? '' : 's'}. <b>${s.acc}%</b> matched the charts${trend != null ? ` (${trend >= 0 ? '+' : ''}${trend} vs the session before)` : ''}. Lost to mistakes: <b>${fmtBB({bb:s.bb, exact:false})}</b>.${worst ? ` Biggest leak: ${esc(((CATS[worst[0]] || {label:'other'}).label).toLowerCase())}.` : ''}</p></div>
+      <div class="hm-cta">${s.top.length ? '<button class="btn primary" data-hgo="pack:session">Drill costliest hands</button>' : ''}<button class="btn ghost" data-hgo="review">Review a session</button></div></section>`;
+}
 function renderHome(){
   progressStore();
   const name = typeof AUTH !== 'undefined' && AUTH.user ? userName().split(' ')[0] : '';
@@ -49,7 +60,7 @@ function renderHome(){
       <h2>${hello}${name ? ', ' + esc(name) : ''}</h2><p class="hint">${esc(summary)}</p></div>
       <div class="hm-cta">${nu ? `<button class="btn primary" data-hgo="unit:${nu.id}">${solved ? 'Continue' : 'Start'}: ${esc(nu.title)} →</button>` : '<button class="btn primary" data-hgo="pack:quick">Daily 10 →</button>'}
         ${due ? `<button class="btn ghost" data-hgo="pack:leaks">Fix ${Math.min(due, 10)} leak${due === 1 ? '' : 's'}</button>` : ''}
-        <button class="btn ghost" data-hgo="pack:quick">Quick 10</button></div></section>
+        <button class="btn ghost" data-hgo="pack:warmup" title="12 spots before you play: due leaks, last session's costliest hands, weakest skills">🔥 Pre-session warm-up</button></div></section>
     <div class="kpis">
       ${kpi('Spots solved', solved.toLocaleString('en-US'), `${week} this week`)}
       ${kpi('Average score', solved ? avg : '–', solved ? (avg >= 85 ? 'excellent' : avg >= 75 ? 'solid' : avg >= 60 ? 'improving' : 'keep drilling') : 'no spots yet', solved ? ringColor(avg, solved) : '')}
@@ -58,6 +69,7 @@ function renderHome(){
       ${kpi('Units passed', `${pp.d}<small class="kpi-of">/${pp.n}</small>`, nu ? `next: ${esc(nu.title)}` : 'path complete')}
       ${kpi('Leaks due', due, `${(store.leaks || []).length} in your queue`, due ? 'var(--mistake)' : '')}
     </div>
+    ${homeSession()}
     <div class="hm-grid">
       <section class="panel chart hm-chart"><h2>Practice</h2><p class="hint">Spots solved per day, last 14 days</p>${days.some(p => p.n) ? spotsChart(days) : '<p class="empty">No practice yet. Your daily activity shows up here.</p>'}</section>
       <section class="panel"><h2 class="hm-h2">Zero to pro</h2><p class="hint">${pp.d} of ${pp.n} units passed</p><div class="hm-levels">${LEVELS.map((L, i) => {
@@ -69,9 +81,6 @@ function renderHome(){
         <span class="hm-skv" style="color:${r.lvl.col}">${r.n >= 8 ? r.ema : '–'}</span>
         <span class="hm-skb"><i class="${r.n >= 8 ? '' : 'pre'}" style="width:${r.n >= 8 ? r.ema : r.n / 8 * 100}%;background:${r.lvl.col}"></i></span>
         <small>${r.n >= 8 ? r.lvl.label : r.n ? `${r.n}/8 spots` : esc(r.sub)}</small></button>`).join('')}</div></section>
-    <section class="panel hm-hh"><div><h2 class="hm-h2">Your real hands</h2>
-      <p class="hint">${store.hhLast ? `Last import (${esc(store.hhLast.date)}): ${store.hhLast.hands} hands, ${store.hhLast.graded} decisions graded, ${store.hhLast.acc}% matched the charts.` : 'Import your GGPoker PokerCraft hand histories to find leaks in the hands you actually played.'}</p></div>
-      <button class="btn ghost" data-hgo="review">${store.hhLast ? 'Import more hands' : 'Import hand histories'}</button></section>
   </div>`;
   $('home').innerHTML = h;
 }

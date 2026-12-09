@@ -639,3 +639,18 @@ html[data-deck="2"] .su-c{background:#555B66}
 .side-foot .legal a:hover{color:var(--brand);text-decoration:underline}
 .ag-legal a{color:inherit;text-decoration:underline}
 html[data-side="rail"] .side-foot .legal{display:none}
+
+/* session coach */
+.linkbtn{background:none;border:0;padding:4px 2px;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.linkbtn:hover{color:var(--text)}
+.co-fold{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:2px}
+.co-fold .hint{flex:1 1 220px;margin:0}
+.co-dir{font-size:14px}
+.co-kpis{margin-top:14px}
+.co-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px}
+.co-cta .hint{margin:0}
+.co-row{grid-template-columns:76px auto minmax(0,1fr) auto}
+.co-cost{font-variant-numeric:tabular-nums;font-weight:700;color:var(--mistake)}
+.co-tn{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.co-back{padding:0 4px}
+@media (max-width:640px){ .co-row{grid-template-columns:64px minmax(0,1fr) auto} .co-row>span:nth-child(2){display:none} }
