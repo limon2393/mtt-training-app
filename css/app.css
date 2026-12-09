@@ -633,3 +633,9 @@ html[data-deck="2"] .su-c{background:#555B66}
 .acct-btn[hidden]{display:none}
 .side-head .brand-mark{display:grid!important}
 .hm-skb i.pre{background:var(--muted)!important;opacity:.35}
+
+.side-foot .legal{display:flex;gap:12px;padding:8px 10px 2px;font-size:12px}
+.side-foot .legal a{color:var(--muted,#a39d8f);text-decoration:none}
+.side-foot .legal a:hover{color:var(--brand);text-decoration:underline}
+.ag-legal a{color:inherit;text-decoration:underline}
+html[data-side="rail"] .side-foot .legal{display:none}

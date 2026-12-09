@@ -31,12 +31,14 @@ function authGateHTML(){
     <p class="hint">Your progress, skills and leak queue are saved to your account.</p>
     ${!emailLogin() && v !== 'reset' ? `${AUTH.err ? `<p class="ag-err" role="alert">${esc(AUTH.err)}</p>` : ''}<button class="ag-google ag-solo" id="agGoogle" type="button" ${AUTH.busy ? 'disabled' : ''}>${GOOGLE_SVG}${AUTH.busy ? 'Opening Google…' : 'Continue with Google'}</button>
     <p class="ag-foot">Study tool for finished sessions only. GGPoker bans charts and tools while you play.</p>
+    <p class="ag-foot ag-legal"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a></p>
   </div>` : ''}${!emailLogin() && v !== 'reset' ? '' : `
     ${v === 'signin' || v === 'signup' ? `<button class="ag-google" id="agGoogle" type="button">${GOOGLE_SVG}Continue with Google</button>
       <div class="ag-or"><span>or</span></div>` : ''}
     ${AUTH.err ? `<p class="ag-err" role="alert">${esc(AUTH.err)}</p>` : ''}${AUTH.msg ? `<p class="ag-msg" role="status">${esc(AUTH.msg)}</p>` : ''}
     ${form}
     <p class="ag-foot">Study tool for finished sessions only. GGPoker bans charts and tools while you play.</p>
+    <p class="ag-foot ag-legal"><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a></p>
   </div>`}`;
 }
 function showGate(view){
