@@ -115,6 +115,16 @@ function readJSON(data) {
 async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
+  // when accounts are set up, only signed-in users may use the AI (protects your free quota)
+  const SB_URL = process.env.SUPABASE_URL, SB_KEY = process.env.SUPABASE_ANON_KEY;
+  if (SB_URL && SB_KEY){
+    const tok = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!tok) return res.status(401).json({ error: 'Please sign in to use the screenshot check.' });
+    try {
+      const u = await fetch(SB_URL.replace(/\/$/, '') + '/auth/v1/user', { headers: { apikey: SB_KEY, authorization: 'Bearer ' + tok } });
+      if (u.status !== 200) return res.status(401).json({ error: 'Your sign-in has expired. Reload the app and try again.' });
+    } catch (e) { return res.status(502).json({ error: 'Could not check your sign-in. Try again.' }); }
+  }
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(500).json({ error: 'Screenshot review is not set up yet: add GEMINI_API_KEY in Vercel settings and redeploy.' });
 

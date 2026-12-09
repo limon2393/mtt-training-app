@@ -459,16 +459,14 @@ function initGuidePost(){
 function setMode(m){
   store.mode = m; save();
   document.body.dataset.mode = m;
-  $('tabTrainer').setAttribute('aria-selected', m === 'trainer');
-  $('tabCharts').setAttribute('aria-selected', m === 'charts');
-  $('tabGuide').setAttribute('aria-selected', m === 'guide');
-  $('tabReview').setAttribute('aria-selected', m === 'review');
-  $('tabLearn').setAttribute('aria-selected', m === 'learn');
+  navUpdate(m);
   if (m !== 'trainer') stopTimer();
   if (m === 'guide'){ renderGInputs(); gCompute(); }
   else if (m === 'charts') renderCharts();
   else if (m === 'review') renderReview();
   else if (m === 'learn') renderLearn();
+  else if (m === 'home') renderHome();
+  else if (m === 'settings') renderSettings();
   else if (S.view === 'table' && cur() && !cur().answer) startTimer();
   window.scrollTo({top:0});
 }
