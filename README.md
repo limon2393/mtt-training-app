@@ -3,6 +3,8 @@
 A free, exploit-first training app for micro and low-stakes tournament players: from zero to pro.
 
 ## What's inside
+- **Home**: your progress dashboard: spots, average score, streak, daily goal, units passed, leaks due, a 14-day practice chart and every skill rating.
+- **Settings**: timer, chart set, daily goal, theme, card colours, start page, side menu, backup/restore and reset.
 - **Learn**: a 7-level, 22-unit path (short stacks → defending → aggression → player types → postflop → ICM & bounties → pro exam). Each unit has a short lesson and a drill with a pass mark. Daily goal, streak, per-skill ratings and a spaced-repetition **leak queue** (missed spots come back after 1, 3, 7 and 21 days).
 - **Trainer**: 10-spot packs, including Exploit lab (fish / nit / maniac / reg), ICM & bounties, and Fix my leaks.
 - **Charts**: exploit chart book at six stack depths (100bb to 5bb), including the facing-a-3-bet charts.
@@ -30,6 +32,11 @@ js/templates-extra.js extra drill types
 js/progress.js        skills, leak queue, daily goal
 js/path.js            Learn tab and the zero-to-pro path
 js/hhimport.js        hand-history import and leak report
+js/home.js            Home dashboard
+js/shell.js           side menu, Settings page
+js/auth.js            Google sign-in, cloud progress sync
+js/config.js          Supabase keys (empty = no sign-in)
+js/admin.js           admin dashboard (admin.html)
 js/main.js            start-up
 api/analyze.js        Vercel function for screenshot hand check (Gemini)
 vercel.json           function time limit

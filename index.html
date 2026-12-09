@@ -12,18 +12,27 @@
 </head>
 <body data-mode="trainer">
 <div id="authGate" class="auth-gate"></div>
+<nav class="sidenav" id="side" aria-label="Main menu">
+  <div class="side-head"><div class="brand-mark" aria-hidden="true">♠</div><span class="side-name">MTT Trainer</span>
+    <button class="icon-btn side-col" id="sideCollapse" aria-label="Collapse menu" title="Collapse menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button></div>
+  <div class="side-nav">
+    <button class="nav-i" data-nav="home" id="tabHome" title="Home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button class="nav-i" data-nav="learn" id="tabLearn" title="Learn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/><path d="M22 9.5V15"/></svg><span>Learn</span></button>
+    <button class="nav-i" data-nav="trainer" id="tabTrainer" title="Trainer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>Trainer</span><i class="nbadge" id="navLeaks" hidden></i></button>
+    <button class="nav-i" data-nav="charts" id="tabCharts" title="Charts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>Charts</span></button>
+    <button class="nav-i" data-nav="guide" id="tabGuide" title="Spot review"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/><path d="M8.5 11h5M11 8.5v5"/></svg><span>Spot review</span></button>
+    <button class="nav-i" data-nav="review" id="tabReview" title="My hands"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6" width="11" height="15" rx="2"/><path d="M8 3h10.5a2 2 0 0 1 2 2v12.5"/></svg><span>My hands</span></button>
+  </div>
+  <div class="side-foot">
+    <button class="nav-i" data-nav="settings" id="tabSettings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M4 12h3M11 12h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/><circle cx="9" cy="12" r="2"/></svg><span>Settings</span></button>
+  </div>
+</nav>
+<div class="side-scrim" id="sideScrim"></div>
 <header class="topbar">
-  <button class="icon-btn" id="menuBtn" aria-label="Open menu">
+  <button class="icon-btn" id="menuBtn" aria-label="Open menu" aria-controls="side" aria-expanded="false">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <div class="brand"><div class="brand-mark" aria-hidden="true">♠</div><span>Poker MTT Trainer</span></div>
-  <div class="modes" role="tablist" aria-label="Mode">
-    <button role="tab" id="tabLearn" aria-selected="false"><span class="tl">Learn</span><span class="ts">Learn</span></button>
-    <button role="tab" id="tabTrainer" aria-selected="true"><span class="tl">Trainer</span><span class="ts">Train</span></button>
-    <button role="tab" id="tabCharts" aria-selected="false"><span class="tl">Charts</span><span class="ts">Charts</span></button>
-    <button role="tab" id="tabGuide" aria-selected="false"><span class="tl">Spot review</span><span class="ts">Spot</span></button>
-    <button role="tab" id="tabReview" aria-selected="false"><span class="tl">My hands</span><span class="ts">Hands</span></button>
-  </div>
+  <h1 class="page-title" id="pageTitle">Home</h1>
   <label class="search"><span class="sr">Search training packs</span>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="search" type="search" placeholder="Search training packs">
@@ -32,6 +41,7 @@
   <button class="acct-btn" id="acctBtn" hidden aria-label="Account"></button>
 </header>
 
+<main class="home" id="home" aria-label="Home"></main>
 <main class="learn" id="learn" aria-label="Learn">
   <section class="panel l-path" id="lPath"></section>
   <div class="col" id="lSide"></div>
@@ -151,26 +161,36 @@
   <div class="r-out" id="hhOut"></div>
   </div>
 </main>
+<main class="settings" id="settings" aria-label="Settings">
+ <div class="st-wrap">
+  <section class="panel st-sec"><h2>Training</h2>
+<div class="setting"><div class="st-l"><b>Decision timer</b><small>Countdown on every Trainer spot</small></div><button class="switch" id="setTimer" role="switch" aria-checked="true" aria-label="Decision timer"></button></div>
+<div class="setting"><label for="setSecs" class="st-l"><b>Seconds per spot</b></label><select id="setSecs"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="45">45 s</option><option value="60">60 s</option></select></div>
+<div class="setting"><label for="setSrc" class="st-l"><b>Charts for facing opens</b><small>Built-in exploit charts, or your course charts</small></label><select id="setSrc"><option value="book">Built-in exploit</option><option value="course">Course (RYE)</option></select></div>
+<div class="setting"><label for="setGoal" class="st-l"><b>Daily goal</b><small>Shown on Home and Learn</small></label><select id="setGoal"><option value="15">15 spots</option><option value="30" selected>30 spots</option><option value="50">50 spots</option><option value="100">100 spots</option></select></div>
+<div class="setting"><div class="st-l"><b>Unlock all Learn levels</b><small>Skip ahead if you are experienced</small></div><button class="switch" id="setUnlock" role="switch" aria-checked="false" aria-label="Unlock all Learn levels"></button></div>
+<div class="setting"><div class="st-l"><b>Keyboard shortcuts</b><small>1–4 answer · Enter next · R range · B save</small></div><button class="btn ghost" id="setKeys">Show</button></div>
+  </section>
+  <section class="panel st-sec"><h2>Appearance</h2>
+<div class="setting"><label for="setTheme" class="st-l"><b>Theme</b></label><select id="setTheme"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select></div>
+<div class="setting"><label for="setDeck" class="st-l"><b>Card colours</b><small>Four-colour makes suits easier to tell apart</small></label><select id="setDeck"><option value="4">Four-colour deck</option><option value="2">Two-colour deck</option></select></div>
+<div class="setting"><label for="setStart" class="st-l"><b>Start page</b><small>What opens when you launch the app</small></label><select id="setStart"><option value="home">Home</option><option value="learn">Learn</option><option value="trainer">Trainer</option><option value="last">Where I left off</option></select></div>
+<div class="setting"><label for="setSide" class="st-l"><b>Side menu on large screens</b></label><select id="setSide"><option value="full">Full menu</option><option value="rail">Icons only</option></select></div>
+  </section>
+  <section class="panel st-sec"><h2>Your data</h2>
+<div class="setting"><div class="st-l"><b>Saved spots</b></div><span class="st-v"><strong id="savedCount">0</strong><button class="btn ghost" id="clearSaved">Clear</button></span></div>
+<div class="setting"><div class="st-l"><b>Leak queue</b><small>Missed spots waiting for review</small></div><span class="st-v"><strong id="leakCount">0</strong><button class="btn ghost" id="clearLeaks">Clear</button></span></div>
+<div class="setting"><div class="st-l"><b>Back up progress</b><small>A file with your stats, skills, leaks and units</small></div><button class="btn ghost" id="expBtn">Download</button></div>
+<div class="setting"><div class="st-l"><b>Restore from backup</b><small>Replaces your current progress</small></div><span class="st-v"><input type="file" id="impFile" accept="application/json,.json" hidden><button class="btn ghost" id="impBtn">Choose file</button></span></div>
+<div class="setting"><div class="st-l"><b>Reset all-time stats</b><small>Spots solved, average score and streak</small></div><button class="btn ghost" id="resetStats">Reset</button></div>
+<div class="setting"><div class="st-l"><b>Start over</b><small>Clears stats, skills, leak queue and Learn progress</small></div><button class="btn ghost st-danger" id="resetAll">Reset everything</button></div>
+  </section>
+  <section class="panel st-sec" id="stAcct"></section>
+  <section class="panel st-sec"><h2>About</h2><p class="hint" id="stAbout">Poker MTT Trainer. Exploit-leaning charts and models for micro and low-stakes tournaments, not solver output. For study between sessions only: GGPoker bans charts and assistance tools while you play.</p></section>
+ </div>
+</main>
 <div class="stickybar" id="gSticky"></div>
 
-<div class="pop" id="menuPop">
-  <div class="sheet drawer" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
-    <h3 id="menuTitle">Settings</h3>
-    <div class="setting"><span>Decision timer</span><button class="switch" id="setTimer" role="switch" aria-checked="true" aria-label="Decision timer"></button></div>
-    <div class="setting"><label for="setSecs">Seconds per spot</label>
-      <select id="setSecs"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></div>
-    <div class="setting"><label for="setSrc">Charts for facing opens</label>
-      <select id="setSrc"><option value="book">Built-in exploit</option><option value="course">Course (RYE)</option></select></div>
-    <div class="setting"><label for="setTheme">Theme</label>
-      <select id="setTheme"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select></div>
-    <div class="setting"><span>Saved spots</span><strong id="savedCount">0</strong></div>
-    <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">
-      <button class="btn ghost" id="clearSaved">Clear saved spots</button>
-      <button class="btn ghost" id="resetStats">Reset all-time stats</button>
-      <button class="btn primary" id="closeMenu">Done</button>
-    </div>
-  </div>
-</div>
 <div class="pop" id="kbdPop">
   <div class="sheet dialog" role="dialog" aria-modal="true" aria-labelledby="kbdTitle">
     <h3 id="kbdTitle">Keyboard shortcuts</h3>
@@ -188,6 +208,11 @@
 <div class="pop" id="acctPop">
   <div class="sheet acct-sheet" role="dialog" aria-modal="true" aria-label="Account"><div id="acctBody"></div></div>
 </div>
+<div class="pop" id="confirmPop">
+  <div class="sheet dialog" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle"><h3 id="cfTitle"></h3><p class="hint" id="cfText"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button class="btn ghost" data-close>Cancel</button><button class="btn primary st-danger-btn" id="cfOk">Confirm</button></div></div>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="js/core.js"></script>
@@ -207,6 +232,8 @@
 <script src="js/progress.js"></script>
 <script src="js/path.js"></script>
 <script src="js/hhimport.js"></script>
+<script src="js/home.js"></script>
+<script src="js/shell.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/auth.js"></script>
 <script src="js/main.js"></script>

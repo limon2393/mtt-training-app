@@ -8,6 +8,7 @@ initCharts();
 initReview();
 initLearn();
 initHH();
-const firstVisit = !store.visited; store.visited = true; save();
-setMode(firstVisit && !store.solved ? 'learn' : ['guide','charts','review','learn'].includes(store.mode) ? store.mode : 'trainer');
+store.visited = true; save();
+initShell(); initHome();
+{ const st = store.settings.start || 'home'; setMode(st === 'last' ? (NAV_MODES.includes(store.mode) ? store.mode : 'home') : st); }
 initAuth();

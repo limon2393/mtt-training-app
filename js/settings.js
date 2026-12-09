@@ -3,8 +3,6 @@ let lastFocus = null;
 function openPop(id){ lastFocus = document.activeElement; $(id).classList.add('on'); const f = $(id).querySelector('button,select'); if (f) f.focus(); }
 function closePops(){ document.querySelectorAll('.pop.on').forEach(p => p.classList.remove('on')); if (lastFocus) lastFocus.focus(); }
 document.querySelectorAll('.pop').forEach(p => p.addEventListener('click', e => { if (e.target === p || e.target.hasAttribute('data-close')) closePops(); }));
-$('menuBtn').onclick = () => openPop('menuPop');
-$('closeMenu').onclick = closePops;
 function applyTheme(){ const t = store.settings.theme; if (t === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t); }
 $('setTimer').setAttribute('aria-checked', store.settings.timer);
 $('setSecs').value = String(store.settings.secs);
