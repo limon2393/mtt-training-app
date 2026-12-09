@@ -13,7 +13,7 @@ const CATS = {
   call_jam:{label:'Calling all-ins', sub:'jams and re-jams', tids:['call_jam','g_jam','g_ojam']},
   vs_limp:{label:'Vs limpers', sub:'iso, over-limp, check', tids:['g_limp']},
   post_cbet:{label:'C-bets', sub:'flop', tids:['p_cbet']},
-  post_vcbet:{label:'Facing c-bets', sub:'flop', tids:['p_vcbet']},
+  post_vcbet:{label:'Facing c-bets', sub:'flop, incl. check-raises', tids:['p_vcbet','p_xr']},
   post_barrel:{label:'Turn barrels', sub:'turn', tids:['p_barrel']},
   post_rcall:{label:'River calls', sub:'bluff-catching', tids:['p_rcall']},
   exploit:{label:'Player-type exploits', sub:'fish, nits, maniacs', tids:['x_pre','x_post']},
@@ -78,7 +78,7 @@ function recordResult(params, b, g, packId){
   const hk = todayKey(); store.hist = store.hist || {}; const he = store.hist[hk] || (store.hist[hk] = {n:0, s:0}); he.n++; he.s += g.score;
   const hkeys = Object.keys(store.hist).sort(); if (hkeys.length > 120) hkeys.slice(0, hkeys.length - 120).forEach(k => delete store.hist[k]);
   let leakMsg = null;
-  if (packId === 'leaks') leakMsg = reviewLeak(params, ok);
+  if (packId === 'leaks' || packId === 'warmup' || packId === 'session') leakMsg = reviewLeak(params, ok);
   else if (!ok && params.tid !== 'drill') addLeak(params, cat || tagsOf(params)[0] || null);
   if (packId && packId.startsWith('unit:')) unitResult(packId.slice(5), g.score);
   save();

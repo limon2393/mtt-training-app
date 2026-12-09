@@ -430,7 +430,7 @@ function solvePostBase(sp){
     const anyRaise = ids.some(i => st.raise[i] > 0.001);
     if (behind > villBet * 1.5 && anyRaise){
       if (raiseTo >= behind * 0.6){ st.jam = st.raise; delete st.raise; actions.push({k:'jam', label:'All-in', size:bb(behind)}); keys.push('jam'); }
-      else { actions.push({k:'raise', label:'Raise', size:`to ${bb(raiseTo)}`}); keys.push('raise'); }
+      else { actions.push({k:'raise', label:!heroIP && sp.dec === 'vcbet' ? 'Check-raise' : 'Raise', size:`to ${bb(raiseTo)}`}); keys.push('raise'); }
     } else { for (const i of ids) st.call[i] += st.raise[i]; delete st.raise; }
   }
   // per-combo and per-class output
@@ -504,7 +504,15 @@ Object.assign(TEMPLATES, {
   p_cbet:{name:'Flop c-bet', gen:genPost('cbet'), build:solvePost},
   p_vcbet:{name:'Facing a flop c-bet', gen:genPost('vcbet'), build:solvePost},
   p_barrel:{name:'Turn barrel', gen:genPost('barrel'), build:solvePost},
-  p_rcall:{name:'Facing a river bet', gen:genPost('rcall'), build:solvePost}
+  p_rcall:{name:'Facing a river bet', gen:genPost('rcall'), build:solvePost},
+  // big blind vs a single-raised-pot c-bet, dealt toward hands that should check-raise
+  p_xr:{name:'Check-raise from the BB', gen:r => {
+      const agg = pick(r, ['UTG','UTG1','HJ','CO','CO','BU','BU','BU','SB']);
+      return {scen:'post', dec:'vcbet', pt:'srp', agg, cal:'BB', stack:pick(r, [30,40,60,100]), board:shuffle(DECK, r).slice(0, 3), bet:pick(r, [33,33,50,75])};
+    }, build:solvePost,
+    pick:(b, r) => { const list = []; let tot = 0;
+      b.comboF.forEach((v, k) => { if (!v.inRange) return; const x = (v.f.raise || 0) + (v.f.jam || 0); const w = v.w * (0.25 + 3 * x + (v.mixed ? 1 : 0)); list.push([k, w]); tot += w; });
+      let y = r() * tot; for (const [k, w] of list){ y -= w; if (y <= 0) return k; } return list.length ? list[list.length - 1][0] : null; }}
 });
 function paramsCombo(p){ return COMBOS[comboOf(cardId(p.hand[0] + p.suits[0]), cardId(p.hand[1] + p.suits[1]))]; }
 function spotF(b, p){
@@ -545,6 +553,12 @@ function makeSpotOnce(tid, r){
   const params = {tid, ...TEMPLATES[tid].gen(r)};
   const b = built(params);
   if (b.invalid) return null;
+  if (b.comboF && TEMPLATES[tid].pick){
+    const key = TEMPLATES[tid].pick(b, r); if (!key) return null;
+    const C = COMBOS.find(c => c.key === key);
+    params.hand = C.cls; params.suits = [C.key[1], C.key[3]];
+    return {params, answer:null, score:null, verdict:null};
+  }
   if (b.comboF){
     let best = null;
     for (let i = 0; i < 900; i++){

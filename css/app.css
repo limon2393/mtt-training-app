@@ -639,3 +639,32 @@ html[data-deck="2"] .su-c{background:#555B66}
 .side-foot .legal a:hover{color:var(--brand);text-decoration:underline}
 .ag-legal a{color:inherit;text-decoration:underline}
 html[data-side="rail"] .side-foot .legal{display:none}
+
+/* session coach */
+.linkbtn{background:none;border:0;padding:4px 2px;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.linkbtn:hover{color:var(--text)}
+.co-fold{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:2px}
+.co-fold .hint{flex:1 1 220px;margin:0}
+.co-dir{font-size:14px}
+.co-kpis{margin-top:14px}
+.co-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:16px}
+.co-cta .hint{margin:0}
+.co-row{grid-template-columns:76px auto minmax(0,1fr) auto}
+.co-cost{font-variant-numeric:tabular-nums;font-weight:700;color:var(--mistake)}
+.co-tn{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.co-back{padding:0 4px}
+@media (max-width:640px){ .co-row{grid-template-columns:64px minmax(0,1fr) auto} .co-row>span:nth-child(2){display:none} }
+
+.co-board{display:inline-flex;gap:2px;margin-right:8px;vertical-align:middle;opacity:.9}
+.co-board .mc{transform:scale(.88)}
+.pfq{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.pfq-row{display:grid;grid-template-columns:minmax(170px,1.1fr) minmax(120px,1.4fr) minmax(170px,1fr);gap:8px 16px;align-items:center}
+.pfq-l b{display:block;font-size:14px}.pfq-l small{color:var(--muted);font-size:12px}
+.pfq-bar{position:relative;height:10px;border-radius:5px;background:var(--panel-2);box-shadow:inset 0 0 0 1px var(--line)}
+.pfq-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--a-raise);min-width:2px}
+.pfq-bar u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--text);border-radius:1px}
+.pfq-v{display:flex;gap:12px;font-size:13px;flex-wrap:wrap;align-items:baseline}.pfq-v em{font-style:normal;font-weight:700;margin-left:auto}
+.pfq-key{display:flex;align-items:center;gap:6px;margin-top:12px}
+.pfq-key i{display:inline-block;width:14px;height:8px;border-radius:4px;background:var(--a-raise)}
+.pfq-key u{display:inline-block;width:2px;height:12px;background:var(--text);margin-left:10px}
+@media (max-width:640px){ .pfq-row{grid-template-columns:1fr} .pfq-v em{margin-left:0} }
