@@ -213,7 +213,7 @@ function describeHand(hole, board){
    river bets carry fewer bluffs and thinner value, since the pool calls
    too much and under-bluffs later streets. The same model is used for the
    villain's betting range, so facing big turn/river bets you fold more. */
-const PX = {vShare:{flop:0.68, turn:0.74, river:0.86}, riverThin:0.55, sizeUp:{flop:0, turn:0.08, river:0.08}, mdf:{flop:0.72, turn:0.6, river:0.45}};
+const PX = {vShare:{flop:0.68, turn:0.74, river:0.86}, riverThin:0.55, sizeUp:{flop:0, turn:0.08, river:0.08}, mdf:{flop:0.72, turn:0.6, river:0.62}};
 const PX_NOTE = {
   cbet:' Vs calling stations: fewer bluffs, bigger value.',
   vcbet:' Small autopilot c-bets: defend normally, fold more later.',
@@ -227,9 +227,15 @@ function betStrategy(T, ids, myW, oppW, street, o){
   const nutMe = ids.reduce((s, i) => s + (eq.e0[i] > 0.85 ? myW[i] : 0), 0) / Math.max(1e-9, wsum(ids, myW));
   const nutOpp = oids.reduce((s, i) => s + (oe.e0[i] > 0.85 ? oppW[i] : 0), 0) / Math.max(1e-9, wsum(oids, oppW));
   const tx = texture(T.cards);
-  let F = clamp(0.25 + 3 * (RA - 0.5) + (o.ip ? 0.12 : -0.12) + (street === 'flop' ? 0 : -0.06) + (o.pt === '3bp' ? 0.06 : 0), 0.08, 0.92);
+  // calibrated against CFR solves (Dec 2026): flop c-bets a little more, turn barrels clearly more
+  let F = clamp(0.25 + 3 * (RA - 0.5) + (o.ip ? 0.12 : -0.12) + (street === 'flop' ? 0.05 : 0.22) + (o.pt === '3bp' ? 0.06 : 0), 0.08, 0.92);
   // size: dynamic boards and nut advantage push bigger; dry flops are bet small (range advantage, few draws)
-  let B = clamp(0.1 + 0.75 * tx.wet + 1.2 * (nutMe - nutOpp) + (street === 'flop' ? -0.22 * (1 - tx.wet) : 0.2) + (o.spr < 2.5 ? 0.3 : 0) + PX.sizeUp[street], 0.05, 0.95);
+  // size, fitted to CFR solves: on the flop the less often a range bets, the more polar (big) its bets;
+  // paired flops and low-SPR pots (3-bet pots) bet small. Later streets: dynamic boards and nut edge go bigger.
+  const prd = new Set(T.cards.slice(0, 3).map(c => c >> 2)).size < 3;
+  let B = street === 'flop'
+    ? clamp(0.95 - 0.75 * F + 0.6 * (nutMe - nutOpp) - (prd ? 0.35 : 0) - (o.spr < 3 ? 0.45 : 0), 0.03, 0.95)
+    : clamp(0.1 + 0.75 * tx.wet + 1.2 * (nutMe - nutOpp) + 0.2 + (o.spr < 2.5 ? 0.3 : 0) + PX.sizeUp[street], 0.05, 0.95);
   const P = percentile(ids, myW, eq.E);
   const g = new Float32Array(1326);
   for (const i of ids) g[i] = street === 'river' ? 1 - P[i] : Math.max(0, eq.e1[i] - eq.e0[i]) * 4 + 0.03 * (1 - P[i]);
@@ -260,7 +266,8 @@ function betWeights(ids, w, st, s, sizes){
 function facingStrategy(T, ids, myW, betW, street, o){
   const eq = equityVs(T, betW, street);
   const s = o.s, req = s / (1 + 2 * s), mdf = 1 / (1 + s);
-  const pen = (street === 'river' ? 0.05 : o.ip ? 0.01 : 0.05) + o.rp * 0.12;
+  // equity realisation penalty, calibrated against CFR solves: out of position realises far less on the flop
+  const pen = (street === 'river' ? 0.0 : street === 'flop' ? (o.ip ? 0.07 : 0.15) : (o.ip ? 0.03 : 0.07)) + o.rp * 0.12;
   const tx = texture(T.cards);
   const Eadj = new Float32Array(1326);
   for (const i of ids) Eadj[i] = eq.E[i] - pen;
@@ -268,7 +275,7 @@ function facingStrategy(T, ids, myW, betW, street, o){
   const rem = new Float32Array(1326).fill(1);
   const raise = new Float32Array(1326), call = new Float32Array(1326);
   if (o.canRaise){
-    const R = clamp((street === 'river' ? 0.03 : 0.06 + 0.18 * tx.wet) * (1 - o.rp), 0.02, 0.2);
+    const R = clamp((street === 'river' ? 0.03 : (0.1 + 0.18 * tx.wet) * (s <= 0.45 ? 1.3 : 0.55)) * (1 - o.rp), 0.02, 0.26);
     const vKey = new Float32Array(1326), bKey = new Float32Array(1326);
     for (const i of ids){ vKey[i] = eq.E[i] > (street === 'river' ? 0.8 : 0.7) ? P[i] : -1; bKey[i] = street === 'river' || P[i] > 0.5 ? -1 : Math.max(0, eq.e1[i] - eq.e0[i]); }
     allot(ids, myW, vKey, R * 0.65, rem, raise, 0.02);
@@ -406,7 +413,7 @@ function solvePostBase(sp){
       const s = Math.min(sp.bet / 100, behind / pot);
       const bw = betWeights(ids, aggW3, vr, s, [0.5, 1]);
       // pool exploit: micro river bets are under-bluffed, the bigger the bet the fewer bluffs (not vs maniacs)
-      if (sp.prof !== 'maniac'){ const ub = s >= 0.7 ? 0.5 : 0.7; for (const i of ids) if (vr.eq.E[i] < 0.5) bw[i] *= ub; }
+      if (sp.prof !== 'maniac'){ const ub = s >= 0.7 ? 0.88 : 0.95; for (const i of ids) if (vr.eq.E[i] < 0.5) bw[i] *= ub; }
       villBet = r1(pot * s);
       const f = facingStrategy(T, ids, floorW(ids, calW3), bw, 'river', {...o, ip:!aggIP, s, canRaise:behind > villBet * 1.5});
       st = {fold:f.fold, call:f.call, raise:f.raise}; facing = f;

@@ -249,7 +249,7 @@ function gCompute(){
     (b.handNote ? `<p><b>${esc(b.handNote({hand:G.hand}))}</b></p>` : '') +
     (routed ? `<p class="warn">${esc(routed)}</p>` : '') +
     `<p class="muted">${esc(STAGES[G.stage].note)}${stackNote ? ' ' + esc(stackNote) : ''}</p>` +
-    `<p class="muted" style="font-size:13px">Source: ${b.math ? 'exact all-in maths (equity table' + (sp.ctx.icm ? ' + ICM' : '') + (sp.ctx.pko ? ' + bounty' : '') + ') against an estimated range' : b.chart && b.chart.kind === 'course' ? 'course charts' : b.chart ? 'chart book' : 'equity model'}${G.prof ? ', adjusted for a ' + PROFILES[G.prof].label.toLowerCase() : ''}. Not solver output.</p>`;
+    `<p class="muted" style="font-size:13px">Source: ${b.math ? 'exact all-in maths (equity table' + (sp.ctx.icm ? ' + ICM' : '') + (sp.ctx.pko ? ' + bounty' : '') + ') against an estimated range' : b.chart && b.chart.kind === 'course' ? 'course charts' : b.chart && b.chart.kind === 'nash' ? 'solved push/fold equilibrium (chip EV, BB ante)' : b.chart && b.chart.kind === 'solver' ? 'CFR postflop solver' : b.chart ? 'chart book' : 'equity model'}${G.prof ? ', adjusted for a ' + PROFILES[G.prof].label.toLowerCase() : ''}.${b.chart && (b.chart.kind === 'nash' || b.chart.kind === 'solver') ? '' : ' Not solver output.'}</p>`;
 }
 
 /* ---------- live guide: postflop ---------- */

@@ -1,5 +1,6 @@
 /* ---------- packs ---------- */
 const PACKS = [
+  {id:'solver', name:'Solver spots', desc:'Postflop spots solved by a CFR solver with this app\'s ranges: c-bets, facing c-bets, turn barrels, river calls. Graded by EV lost, with the pool exploit for each hand.', icon:'🧮', color:'#2F6F9F', tids:[]},
   {id:'sim', name:'Tournament simulator', desc:'Rounds of 50+ hands in a real tournament situation you set: stage, players left, NLH / PKO / Mystery bounty, stack size and field. Preflop to river.', icon:'🏟', color:'#B5482E', tids:[]},
   {id:'quick', name:'Quick quiz', desc:'Ten fresh spots from every drill type, preflop and postflop. A new random set every time.', icon:'★', color:'#C2872A', tids:Object.keys(TEMPLATES)},
   {id:'pushfold', name:'Push/fold drills', desc:'Short-stack jams, re-jams and calls from 5 to 15bb.', icon:'♠', color:'#E07A12', tids:['pf_rfi','call_jam','vs_open_jam','g_jam','g_limp']},
@@ -47,6 +48,7 @@ function getPack(id){
 }
 function startPack(id){
   if (id === 'sim'){ openSimSetup(); return; }
+  if (id === 'solver'){ startSolverPack(); return; }
   const pack = getPack(id); id = pack.id;
   let quiz;
   if (id === 'leaks'){
@@ -78,7 +80,7 @@ function startPack(id){
   }
   Object.assign(S, {pack:id, quiz, idx:0, done:false});
   if (store.mode !== 'trainer' && typeof setMode === 'function' && document.body.dataset.mode && document.body.dataset.mode !== 'trainer') setMode('trainer');
-  $('packTitle').textContent = pack.name;
+  $('packTitle').textContent = pack.name; $('srcBadge').textContent = store.src === 'course' ? '★ Course charts' : '★ Micro-stakes exploit';
   $('packDesc').textContent = pack.desc;
   startQuestion();
 }
@@ -88,6 +90,8 @@ function startQuizPack(id, name, desc, quiz){
   Object.assign(S, {pack:id, quiz, idx:0, done:false, simSaved:false});
   if (document.body.dataset.mode !== 'trainer') setMode('trainer');
   $('packTitle').textContent = name; $('packDesc').textContent = desc;
+  if (id === 'solver') $('srcBadge').textContent = '★ Solver baseline + exploit notes';
+  else $('srcBadge').textContent = store.src === 'course' ? '★ Course charts' : '★ Micro-stakes exploit';
   startQuestion();
 }
 function cur(){ return S.quiz[S.idx]; }
@@ -111,6 +115,12 @@ function stopTimer(){ if (S.timer){ clearInterval(S.timer); S.timer = null; } }
 function grade(f, key){
   if (key === 'timeout') return {score:0, verdict:'timeout'};
   const m = Math.max(...Object.values(f)); const v = f[key] || 0; const r = v / m;
+  if (store.settings && store.settings.strict){   // pro: a minority line is not "good"
+    if (r >= 0.9) return {score:100, verdict:'best'};
+    if (r >= 0.7) return {score:Math.round(50 + 50 * r), verdict:'good'};
+    if (r >= 0.3) return {score:Math.round(20 + 40 * r), verdict:'inaccuracy'};
+    return {score:0, verdict:'mistake'};
+  }
   if (r >= 0.9) return {score:100, verdict:'best'};
   if (r >= 0.45) return {score:Math.round(60 + 40*r), verdict:'good'};
   if (v >= 0.05) return {score:Math.round(25 + 40*r), verdict:'inaccuracy'};
@@ -120,7 +130,7 @@ function answer(key){
   const s = cur(); if (s.answer) return;
   stopTimer();
   const b = built(s.params);
-  const g = grade(spotF(b, s.params), key);
+  const g = b.gradeHand ? b.gradeHand(s.params, key) : grade(spotF(b, s.params), key);
   Object.assign(s, {answer:key}, g);
   store.solved++; store.scoreSum += g.score;
   const lm = recordResult(s.params, b, g, S.pack);
@@ -253,7 +263,7 @@ function renderResultBar(){
   rb.style.setProperty('--vc', V.color);
   rb.innerHTML = `<div class="rb-score">${s.score}</div>
     <div class="rb-v"><strong><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="${s.score === 100 ? 'M5 12l5 5 9-10' : s.score > 0 ? 'M12 7v6M12 17h.01' : 'M6 6l12 12M18 6 6 18'}"/></svg>${V.label}</strong>
-    <small>${V.sub}. Top play: ${actLabel(b, bestK)} ${Math.round(f[bestK]*100)}%</small></div>
+    <small>${s.evLoss != null ? (s.evLoss > 0 ? `EV lost: ${s.evLoss}bb (${s.evPct}% of pot)` : 'No EV lost') : V.sub}. Top play: ${actLabel(b, bestK)} ${Math.round(f[bestK]*100)}%${s.exploit ? `<br><b>Exploit:</b> ${esc(s.exploit)}` : ''}</small></div>
     <div class="rb-sp"><button class="btn ghost" id="rangeBtn">${S.view === 'range' ? 'Table' : 'Range'}</button>
     <button class="btn primary" id="nextBtn">${nextLabel}</button></div>`;
   rb.classList.add('on');
@@ -399,7 +409,7 @@ function renderRight(){
   const cp = getPack(S.pack);
   const list = [...(cp.hidden && !PACKS.includes(cp) ? [cp] : []), ...PACKS].filter(p => (!p.hidden || p.id === S.pack) && (!q || (p.name + ' ' + p.desc).toLowerCase().includes(q)));
   $('packs').innerHTML = list.length ? list.map(p => {
-    const meta = p.id === 'sim' && p.id !== S.pack ? 'Set up a round' : p.id === S.pack ? (p.id === 'drill' ? 'Playing now: ' + p.desc.split('.')[0] : 'Playing now') : p.id === 'saved' ? `${store.saved.length} saved` : p.id === 'leaks' ? `${dueLeaks().length} due · ${(store.leaks || []).length} in queue` : 'New random 10';
+    const meta = p.id === 'solver' && p.id !== S.pack ? 'Solved spots, EV grading' : p.id === 'sim' && p.id !== S.pack ? 'Set up a round' : p.id === S.pack ? (p.id === 'drill' ? 'Playing now: ' + p.desc.split('.')[0] : 'Playing now') : p.id === 'saved' ? `${store.saved.length} saved` : p.id === 'leaks' ? `${dueLeaks().length} due · ${(store.leaks || []).length} in queue` : 'New random 10';
     return `<li><button data-p="${p.id}" aria-current="${p.id === S.pack}"><span class="pk-ic" style="background:${p.color}">${p.icon}</span><span><span class="pk-t">${esc(p.name)}</span><br><span class="pk-m">${meta}</span></span></button></li>`;
   }).join('') : `<li class="empty">No packs match “${esc(S.search)}”.</li>`;
   $('packs').querySelectorAll('button[data-p]').forEach(bt => bt.onclick = () => { startPack(bt.dataset.p); window.scrollTo({top:0, behavior:'smooth'}); });

@@ -84,8 +84,9 @@ function profScale(range, prof, scale){
   const m = {}; for (const h in s) m[h] = s[h].f.x || 0; return m;
 }
 function jamRangeOf(V, J, prof){
-  const d = depthFor(J); const m = {}; let n = 0;
-  if (d){
+  const d = depthFor(J); let m = {}; let n = 0;
+  if (J <= 10.5 && typeof NASH_PF !== 'undefined' && V !== 'BB'){ const x = nashFreqs('jam', V, J); if (x){ m = x; n = Object.values(m).reduce((a, b) => a + b, 0); } }
+  if (n < 1 && d){
     const B = bookStrat('rfi', d, V);
     for (const h in B.strat){ m[h] = B.strat[h].f.jam || 0; n += m[h]; }
   }
@@ -112,6 +113,16 @@ function rejamRangeOf(V, H, J, prof){
 // how wide the micro pool calls an 8bb jam from the big blind, by jammer seat (wider than equilibrium)
 const CALL_BASE = {UTG:18, UTG1:20, UTG2:22, HJ:25, CO:30, BU:38, SB:48};
 function callRangeVsJam(jammer, caller, E, rp, prof){
+  // solved equilibrium calls up to 25bb, then ICM pressure and player type
+  if (E <= 25 && typeof NASH_PF !== 'undefined'){
+    const st = nashStrat('call', `${caller}>${jammer}`, Math.max(3, E), 'x');
+    if (st){
+      if (rp > 0.02) tighten(st, ['x'], Math.min(0.8, rp), ORDER_VALUE);
+      const pf = {fish:0.4, maniac:0.5, nit:-0.4}[prof] || 0;
+      if (pf < 0) tighten(st, ['x'], -pf, ORDER_VALUE); else if (pf > 0) loosen(st, ['fold','x'], pf);
+      const m = {}; for (const h in st) m[h] = st[h].f.x || 0; return m;
+    }
+  }
   let pct = CALL_BASE[jammer] * Math.pow(8 / Math.max(3, E), 1.15);
   if (caller === 'SB') pct *= 0.6; else if (caller !== 'BB') pct *= 0.45;
   pct *= (1 - rp) * ({fish:1.4, maniac:1.5, nit:0.6}[prof] || 1);

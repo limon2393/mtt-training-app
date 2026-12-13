@@ -165,6 +165,11 @@ function simParams(cfg, r){
   return p;
 }
 function simDeal(cfg, r = rand){
+  // early stage (chip EV): some postflop hands come from the solved library instead of the model
+  if (cfg.stage === 'early' && SOLV.ready && r() < 0.18){
+    const p = solvParams(r);
+    if (p){ const St = SIM_STAGES[cfg.stage]; Object.assign(p, {stage:St.eng, sim:{cbet:'cbet', vcbet:'vcbet', barrel:'barrel', rcall:'rcall'}[p.dec], chip:`${St.label} · solver spot`}); return {params:p, answer:null, score:null, verdict:null}; }
+  }
   for (let t = 0; t < 12; t++){
     try { const p = simParams(cfg, r); const q = dealFor(p, r, 0.2); if (q) return q; } catch (e) {}
   }
@@ -223,6 +228,7 @@ async function startSim(cfg){
   SIM.busy = true; store.simCfg = {...cfg}; save();
   const quiz = [], n = cfg.hands;
   $('simGo').disabled = true;
+  if (cfg.stage === 'early' && !SOLV.ready){ $('simInfo').textContent = 'Loading solved spots…'; try { await solvPreload(5); } catch (e) {} }
   for (let i = 0; i < n; i++){
     quiz.push(simDeal(cfg));
     if (i % 5 === 4){ $('simInfo').textContent = `Dealing… ${i + 1}/${n}`; await new Promise(r => setTimeout(r, 0)); }
