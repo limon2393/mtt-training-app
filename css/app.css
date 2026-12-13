@@ -668,3 +668,22 @@ html[data-side="rail"] .side-foot .legal{display:none}
 .pfq-key i{display:inline-block;width:14px;height:8px;border-radius:4px;background:var(--a-raise)}
 .pfq-key u{display:inline-block;width:2px;height:12px;background:var(--text);margin-left:10px}
 @media (max-width:640px){ .pfq-row{grid-template-columns:1fr} .pfq-v em{margin-left:0} }
+
+/* tournament simulator */
+.sim-sheet{width:min(620px,94vw);max-height:92vh;overflow:auto}
+.sim-form{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.sim-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sim-row input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--text);font:inherit;font-size:15px}
+.sim-band{margin:-6px 0 0}
+.sim-warn{color:var(--inacc)}
+.sim-foot{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.sim-foot .hint{margin:0 auto 0 0}
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+.sim-bar{display:grid;grid-template-columns:minmax(130px,1.7fr) 1.5fr 30px auto;align-items:center;gap:8px;font-size:13px;margin-top:8px}
+.sim-bar .track{height:8px;border-radius:4px;background:var(--panel-2);overflow:hidden}
+.sim-bar .fill{height:100%;border-radius:4px}
+.sim-bar small{color:var(--muted);white-space:nowrap}
+.sim-tips{background:var(--panel-2);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.sim-tips p:not(.kicker){margin:6px 0 0;font-size:14px}
+.sim-trend{margin:0 0 12px}
+@media (max-width:700px){ .sim-grid{grid-template-columns:1fr} .sim-row{grid-template-columns:1fr} }

@@ -215,6 +215,14 @@
   <div class="sheet dialog" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle"><h3 id="cfTitle"></h3><p class="hint" id="cfText"></p>
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button class="btn ghost" data-close>Cancel</button><button class="btn primary st-danger-btn" id="cfOk">Confirm</button></div></div>
 </div>
+<div class="pop" id="simPop">
+  <div class="sheet dialog sim-sheet" role="dialog" aria-modal="true" aria-labelledby="simTitle">
+    <h3 id="simTitle">Tournament simulator</h3>
+    <p class="hint">Set up the tournament spot you want to practise. Every round is at least 50 hands, dealt preflop to river, and graded for this stage, stack and format.</p>
+    <div id="simForm" class="sim-form"></div>
+    <div class="sim-foot"><span id="simInfo" class="hint" aria-live="polite"></span><button class="btn ghost" data-close>Cancel</button><button class="btn primary" id="simGo">Deal 50 hands</button></div>
+  </div>
+</div>
 <div class="tip" id="tip" role="tooltip"></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -230,6 +238,7 @@
 <script src="js/guide.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/sim.js"></script>
 <script src="js/handcheck.js"></script>
 <script src="js/templates-extra.js"></script>
 <script src="js/progress.js"></script>

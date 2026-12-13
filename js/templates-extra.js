@@ -28,7 +28,8 @@ Object.assign(TEMPLATES, {
 });
 const ctxText = (c, sp) => {
   const parts = [];
-  if (c.icm){ const P = PAY_PRESETS[c.preset] || PAY_PRESETS.ftb; parts.push(`${P.label}; others average ${r1(sp.avg || sp.stack)}bb.`); }
-  if (c.pko) parts.push(`Bounty event: their bounty $${c.bounty} on a $${c.buyin} buy-in (≈${r1(bountyBB(c))}bb to you).`);
+  if (c.icm){ const P = PAY_PRESETS[c.preset] || PAY_PRESETS.ftb; parts.push(sp && sp.sim ? `ICM maths: ${c.preset === 'bub' ? 'money-bubble payout model' : P.label.toLowerCase()}.` : `${P.label}; others average ${r1(sp.avg || sp.stack)}bb.`); }
+  if (c.pko && c.mystery) parts.push(`Mystery bounty live: average remaining bounty ≈ $${r1(c.bounty / 2)} on a $${c.buyin} buy-in (≈${r1(bountyBB(c))}bb to you if you cover).`);
+  else if (c.pko) parts.push(`Bounty event: their bounty $${c.bounty} on a $${c.buyin} buy-in (≈${r1(bountyBB(c))}bb to you).`);
   return parts.join(' ');
 };

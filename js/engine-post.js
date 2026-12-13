@@ -228,7 +228,8 @@ function betStrategy(T, ids, myW, oppW, street, o){
   const nutOpp = oids.reduce((s, i) => s + (oe.e0[i] > 0.85 ? oppW[i] : 0), 0) / Math.max(1e-9, wsum(oids, oppW));
   const tx = texture(T.cards);
   let F = clamp(0.25 + 3 * (RA - 0.5) + (o.ip ? 0.12 : -0.12) + (street === 'flop' ? 0 : -0.06) + (o.pt === '3bp' ? 0.06 : 0), 0.08, 0.92);
-  let B = clamp(0.15 + 0.6 * tx.wet + 2.5 * (nutMe - nutOpp) + (street === 'flop' ? 0 : 0.2) + (o.spr < 2.5 ? 0.3 : 0) + PX.sizeUp[street], 0.05, 0.95);
+  // size: dynamic boards and nut advantage push bigger; dry flops are bet small (range advantage, few draws)
+  let B = clamp(0.1 + 0.75 * tx.wet + 1.2 * (nutMe - nutOpp) + (street === 'flop' ? -0.22 * (1 - tx.wet) : 0.2) + (o.spr < 2.5 ? 0.3 : 0) + PX.sizeUp[street], 0.05, 0.95);
   const P = percentile(ids, myW, eq.E);
   const g = new Float32Array(1326);
   for (const i of ids) g[i] = street === 'river' ? 1 - P[i] : Math.max(0, eq.e1[i] - eq.e0[i]) * 4 + 0.03 * (1 - P[i]);
@@ -330,13 +331,15 @@ function postValid(sp){
 }
 function solvePost(sp){
   const b = solvePostBase(sp);
-  if (!sp.prof || b.invalid) return b;
-  const out = applyProfile(b, sp);
-  out.situation = `${b.situation} Villain: ${PROFILES[sp.prof].label.toLowerCase()}.`;
+  if (b.invalid) return b;
+  let out = b;
+  if (sp.prof){ out = applyProfile(b, sp); out.situation = `${b.situation} Villain: ${PROFILES[sp.prof].label.toLowerCase()}.`; }
+  if (sp.note) out = Object.assign({}, out, {situation:`${sp.note} ${out.situation}`});
   return out;
 }
 function solvePostBase(sp){
-  const rp = (STAGES[sp.stage] || STAGES.early).rp;
+  // postflop only part of the stack is at risk on each street: half the preflop risk premium
+  const rp = clamp(rpOf(sp), -0.15, 0.3) * 0.5;
   const D = DECS[sp.dec];
   const board = sp.board.map(x => typeof x === 'number' ? x : cardId(x));
   const {agg, cal, pt} = sp;
@@ -402,6 +405,8 @@ function solvePostBase(sp){
       const vr = betStrategy(T, ids, aggW3, calW3, 'river', {...o, ip:aggIP, spr:behind / pot});
       const s = Math.min(sp.bet / 100, behind / pot);
       const bw = betWeights(ids, aggW3, vr, s, [0.5, 1]);
+      // pool exploit: micro river bets are under-bluffed, the bigger the bet the fewer bluffs (not vs maniacs)
+      if (sp.prof !== 'maniac'){ const ub = s >= 0.7 ? 0.5 : 0.7; for (const i of ids) if (vr.eq.E[i] < 0.5) bw[i] *= ub; }
       villBet = r1(pot * s);
       const f = facingStrategy(T, ids, floorW(ids, calW3), bw, 'river', {...o, ip:!aggIP, s, canRaise:behind > villBet * 1.5});
       st = {fold:f.fold, call:f.call, raise:f.raise}; facing = f;
@@ -523,7 +528,10 @@ function spotF(b, p){
 const buildCache = new Map();
 function built(params){
   const key = JSON.stringify({...params, hand:undefined, suits:undefined});
-  if (!buildCache.has(key)) buildCache.set(key, TEMPLATES[params.tid].build(params));
+  if (!buildCache.has(key)){
+    buildCache.set(key, TEMPLATES[params.tid].build(params));
+    if (buildCache.size > 700) buildCache.delete(buildCache.keys().next().value);
+  }
   return buildCache.get(key);
 }
 function pickHand(strat, r){
@@ -549,8 +557,10 @@ function makeSpot(tid, r = rand){
   for (let t = 0; t < 6; t++){ try { const sp = makeSpotOnce(tid, r); if (sp) return sp; } catch (e){ if (t === 5) throw e; } }
   return makeSpotOnce(tid, r);
 }
-function makeSpotOnce(tid, r){
-  const params = {tid, ...TEMPLATES[tid].gen(r)};
+function makeSpotOnce(tid, r){ return dealFor({tid, ...TEMPLATES[tid].gen(r)}, r); }
+// deal a hand for ready-made params. Obvious folds are kept only sometimes so sets stay instructive.
+function dealFor(params, r = rand, keepFold = 0.14){
+  const tid = params.tid;
   const b = built(params);
   if (b.invalid) return null;
   if (b.comboF && TEMPLATES[tid].pick){
@@ -577,7 +587,7 @@ function makeSpotOnce(tid, r){
   for (let i = 0; i < 300; i++){
     const d = dealTwo(r); const e = b.strat[d.hand];
     if (!e || !e.f) continue;
-    const keep = e.mixed ? 1 : e.near ? 0.6 : 0.14;
+    const keep = e.mixed ? 1 : e.near ? 0.6 : keepFold;
     if (r() < keep){ params.hand = d.hand; params.suits = d.suits; return {params, answer:null, score:null, verdict:null}; }
   }
   params.hand = pickHand(b.strat, r);
