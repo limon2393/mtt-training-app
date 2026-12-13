@@ -79,7 +79,7 @@ function recordResult(params, b, g, packId){
   const hkeys = Object.keys(store.hist).sort(); if (hkeys.length > 120) hkeys.slice(0, hkeys.length - 120).forEach(k => delete store.hist[k]);
   let leakMsg = null;
   if (packId === 'leaks' || packId === 'warmup' || packId === 'session') leakMsg = reviewLeak(params, ok);
-  else if (!ok && params.tid !== 'drill') addLeak(params, cat || tagsOf(params)[0] || null);
+  else if (!ok && params.tid !== 'drill' && params.tid !== 'p_solv') addLeak(params, cat || tagsOf(params)[0] || null);
   if (packId && packId.startsWith('unit:')) unitResult(packId.slice(5), g.score);
   save();
   if (typeof updateNavBadge === 'function') updateNavBadge();

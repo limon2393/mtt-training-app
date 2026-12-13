@@ -109,6 +109,17 @@ function spRFI(sp, rp){
   const big = sp.avg && rp > 0.05 && S >= 1.6 * sp.avg;
   if (big){ wf = 1 + rp * 0.8; extra = ' Big stack: open a bit wider, pressure medium stacks.'; }
   const d = depthFor(S);
+  // 3-10.5bb: solved push/fold equilibrium instead of one 5-10bb chart
+  if (S >= 3 && S <= 10.5 && typeof NASH_PF !== 'undefined'){
+    const strat = nashStrat('jam', H, S, 'jam');
+    if (rp > 0.05 && !big) tighten(strat, ['jam'], rp * 0.4, ORDER_PUSH);
+    if (big) loosen(strat, ['fold','jam'], (wf - 1) * 0.8);
+    const keys = ['jam','fold'];
+    return {title:`${H} first in, ${r1(S)}bb`, short:`${H} RFI · ${r1(S)}bb`, kind:'RFI', table:t, chart:{kind:'nash'},
+      situation:`Everyone folds to you in the ${H}. You have ${r1(S)}bb.`,
+      lesson:`${r1(S)}bb is jam or fold: jam about ${Math.round(rangeShare(strat, ['jam']) * 100)}%. ${NASH_NOTE}${rp > 0.05 && !big ? ' Near the money, the weakest jams are cut.' : ''}${extra}`,
+      actions:[{k:'fold'},{k:'jam', size:`${r1(S)}bb`}], strat:finalize(strat, keys)};
+  }
   if (d){
     const D = DEPTHS[d], B = bookStrat('rfi', d, H);
     if (rp > 0.05 && !big){ tighten(B.strat, ['raise','limp'], rp * 0.4, ORDER_OPEN); tighten(B.strat, ['jam'], rp * 0.4, ORDER_PUSH); }
@@ -408,6 +419,21 @@ function spJam(sp, rp){
   const behind = 7 - pIdx(H);
   const covered = S <= J;
   const d = depthFor(eff);
+  // heads-up call vs a jam up to 16.5bb: solved push/fold equilibrium
+  if (!c && eff >= 3 && eff <= 16.5 && typeof NASH_PF !== 'undefined'){
+    const strat = nashStrat('call', `${H}>${V}`, eff, 'call');
+    if (strat){
+      const tt = (covered ? rp : rp * 0.4) * 1.2;
+      if (tt > 0.05) tighten(strat, ['call'], tt, ORDER_VALUE);
+      const share = Math.round(rangeShare(strat, ['call']) * 100);
+      return {title:`${H} vs ${V} jam, ${r1(J)}bb`, short:`${H} vs ${V} jam · ${r1(J)}bb`, kind:'vs jam', table:t, chart:{kind:'nash'},
+        situation:`The ${V} goes all-in for ${r1(J)}bb and it's on you in the ${H}${S < J ? ` — you have ${r1(S)}bb, so you're covered` : ''}.`,
+        lesson:`Call about ${share}%. Need ~${Math.round(req * 100)}% (${cost}bb to win ${fmt(pot)}bb). ${NASH_NOTE}` +
+          (H === 'SB' ? ' BB still to act: that is already in the solution.' : '') +
+          (covered && rp > 0.05 ? ' You are covered: busting costs extra now, so the weakest calls are cut.' : ''),
+        actions:[{k:'fold'},{k:'call', size:`${cost}bb`}], strat:finalize(strat, ['call','fold'])};
+    }
+  }
   const B = !c && (d === '8' || d === '15') ? bookStrat('cj', d, H, V) : null;
   if (B){
     const D = DEPTHS[d];

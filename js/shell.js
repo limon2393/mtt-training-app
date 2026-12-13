@@ -51,6 +51,7 @@ function renderSettings(){
   $('setSrc').value = store.src || 'book';
   $('setGoal').value = String(store.goal || 30);
   $('setUnlock').setAttribute('aria-checked', String(!!store.unlockAll));
+  $('setStrict').setAttribute('aria-checked', String(!!(store.settings && store.settings.strict)));
   $('setDeck').value = store.settings.deck === '2' ? '2' : '4';
   $('setStart').value = store.settings.start || 'home';
   $('setSide').value = store.settings.side === 'rail' ? 'rail' : 'full';
@@ -85,6 +86,7 @@ async function restoreProgress(file){
 function initSettings(){
   $('setGoal').onchange = e => { store.goal = +e.target.value; save(); };
   $('setUnlock').onclick = () => { store.unlockAll = !store.unlockAll; save(); renderSettings(); };
+  $('setStrict').onclick = () => { store.settings.strict = !store.settings.strict; save(); renderSettings(); };
   $('setKeys').onclick = () => openPop('kbdPop');
   $('setDeck').onchange = e => { store.settings.deck = e.target.value; save(); applyDeck(); };
   $('setStart').onchange = e => { store.settings.start = e.target.value; save(); };

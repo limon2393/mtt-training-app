@@ -171,6 +171,7 @@
 <div class="setting"><label for="setSecs" class="st-l"><b>Seconds per spot</b></label><select id="setSecs"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="45">45 s</option><option value="60">60 s</option></select></div>
 <div class="setting"><label for="setSrc" class="st-l"><b>Charts for facing opens</b><small>Built-in exploit charts, or your course charts</small></label><select id="setSrc"><option value="book">Built-in exploit</option><option value="course">Course (RYE)</option></select></div>
 <div class="setting"><label for="setGoal" class="st-l"><b>Daily goal</b><small>Shown on Home and Learn</small></label><select id="setGoal"><option value="15">15 spots</option><option value="30" selected>30 spots</option><option value="50">50 spots</option><option value="100">100 spots</option></select></div>
+<div class="setting"><div class="st-l"><b>Strict grading (pro)</b><small>Mixed spots: only the main play counts as good. EV-graded solver spots are unchanged.</small></div><button class="switch" id="setStrict" role="switch" aria-checked="false" aria-label="Strict grading"></button></div>
 <div class="setting"><div class="st-l"><b>Unlock all Learn levels</b><small>Skip ahead if you are experienced</small></div><button class="switch" id="setUnlock" role="switch" aria-checked="false" aria-label="Unlock all Learn levels"></button></div>
 <div class="setting"><div class="st-l"><b>Keyboard shortcuts</b><small>1–4 answer · Enter next · R range · B save</small></div><button class="btn ghost" id="setKeys">Show</button></div>
   </section>
@@ -230,6 +231,8 @@
 <script src="js/data-book.js"></script>
 <script src="js/data-course.js"></script>
 <script src="js/data-eq169.js"></script>
+<script src="js/data-nash.js"></script>
+<script src="js/nash.js"></script>
 <script src="js/engine-pre.js"></script>
 <script src="js/engine-post.js"></script>
 <script src="js/icm.js"></script>
@@ -238,6 +241,7 @@
 <script src="js/guide.js"></script>
 <script src="js/charts.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/solverlib.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/handcheck.js"></script>
 <script src="js/templates-extra.js"></script>

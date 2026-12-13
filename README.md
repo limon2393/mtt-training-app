@@ -62,3 +62,16 @@ Charts were checked against published solver benchmarks for 8-max big-blind-ante
 Big blind defence, small-blind and in-position continues, mid/deep opens and short-stack calls were
 tighter than both, so `WIDEN` in `js/data-book.js` sets floors (share of hands played). River calls now
 assume the pool under-bluffs big river bets, and flop c-bet sizing goes small on dry boards.
+
+## Solver baselines (Dec 2026)
+- **Push/fold (3–25bb):** `js/data-nash.js` holds a chip-EV push/fold equilibrium for 8-max with a BB ante,
+  solved offline by fictitious play (3,000 iterations; first-in jams from every seat and every heads-up call).
+  First-in jams up to 10.5bb and heads-up calls of jams up to 16.5bb use it directly; the ICM risk premium and
+  villain types are applied on top. The old single 5–10bb chart was far too tight at 5–7bb.
+- **Postflop library:** `data/solver/*.json` are CFR solutions (open-source b-inary postflop-solver, used only
+  offline to generate data) for common flops with this app's preflop ranges, 40bb, BB ante: flop c-bet,
+  facing 33%/75% c-bets, and for three turn cards a separately re-solved turn subgame (barrel, river call).
+  The **Solver spots** pack grades these by EV lost and shows the pool exploit for each hand.
+- **Engine calibration:** the postflop model's c-bet frequency, OOP realisation penalty, raise frequency and
+  turn barrel frequency were tuned against those solves; the remaining gaps are deliberate pool exploits
+  (defend a little more vs small c-bets, fold more vs big river bets).
