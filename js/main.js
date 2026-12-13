@@ -9,6 +9,6 @@ initReview();
 initLearn();
 initHH();
 store.visited = true; save();
-initShell(); initHome();
+initShell(); initHome(); initSim();
 { const st = store.settings.start || 'home'; setMode(st === 'last' ? (NAV_MODES.includes(store.mode) ? store.mode : 'home') : st); }
 initAuth();

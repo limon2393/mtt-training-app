@@ -33,8 +33,25 @@ const STAGES = {
   late:{label:'Near bubble', rp:0.12, note:'Near bubble: call off a bit tighter, pressure stacks you cover.'},
   bubble:{label:'Bubble', rp:0.28, note:'Bubble (ICM): call all-ins and flat much tighter. Big stacks attack.'},
   itm:{label:'In the money', rp:0.1, note:'Just ITM: near chipEV, slightly tighter calls.'},
-  ft:{label:'Final table', rp:0.22, note:'Final table: avoid marginal all-ins vs bigger stacks. Target shorter ones.'}
+  ft:{label:'Final table', rp:0.22, note:'Final table: avoid marginal all-ins vs bigger stacks. Target shorter ones.'},
+  day2:{label:'Day 2 (ITM)', rp:0.12, note:'Deep in the money: pay jumps grow. Medium stacks tighten most; big stacks attack them.'}
 };
+// risk premium: a scenario can set its own (stack- and stage-dependent, negative with a bounty you cover)
+const rpOf = sp => sp.rp != null ? sp.rp : (STAGES[sp.stage] || STAGES.early).rp;
+// negative risk premium (a bounty you cover): add the best folded hands to the widest continue
+function loosen(strat, keys, frac){
+  const acts = keys.filter(k => k !== 'fold'); if (!acts.length || !(frac > 0.005)) return;
+  const tot = {}; for (const h in strat){ const f = strat[h].f; if (f) for (const a of acts) tot[a] = (tot[a] || 0) + (f[a] || 0) * combos(h); }
+  const act = acts.slice().sort((a, b) => (tot[b] || 0) - (tot[a] || 0))[0];
+  const all = acts.reduce((a, k) => a + (tot[k] || 0), 0);
+  let need = all * frac;
+  for (const h of act === 'jam' ? ORDER_PUSH : ORDER_OPEN){
+    if (need <= 0.5) break;
+    const e = strat[h]; if (!e || !e.f || !(e.f.fold > 0.02)) continue;
+    const take = Math.min(e.f.fold, need / combos(h));
+    e.f.fold -= take; e.f[act] = (e.f[act] || 0) + take; e.near = true; need -= take * combos(h);
+  }
+}
 const BLIND = {SB:0.5, BB:1};
 const posted = p => BLIND[p] || 0;
 const pIdx = p => POS.indexOf(p);
@@ -440,8 +457,9 @@ function spOpenJam(sp, rp){
 }
 
 function solveSpot(sp){
-  const rp = (STAGES[sp.stage] || STAGES.early).rp;
-  let b = ({rfi:spRFI, limp:spLimp, open:spOpen, jam:spJam, '3b':sp3B, ojam:spOpenJam})[sp.scen](sp, rp);
+  const rp = rpOf(sp);
+  let b = ({rfi:spRFI, limp:spLimp, open:spOpen, jam:spJam, '3b':sp3B, ojam:spOpenJam})[sp.scen](sp, Math.max(0, rp));
+  if (rp < -0.02 && b.strat){ const keys = b.actions.map(a => a.k); loosen(b.strat, keys, Math.min(0.6, -rp * 1.6)); b.strat = finalize(b.strat, keys); b = Object.assign({}, b, {lesson:`${b.lesson} Bounty you cover: continue wider.`}); }
   // exact all-in maths when a tournament context (ICM payouts and/or bounties) is set
   const m = sp.ctx ? applyTourney(b, sp) : null;
   if (m) b = m;
@@ -450,6 +468,7 @@ function solveSpot(sp){
   if (sp.prof && b.table && !(b.table.prof)) b.table = Object.assign({}, b.table, {prof:{type:sp.prof, seats:profSeats(b, sp)}});
   if (sp.prof && PROFILES[sp.prof]) b = Object.assign({}, b, {situation:`${b.situation} ${sp.scen === 'rfi' ? 'Players behind' : 'Villain'}: ${PROFILES[sp.prof].label.toLowerCase()}.`});
   if (sp.ctx && b.math) b = Object.assign({}, b, {situation:`${b.situation} ${ctxText(sp.ctx, sp)}`});
+  if (sp.note) b = Object.assign({}, b, {situation:`${sp.note} ${b.situation}`});
   return b;
 }
 

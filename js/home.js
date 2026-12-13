@@ -61,6 +61,7 @@ function renderHome(){
       <h2>${hello}${name ? ', ' + esc(name) : ''}</h2><p class="hint">${esc(summary)}</p></div>
       <div class="hm-cta">${nu ? `<button class="btn primary" data-hgo="unit:${nu.id}">${solved ? 'Continue' : 'Start'}: ${esc(nu.title)} →</button>` : '<button class="btn primary" data-hgo="pack:quick">Daily 10 →</button>'}
         ${due ? `<button class="btn ghost" data-hgo="pack:leaks">Fix ${Math.min(due, 10)} leak${due === 1 ? '' : 's'}</button>` : ''}
+        <button class="btn ghost" data-hgo="pack:sim" title="50-hand rounds in a real tournament situation">🏟 Tournament simulator</button>
         <button class="btn ghost" data-hgo="pack:warmup" title="12 spots before you play: due leaks, last session's costliest hands, weakest skills">🔥 Pre-session warm-up</button></div></section>
     <div class="kpis">
       ${kpi('Spots solved', solved.toLocaleString('en-US'), `${week} this week`)}

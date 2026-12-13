@@ -1,5 +1,6 @@
 /* ---------- packs ---------- */
 const PACKS = [
+  {id:'sim', name:'Tournament simulator', desc:'Rounds of 50+ hands in a real tournament situation you set: stage, players left, NLH / PKO / Mystery bounty, stack size and field. Preflop to river.', icon:'🏟', color:'#B5482E', tids:[]},
   {id:'quick', name:'Quick quiz', desc:'Ten fresh spots from every drill type, preflop and postflop. A new random set every time.', icon:'★', color:'#C2872A', tids:Object.keys(TEMPLATES)},
   {id:'pushfold', name:'Push/fold drills', desc:'Short-stack jams, re-jams and calls from 5 to 15bb.', icon:'♠', color:'#E07A12', tids:['pf_rfi','call_jam','vs_open_jam','g_jam','g_limp']},
   {id:'opening', name:'Opening ranges', desc:'First-in decisions from 5bb to 100bb, straight from the charts.', icon:'♦', color:'#3C74C9', tids:['pf_rfi','rfi_mid','rfi_deep','g_rfi','g_limp']},
@@ -45,6 +46,7 @@ function getPack(id){
   return PACKS[0];
 }
 function startPack(id){
+  if (id === 'sim'){ openSimSetup(); return; }
   const pack = getPack(id); id = pack.id;
   let quiz;
   if (id === 'leaks'){
@@ -83,7 +85,7 @@ function startPack(id){
 // a pack from a ready-made list of spots (e.g. the costliest hands of a session)
 function startQuizPack(id, name, desc, quiz){
   if (!quiz.length){ toast('Nothing to drill yet'); return; }
-  Object.assign(S, {pack:id, quiz, idx:0, done:false});
+  Object.assign(S, {pack:id, quiz, idx:0, done:false, simSaved:false});
   if (document.body.dataset.mode !== 'trainer') setMode('trainer');
   $('packTitle').textContent = name; $('packDesc').textContent = desc;
   startQuestion();
@@ -204,7 +206,8 @@ function renderTable(){
       html += `<div class="dealer" style="--x:${dw[0]}%;--y:${dw[1]}%;--mx:${dn[0]}%;--my:${dn[1]}%">D</div>`;
     }
   });
-  if (s.params.ctx) html += `<div class="ctxchip">${esc(ctxText(s.params.ctx, s.params))}</div>`;
+  if (s.params.chip) html += `<div class="ctxchip">${esc(s.params.chip)}</div>`;
+  else if (s.params.ctx) html += `<div class="ctxchip">${esc(ctxText(s.params.ctx, s.params))}</div>`;
   const saved = store.saved.some(x => spotKey(x) === spotKey(s.params));
   html += `<div class="timer" id="timer" ${store.settings.timer && !s.answer ? '' : 'hidden'}><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3.5"/><circle class="fg" cx="20" cy="20" r="17" fill="none" stroke="var(--best)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="106.8" stroke-dashoffset="0"/></svg><span></span></div>`;
   html += `<div class="tbl-tools">
@@ -328,6 +331,7 @@ function sessionStats(){
 }
 function ringColor(avg, n){ return !n ? 'var(--panel-2)' : avg >= 85 ? 'var(--best)' : avg >= 65 ? 'var(--good)' : avg >= 40 ? 'var(--inacc)' : 'var(--mistake)'; }
 function renderResults(){
+  if (S.pack === 'sim'){ renderSimReport(); return; }
   const {done, c, avg} = sessionStats();
   const pack = getPack(S.pack);
   const rows = S.quiz.map((q, i) => {
@@ -395,7 +399,7 @@ function renderRight(){
   const cp = getPack(S.pack);
   const list = [...(cp.hidden && !PACKS.includes(cp) ? [cp] : []), ...PACKS].filter(p => (!p.hidden || p.id === S.pack) && (!q || (p.name + ' ' + p.desc).toLowerCase().includes(q)));
   $('packs').innerHTML = list.length ? list.map(p => {
-    const meta = p.id === S.pack ? (p.id === 'drill' ? 'Playing now: ' + p.desc.split('.')[0] : 'Playing now') : p.id === 'saved' ? `${store.saved.length} saved` : p.id === 'leaks' ? `${dueLeaks().length} due · ${(store.leaks || []).length} in queue` : 'New random 10';
+    const meta = p.id === 'sim' && p.id !== S.pack ? 'Set up a round' : p.id === S.pack ? (p.id === 'drill' ? 'Playing now: ' + p.desc.split('.')[0] : 'Playing now') : p.id === 'saved' ? `${store.saved.length} saved` : p.id === 'leaks' ? `${dueLeaks().length} due · ${(store.leaks || []).length} in queue` : 'New random 10';
     return `<li><button data-p="${p.id}" aria-current="${p.id === S.pack}"><span class="pk-ic" style="background:${p.color}">${p.icon}</span><span><span class="pk-t">${esc(p.name)}</span><br><span class="pk-m">${meta}</span></span></button></li>`;
   }).join('') : `<li class="empty">No packs match “${esc(S.search)}”.</li>`;
   $('packs').querySelectorAll('button[data-p]').forEach(bt => bt.onclick = () => { startPack(bt.dataset.p); window.scrollTo({top:0, behavior:'smooth'}); });

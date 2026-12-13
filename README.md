@@ -10,6 +10,7 @@ A free, exploit-first training app for micro and low-stakes tournament players: 
 - **Charts**: exploit chart book at six stack depths (100bb to 5bb), including the facing-a-3-bet charts.
 - **Spot review**: any preflop or postflop spot, with villain type, ICM payouts and PKO bounty inputs. All-in calls and short-stack jams are solved exactly (preflop equity table + Malmuth-Harville ICM + bounty value).
 - **My hands → Session review** (post-session coach): import GGPoker PokerCraft / PokerStars tournament hand histories (.txt or .zip). Every preflop decision the charts cover is graded, plus heads-up postflop decisions (flop c-bet, facing a c-bet incl. check-raises, turn barrel, river call) through the postflop engine, with a you-vs-charts frequency panel; the costliest ones are ranked in big blinds (exact chipEV for all-in calls and short-stack jams, an estimate otherwise); misses join the leak queue; each session is saved to a history with a trend chart. In Chrome/Edge you can link your PokerCraft download folder so new files are picked up when you open the page. Runs in the browser, nothing uploaded. A screenshot tab checks a single hand with AI.
+- **Tournament simulator** (Trainer): rounds of 50, 75 or 100 hands in one tournament situation: stage (early, near bubble, bubble, in the money, Day 2, final table), entrants and players left, format (NLH, PKO, Mystery bounty), stack buckets (5-10 … 50+bb) and field type. Hands are dealt preflop to river and graded with a stack- and stage-dependent risk premium, bounty coverage (negative risk premium), exact ICM/bounty maths for all-ins, and villain types from the chosen field. End-of-round report by street and spot, with a trend per setup.
 - **Check-raise lab**: big blind vs flop c-bets, dealt toward hands that should check-raise.
 - **Pre-session warm-up** (Home): 12 spots from due leaks, last session's costliest hands and your weakest skills.
 
@@ -55,3 +56,9 @@ Optional `GEMINI_MODEL` pins one model. Free-tier limits apply; Google may use f
 ## Notes
 Charts and models are exploit-leaning estimates for micro/low-stakes pools, not solver output.
 Study between sessions only: GGPoker bans charts and assistance tools while playing.
+
+## Range audit (Dec 2026)
+Charts were checked against published solver benchmarks for 8-max big-blind-ante MTTs and pool data.
+Big blind defence, small-blind and in-position continues, mid/deep opens and short-stack calls were
+tighter than both, so `WIDEN` in `js/data-book.js` sets floors (share of hands played). River calls now
+assume the pool under-bluffs big river bets, and flop c-bet sizing goes small on dry boards.

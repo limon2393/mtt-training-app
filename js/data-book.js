@@ -273,13 +273,75 @@ function chartKey(kind, hero, vill){
   const hg = hero === 'BB' ? 'BB' : hero === 'SB' ? 'SB' : 'IP';
   return `${hg}>${OGRP[vill]}`;
 }
+/* ---- range audit (Dec 2026) ----
+   Checked against published solver benchmarks for 8-max BB-ante MTTs (e.g. 40bb BB vs a 2.3x button
+   open plays ~79%, vs a 2.25x early open ~60%; 40bb UTG opens ~17-19%) and pool data (the micro pool
+   folds its big blind far too often). Several charts were tighter than both, so these floors widen
+   them: target share of hands played (all non-fold actions, %). Exploit stance kept: still a few
+   points under equilibrium early (the pool cold-calls and overplays multiway), wide late. */
+const WIDEN = {
+  vs:{
+    '100':{'BB>EP':38, 'BB>MP':44, 'BB>CO':55, 'BB>BU':65, 'BB>SB':62, 'SB>EP':8, 'SB>MP':10, 'SB>CO':14, 'SB>BU':20, 'IP>EP':9, 'IP>MP':12, 'IP>CO':17},
+    '50': {'BB>EP':42, 'BB>MP':48, 'BB>CO':60, 'BB>BU':70, 'BB>SB':66, 'SB>EP':8, 'SB>MP':11, 'SB>CO':15, 'SB>BU':21, 'IP>EP':9, 'IP>MP':12, 'IP>CO':17},
+    '30': {'BB>EP':44, 'BB>MP':50, 'BB>CO':62, 'BB>BU':72, 'BB>SB':68, 'SB>EP':8, 'SB>MP':11, 'SB>CO':15, 'SB>BU':21, 'IP>EP':8, 'IP>MP':11, 'IP>CO':16},
+    '20': {'BB>EP':40, 'BB>MP':46, 'BB>CO':56, 'BB>BU':66, 'BB>SB':64},
+    '15': {'BB>EP':32, 'BB>MP':38, 'BB>CO':46, 'BB>BU':55, 'BB>SB':60},
+    '8':  {'BB>EP':30, 'BB>MP':36, 'BB>CO':45, 'BB>BU':55, 'BB>SB':62}
+  },
+  cj:{  // calling a jam (chart path; tournament maths uses exact EV instead)
+    '15':{'BB>EP':6, 'BB>MP':8, 'BB>CO':11.5, 'BB>BU':17, 'BB>SB':28},
+    '8': {'BB>EP':14, 'BB>MP':19, 'BB>CO':25, 'BB>BU':36, 'BB>SB':46}
+  },
+  rfi:{
+    '100':{UTG:15, UTG1:17, UTG2:19.5, HJ:23.5, CO:31, BU:48},
+    '50': {UTG:15, UTG1:17, UTG2:19.5, HJ:23, CO:31, BU:48},
+    '30': {UTG:15, UTG1:17, UTG2:19, HJ:23, CO:30, BU:47},
+    '20': {UTG:14, UTG1:16, UTG2:18, HJ:22, CO:28, BU:44},
+    '15': {UTG:12, UTG1:14, UTG2:16, HJ:20, CO:26, BU:36}
+  }
+};
+// defending order: playability first (pairs, suited, connected), weak offsuit kickers last
+const ORDER_DEF = (() => {
+  const v = h => {
+    const a = 12 - RANKS.indexOf(h[0]), b = 12 - RANKS.indexOf(h[1]);
+    if (h.length === 2) return 9 + a * 0.9;
+    const gap = a - b - 1, suited = h[2] === 's';
+    let x = a * 0.75 + b * 0.85 - Math.max(0, gap) * (suited ? 1.3 : 1.6);
+    if (suited) x += 3.6 + (gap <= 1 ? 1.5 : 0) + (a === 12 ? 1.5 : 0);
+    else x -= b < 7 ? 3 : 0;
+    return x;
+  };
+  return ORDER_OPEN.slice().sort((p, q) => v(q) - v(p));
+})();
+function widenMap(map, acts, kind, d, key){
+  const to = WIDEN[kind] && WIDEN[kind][d] && WIDEN[kind][d][key]; if (!to) return;
+  const hg = key.split('>')[0];
+  const act = kind === 'rfi' ? (d === '15' && acts.includes('jam') ? 'jam' : 'raise')
+    : hg === 'SB' ? (acts.includes('3b') ? '3b' : 'jam')
+    : acts.includes('call') ? 'call' : acts.includes('jam') ? 'jam' : acts[0];
+  if (!acts.includes(act)) acts.push(act);
+  const order = act === 'jam' || kind === 'cj' ? ORDER_PUSH : kind === 'vs' && hg === 'BB' ? ORDER_DEF : ORDER_OPEN;
+  let cur = 0; for (const h in map) cur += combos(h) * Object.values(map[h]).reduce((a, b) => a + b, 0);
+  let need = to / 100 * 1326 - cur;
+  for (const h of order){
+    if (need <= 0.5) break;
+    const e = map[h] || (map[h] = {}); const free = 1 - Object.values(e).reduce((a, b) => a + b, 0);
+    if (free < 0.02) continue;
+    const take = Math.min(free, need / combos(h));
+    e[act] = (e[act] || 0) + take; need -= take * combos(h);
+  }
+}
 const BOOK_CACHE = new Map();
 function bookChart(kind, d, hero, vill){
   const key = chartKey(kind, hero, vill);
   const spec = BOOK[d] && BOOK[d][kind] && BOOK[d][kind][key];
   if (!spec) return null;
   const ck = `${d}|${kind}|${key}`;
-  if (!BOOK_CACHE.has(ck)) BOOK_CACHE.set(ck, {map:compileSpec(spec), acts:spec.map(s => s[0]), key});
+  if (!BOOK_CACHE.has(ck)){
+    const map = compileSpec(spec), acts = spec.map(s => s[0]);
+    if (kind === 'rfi' || kind === 'vs' || kind === 'cj') widenMap(map, acts, kind, d, key);
+    BOOK_CACHE.set(ck, {map, acts, key});
+  }
   return BOOK_CACHE.get(ck);
 }
 // fresh, mutable strategy object in the engine's {hand:{w,f,near}} format
