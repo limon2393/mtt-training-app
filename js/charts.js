@@ -290,6 +290,7 @@ function renderCharts(){
   // notes
   $('cNotes').innerHTML = `<h3>How to use this chart</h3>
     <p>${esc(b.lesson)}</p>
+    ${typeof courseTipsHtml === 'function' ? courseTipsHtml(new Set(({rfi:['rfi', +CH.d <= 12 ? 'push' : 'rfi'], bb:['bb'], sb:['vsopen','bvb'], ip:['vsopen','squeeze'], f3:['3b'], cjbb:['jamcall'], cjsb:['jamcall','bvb']})[sp.id] || ['rfi']), 3) : ''}
     ${sp.f3 ? '<p class="muted">Only hands in your opening range are coloured. Everything else was folded before the 3-bet. If the 3-bettor is a known nit, fold more of the weak calls. If they 3-bet a lot, call and 4-bet wider in position.</p>' : ''}
     <p class="muted">Assumptions: 8-max table, 1bb big blind ante, a regular (non-bounty) tournament in the early or middle stage, no one else in the pot, and the open sizes shown. Near the bubble and at final tables, tighten calls and light 3-bets; the Trainer and Spot review apply that automatically when you pick a stage.</p>
     <p class="muted">Adjust for the player: widen steals and 3-bets against players who fold too much, tighten bluffs and value-bet more against players who call too much. In bounty (PKO) events, call jams wider when you cover the jammer.</p>

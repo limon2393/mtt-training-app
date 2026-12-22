@@ -5,7 +5,7 @@
    Each section links to the drills that train it. */
 const NOTES_OWNERS = ['limon2393@gmail.com'];
 const NT = {data:null, err:'', loading:false, sec:null, q:'', shown:true};
-const notesOwner = () => typeof AUTH !== 'undefined' && AUTH.user && NOTES_OWNERS.includes(String(AUTH.user.email || '').toLowerCase());
+const notesOwner = () => typeof can === 'function' ? can('rye') : (typeof AUTH !== 'undefined' && AUTH.user && NOTES_OWNERS.includes(String(AUTH.user.email || '').toLowerCase()));
 
 async function ensureNotes(force){
   if (!notesOwner() || NT.loading || (NT.data && !force)) return;
@@ -77,8 +77,22 @@ function initNotes(){
 }
 
 /* ---- course tips beside spots (owner only) ---- */
+const KIND_KEYS = {'RFI':['rfi'], 'vs jam':['jamcall'], 'vs open':['vsopen'], 'vs 3-bet':['3b'], 'vs re-jam':['jamcall','ojam'], 'vs limp':['limp']};
 function spotKeys(sp){
   const k = new Set(); if (!sp) return k;
+  if (!sp.scen && sp.tid && typeof TEMPLATES !== 'undefined' && TEMPLATES[sp.tid]){
+    // older drill types carry their own params: read the spot kind from the built spot
+    if (/^p_/.test(sp.tid)) return spotKeys({...sp, scen:'post', dec:sp.dec || sp.tid.slice(2)});
+    let b = null; try { b = typeof built === 'function' ? built(sp) : TEMPLATES[sp.tid].build(sp); } catch (e){}
+    const ks = (b && KIND_KEYS[b.kind]) || [];
+    ks.forEach(x => k.add(x));
+    if (b && b.kind === 'vs open' && /BB/.test(b.title || '')) { k.delete('vsopen'); k.add('bb'); }
+    if (b && b.kind === 'RFI' && +(sp.stack || 99) <= 12.5) k.add('push');
+    if (sp.stage === 'bubble' || sp.stage === 'late') k.add('bub');
+    if (sp.stage === 'ft') k.add('ft');
+    if (sp.ctx && sp.ctx.pko) k.add('pko');
+    return k;
+  }
   const st = sp.stage;
   if (st === 'bubble' || st === 'late') k.add('bub');
   if (st === 'ft') k.add('ft');
@@ -119,7 +133,7 @@ const spotTipsHtml = sp => courseTipsHtml(spotKeys(sp), 2);
 
 /* ---- the RYE Course panel ---- */
 const RY = {tab:'notes', qz:null};
-function updateRyeNav(){ const b = $('tabRye'); const own = notesOwner(); if (b) b.hidden = !own; if (own && !NT.data && !NT.loading && !NT.err) ensureNotes(); if (!own && store.mode === 'rye') setMode('learn'); }
+function updateRyeNav(){ if (typeof applyAccess === 'function') applyAccess(); const b = $('tabRye'); const own = notesOwner(); if (b) b.hidden = !own; if (own && !NT.data && !NT.loading && !NT.err) ensureNotes(); if (!own && store.mode === 'rye') setMode('learn'); }
 function ryeQuizNew(){
   const qs = (NT.data && NT.data.quiz) || [];
   const order = shuffle(qs.map((_, i) => i)).slice(0, 10);
@@ -146,7 +160,7 @@ function ryeDrillsHtml(){
   const secs = (NT.data && NT.data.sections) || [];
   const all = [...new Set(secs.flatMap(s => s.drills || []))].filter(t => TEMPLATES[t] && TEMPLATES[t].gen);
   return `<div class="ry-drills"><button class="ry-dr big" data-ndrill="All course topics|${all.join(',')}"><b>📚 Course mix</b><span>Ten spots across every topic</span></button>
-    <button class="ry-dr big" data-ry="sim"><b>🏟 Bubble simulator</b><span>50 hands on a 1,000-player money bubble</span></button>
+    ${typeof can !== 'function' || can('sim') ? `<button class="ry-dr big" data-ry="sim">` : `<button class="ry-dr big" hidden>`}<b>🏟 Bubble simulator</b><span>50 hands on a 1,000-player money bubble</span></button>
     ${secs.filter(s => (s.drills || []).some(t => TEMPLATES[t] && TEMPLATES[t].gen)).map(s => `<button class="ry-dr" data-ndrill="${esc(s.title)}|${s.drills.filter(t => TEMPLATES[t] && TEMPLATES[t].gen).join(',')}"><b>${s.icon || ''} ${esc(s.title)}</b><span>${s.cards.length} lessons · ${s.drills.filter(t => TEMPLATES[t] && TEMPLATES[t].gen).length} drill types</span></button>`).join('')}</div>`;
 }
 function ryeChartsHtml(){

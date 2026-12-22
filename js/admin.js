@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); };
-const AD = {sb:null, user:null, stats:null, users:[], total:0, q:'', online:false, offset:0, timer:null, updated:null, err:''};
+const AD = {sb:null, user:null, stats:null, users:[], total:0, q:'', online:false, offset:0, timer:null, updated:null, err:'', feats:{}, featErr:false};
 const nf = n => Number(n || 0).toLocaleString('en-US');
 function ago(t){
   if (!t) return 'never';
@@ -52,7 +52,8 @@ function render(){
       <td class="who"><b>${esc(u.name || '—')}</b><small>${esc(u.email)}</small></td><td class="hide-s">${esc(u.provider || '')}</td>
       <td class="hide-s">${esc(new Date(u.created_at).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}))}</td>
       <td>${u.online ? '<b style="color:var(--best)">online</b>' : esc(ago(u.last_seen))}</td>
-      <td class="n">${nf(u.solved)}</td><td class="n">${u.solved ? u.avg_score : '–'}</td><td class="n hide-s">${u.units_passed}</td><td class="n hide-s">${nf(u.minutes_7d)}</td></tr>`).join('');
+      <td class="n">${nf(u.solved)}</td><td class="n">${u.solved ? u.avg_score : '–'}</td><td class="n hide-s">${u.units_passed}</td><td class="n hide-s">${nf(u.minutes_7d)}</td>
+      <td class="acc">${accessCell(u)}</td></tr>`).join('');
   root.innerHTML = `<div class="ad">
     <div class="ad-top"><h1>Dashboard</h1><p class="hint">Updated ${AD.updated ? AD.updated.toLocaleTimeString('en-GB') : ''} · refreshes every 30 s</p><button class="btn ghost" id="adRefresh">Refresh</button></div>
     <div class="kpis">
@@ -67,11 +68,12 @@ function render(){
       ${barChart(s.dau || [], 'Daily active users', 'Users who opened the app each day, last 30 days', 'active users')}
       ${barChart(s.signups || [], 'New sign-ups', 'Accounts created each day, last 30 days', 'sign-ups')}
     </div>
+    ${AD.featErr ? `<section class="panel ad-warn"><b>Access controls need one database update.</b> Open Supabase → SQL Editor, paste <code>supabase/features.sql</code> from the repo and press Run. Until then only the owner can use the RYE Course, Learn and the simulator.</section>` : ''}
     <section class="panel ad-users"><div class="bar2"><h2>Users (${nf(AD.total)})</h2>
       <input type="search" id="adQ" placeholder="Search name or email" value="${esc(AD.q)}">
       <label><input type="checkbox" id="adOnline" ${AD.online ? 'checked' : ''}> Online only</label></div>
-      <div class="wrapx"><table class="ut"><thead><tr><th></th><th>User</th><th class="hide-s">Sign-in</th><th class="hide-s">Joined</th><th>Last seen</th><th class="n">Spots</th><th class="n">Avg</th><th class="n hide-s">Units</th><th class="n hide-s">Min (7d)</th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="9" class="hint" style="padding:16px">No users match.</td></tr>'}</tbody></table></div>
+      <div class="wrapx"><table class="ut"><thead><tr><th></th><th>User</th><th class="hide-s">Sign-in</th><th class="hide-s">Joined</th><th>Last seen</th><th class="n">Spots</th><th class="n">Avg</th><th class="n hide-s">Units</th><th class="n hide-s">Min (7d)</th><th>Access</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="10" class="hint" style="padding:16px">No users match.</td></tr>'}</tbody></table></div>
       ${AD.users.length < AD.total ? '<button class="btn ghost" id="adMore" style="margin-top:12px">Load more</button>' : ''}
     </section></div>`;
   $('adRefresh').onclick = () => load(true);
@@ -79,6 +81,29 @@ function render(){
   if (document.activeElement && document.activeElement.id === 'adQ') q.focus();
   $('adOnline').onchange = e => { AD.online = e.target.checked; loadUsers(false).then(render); };
   const m = $('adMore'); if (m) m.onclick = () => loadUsers(true).then(render);
+  root.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => toggleAccess(b.dataset.uid, b.dataset.acc));
+}
+/* ---- per-user feature access ---- */
+const FEAT = {rye:'RYE', learn:'Learn', sim:'Simulator'};
+const OWNER = ['limon2393@gmail.com'];
+function accessCell(u){
+  if (OWNER.includes(String(u.email || '').toLowerCase())) return '<span class="hint">Owner: all</span>';
+  const f = AD.feats[u.id] || {};
+  return Object.entries(FEAT).map(([k, l]) => `<button class="acc-b" data-uid="${u.id}" data-acc="${k}" aria-pressed="${f[k] === true}" ${AD.featErr ? 'disabled' : ''} title="${f[k] ? 'Click to remove' : 'Click to give'} ${l}">${l}</button>`).join('');
+}
+async function loadFeatures(){
+  const ids = AD.users.map(u => u.id); if (!ids.length) return;
+  const {data, error} = await AD.sb.rpc('admin_user_features', {p_ids:ids});
+  if (error){ AD.featErr = true; return; }
+  AD.featErr = false; for (const r of data) AD.feats[r.id] = r.features || {};
+}
+async function toggleAccess(uid, k){
+  const f = Object.assign({}, AD.feats[uid] || {}); f[k] = !f[k]; if (!f[k]) delete f[k];
+  const {data, error} = await AD.sb.rpc('admin_set_features', {p_user:uid, p_features:f});
+  if (error){ toast('Could not save: ' + error.message); return; }
+  AD.feats[uid] = data || f; render();
+  const u = AD.users.find(x => x.id === uid);
+  toast(`${FEAT[k]} ${f[k] ? 'enabled' : 'removed'} for ${u ? (u.name || u.email) : 'user'}. They see it next time the app loads.`);
 }
 async function loadUsers(more){
   const off = more ? AD.users.length : 0;
@@ -86,6 +111,7 @@ async function loadUsers(more){
   if (error) throw error;
   AD.users = more ? AD.users.concat(data) : data;
   AD.total = data.length ? Number(data[0].total_count) : (more ? AD.total : 0);
+  await loadFeatures();
 }
 async function load(manual){
   try {

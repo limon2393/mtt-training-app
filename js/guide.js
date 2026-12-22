@@ -459,6 +459,7 @@ function initGuidePost(){
 }
 
 function setMode(m){
+  if (typeof can === 'function' && ((m === 'learn' && !can('learn')) || (m === 'rye' && !can('rye')))) m = 'home';
   store.mode = m; save();
   document.body.dataset.mode = m;
   navUpdate(m);

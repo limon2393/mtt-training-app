@@ -47,13 +47,14 @@ function renderHome(){
   progressStore();
   const name = typeof AUTH !== 'undefined' && AUTH.user ? userName().split(' ')[0] : '';
   const solved = store.solved || 0, avg = solved ? Math.round(store.scoreSum / solved) : 0;
-  const pp = pathProgress(), nu = nextUnit(), due = dueLeaks().length;
+  const L_ON = typeof can !== 'function' || can('learn'), SIM_ON = typeof can !== 'function' || can('sim');
+  const pp = pathProgress(), nu = L_ON ? nextUnit() : null, due = dueLeaks().length;
   const today = store.daily.n, goal = store.goal || 30, streak = streakDays();
   const days = histDays(14), week = days.slice(-7).reduce((a, p) => a + p.n, 0);
   const rows = skillRows(), rated = rows.filter(r => r.n >= 8), weak = weakest(3);
   const hr = new Date().getHours();
   const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  const summary = !solved ? 'Start with the first Learn unit: short-stack push or fold. Ten minutes a day builds the whole system.'
+  const summary = !solved ? (L_ON ? 'Start with the first Learn unit: short-stack push or fold. Ten minutes a day builds the whole system.' : 'Start with a Daily 10 in the Trainer. Ten minutes a day builds the whole system.')
     : `${solved} spots solved at an average of ${avg}.${weak.length ? ` Your weakest area is ${weak[0].label.toLowerCase()}.` : ''}`;
   const kpi = (label, val, note, col) => `<div class="kpi"><small>${label}</small><b${col ? ` style="color:${col}"` : ''}>${val}</b><span>${note}</span></div>`;
   let h = `<div class="hm">
@@ -61,20 +62,20 @@ function renderHome(){
       <h2>${hello}${name ? ', ' + esc(name) : ''}</h2><p class="hint">${esc(summary)}</p></div>
       <div class="hm-cta">${nu ? `<button class="btn primary" data-hgo="unit:${nu.id}">${solved ? 'Continue' : 'Start'}: ${esc(nu.title)} →</button>` : '<button class="btn primary" data-hgo="pack:quick">Daily 10 →</button>'}
         ${due ? `<button class="btn ghost" data-hgo="pack:leaks">Fix ${Math.min(due, 10)} leak${due === 1 ? '' : 's'}</button>` : ''}
-        <button class="btn ghost" data-hgo="pack:sim" title="50-hand rounds in a real tournament situation">🏟 Tournament simulator</button>
+        ${SIM_ON ? '<button class="btn ghost" data-hgo="pack:sim" title="50-hand rounds in a real tournament situation">🏟 Tournament simulator</button>' : ''}
         <button class="btn ghost" data-hgo="pack:warmup" title="12 spots before you play: due leaks, last session's costliest hands, weakest skills">🔥 Pre-session warm-up</button></div></section>
     <div class="kpis">
       ${kpi('Spots solved', solved.toLocaleString('en-US'), `${week} this week`)}
       ${kpi('Average score', solved ? avg : '–', solved ? (avg >= 85 ? 'excellent' : avg >= 75 ? 'solid' : avg >= 60 ? 'improving' : 'keep drilling') : 'no spots yet', solved ? ringColor(avg, solved) : '')}
       ${kpi('Today', `${today}<small class="kpi-of">/${goal}</small>`, today >= goal ? 'daily goal done ✓' : `${goal - today} to your goal`)}
       ${kpi('Day streak', `🔥 ${streak}`, streak ? 'keep it going' : 'solve a spot to start')}
-      ${kpi('Units passed', `${pp.d}<small class="kpi-of">/${pp.n}</small>`, nu ? `next: ${esc(nu.title)}` : 'path complete')}
+      ${L_ON ? kpi('Units passed', `${pp.d}<small class="kpi-of">/${pp.n}</small>`, nu ? `next: ${esc(nu.title)}` : 'path complete') : ''}
       ${kpi('Leaks due', due, `${(store.leaks || []).length} in your queue`, due ? 'var(--mistake)' : '')}
     </div>
     ${homeSession()}
-    <div class="hm-grid">
+    <div class="hm-grid${L_ON ? "" : " solo"}">
       <section class="panel chart hm-chart"><h2>Practice</h2><p class="hint">Spots solved per day, last 14 days</p>${days.some(p => p.n) ? spotsChart(days) : '<p class="empty">No practice yet. Your daily activity shows up here.</p>'}</section>
-      <section class="panel"><h2 class="hm-h2">Zero to pro</h2><p class="hint">${pp.d} of ${pp.n} units passed</p><div class="hm-levels">${LEVELS.map((L, i) => {
+      <section class="panel"${L_ON ? '' : ' hidden'}><h2 class="hm-h2">Zero to pro</h2><p class="hint">${pp.d} of ${pp.n} units passed</p><div class="hm-levels">${LEVELS.map((L, i) => {
           const d = L.units.filter(u => unitState(u).done).length, open = levelUnlocked(i);
           return `<button class="hm-lv" data-hgo="learn"><span class="l-num">${i + 1}</span><span class="hm-lt">${esc(L.title)}<small>${open ? `${d}/${L.units.length} units` : 'locked'}</small></span><span class="hm-lb"><i style="width:${d / L.units.length * 100}%"></i></span></button>`; }).join('')}</div></section>
     </div>

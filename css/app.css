@@ -733,3 +733,4 @@ html[data-side="rail"] .side-foot .legal{display:none}
 .rye-tip .kicker{margin:0 0 4px}
 .rye-tip summary{cursor:pointer;font-weight:700;font-size:13.5px;margin:3px 0}
 .rye-tip ul{margin:4px 0 6px;padding-left:18px}.rye-tip li{font-size:13px;margin:3px 0}
+.hm-grid.solo{grid-template-columns:1fr}

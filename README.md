@@ -87,3 +87,8 @@ assume the pool under-bluffs big river bets, and flop c-bet sizing goes small on
 - New **RYE Course** item in the side menu, visible only on the owner's account: Notes (13 topics, searchable), a 30-question concept **Quiz** (10 random per round, best score saved), **Drills** (course mix, bubble simulator, one drill per topic) and the **Course charts**.
 - "RYE course" tips now appear beside answered trainer spots, in Spot review and under course charts, matched to the spot (stage, scenario, bounty, street). Owner only; loaded through `api/notes.js`.
 - Engine: big blind defence at 10-15bb vs late min-raises widened (the short-stack fallacy lesson).
+
+## Feature access (Dec 2026)
+- The RYE Course panel, Learn (Zero to pro) and the Tournament simulator are **off by default** for everyone except the owner.
+- Admin dashboard → Users → **Access**: tick RYE / Learn / Simulator per user. Stored in `profiles.features`, written only by the admin-only `admin_set_features` function (users can read but not change it). Run `supabase/features.sql` once in the Supabase SQL Editor to enable this.
+- RYE course tips now also show in Learn units, built-in charts and the simulator round report.

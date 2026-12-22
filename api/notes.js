@@ -22,7 +22,14 @@ module.exports = async (req, res) => {
     if (!r.ok){ res.status(401).json({error:'Your session has expired. Sign in again.'}); return; }
     const user = await r.json();
     const email = String(user && user.email || '').toLowerCase();
-    if (!OWNERS.includes(email)){ res.status(403).json({error:'These notes are private to the app owner.'}); return; }
+    let ok = OWNERS.includes(email);
+    if (!ok && user.id){
+      // the admin can switch the RYE Course on for a user (profiles.features.rye); the user's own
+      // token can read their own profile row, so no service key is needed
+      const p = await fetch(`${SB_URL}/rest/v1/profiles?select=features&id=eq.${encodeURIComponent(user.id)}`, {headers:{apikey:SB_KEY, Authorization:`Bearer ${token}`}});
+      if (p.ok){ const rows = await p.json(); ok = !!(rows && rows[0] && rows[0].features && rows[0].features.rye === true); }
+    }
+    if (!ok){ res.status(403).json({error:'The RYE Course is not enabled for your account.'}); return; }
     res.status(200).json(NOTES);
   } catch (e){
     res.status(502).json({error:'Could not check your account right now. Try again.'});

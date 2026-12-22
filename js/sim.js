@@ -293,7 +293,8 @@ function renderSimReport(){
       <div><p class="kicker">By spot</p>${kinds.map(k => bar({...k, k:SIM_KIND_LABEL[k.k] || k.k})).join('')}</div>
     </div>
     ${same.length > 1 ? `<p class="hint sim-trend">Your last ${same.length} rounds at this stage and format: ${same.map(x => `<b>${x.avg}</b>`).join(' → ')}</p>` : ''}
-    <div class="sim-tips"><p class="kicker">Keep in mind at this stage</p>${tips.map(t => `<p>${esc(t)}</p>`).join('')}</div>
+    <div class="sim-tips"><p class="kicker">Keep in mind at this stage</p>${tips.map(t => `<p>${esc(t)}</p>`).join('')}
+      ${typeof courseTipsHtml === 'function' ? courseTipsHtml(new Set([...(cfg.stage === 'bubble' || cfg.stage === 'late' ? ['bub','resteal','jamcall'] : cfg.stage === 'ft' ? ['ft','jamcall'] : cfg.stage === 'early' ? ['rfi','vsopen','bb'] : ['push','jamcall']), ...(cfg.type !== 'nlh' ? ['pko'] : []), ...(weakest && SIM_STREET[weakest.k] ? ['cbet','vcbet','river'] : [])]), 3) : ''}</div>
     <div class="res-wrap"><table class="res-table"><thead><tr><th>#</th><th>Spot</th><th>Hand</th><th>You</th><th>Top play</th><th>Result</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="res-actions">
       <button class="btn primary" id="simAgain">Deal another ${cfg.hands}</button>
