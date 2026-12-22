@@ -43,7 +43,7 @@ function getPack(id){
   const p = PACKS.find(x => x.id === id); if (p) return p;
   if (String(id).startsWith('unit:')){ const u = UNIT_BY_ID[id.slice(5)]; if (u) return {id, name:u.title, desc:`Learn path · pass with an average of ${u.pass.avg}+ over your last ${u.pass.n} spots.`, icon:'🎓', color:'#C2872A', tids:u.tids, unit:u, hidden:true}; }
   if (id === 'session') return {id, name:'Your costliest hands', desc:'The decisions that cost you the most in your last reviewed session.', icon:'📉', color:'#D6453D', tids:[], hidden:true};
-  if (String(id).startsWith('notes:')){ const [, nm, list] = String(id).match(/^notes:([^|]*)\|(.*)$/) || []; const tids = (list || '').split(',').filter(t => TEMPLATES[t]);
+  if (String(id).startsWith('notes:')){ const [, nm, list] = String(id).match(/^notes:([^|]*)\|(.*)$/) || []; const tids = (list || '').split(',').filter(t => TEMPLATES[t] && TEMPLATES[t].gen);
     if (tids.length) return {id, name:'Course drill: ' + (nm || 'notes'), desc:'Spots for the course lesson you just read.', icon:'📚', color:'#7A4FB5', tids, hidden:true}; }
   if (String(id).startsWith('cat:')){ const c = CATS[id.slice(4)]; if (c) return {id, name:'Drill: ' + c.label, desc:`Ten spots of ${c.label.toLowerCase()} (${c.sub}).`, icon:'🎯', color:'#3C74C9', tids:c.tids, hidden:true}; }
   return PACKS[0];
@@ -395,7 +395,7 @@ function renderLeft(){
   $('note').innerHTML = S.view === 'results'
     ? `<p class="kicker">Spot notes</p><h3>Pick a spot to review</h3><p>Open any row in the results to see the table, your answer and the full range again.</p>`
     : `<p class="kicker">Spot notes</p><h3>${esc(TEMPLATES[s.params.tid].name)}</h3><p>${esc(b.situation)}</p>` +
-      (s.answer ? `<p class="solver">${esc(b.lesson)}</p>` + (b.handNote ? `<p class="solver">${esc(b.handNote(s.params))}</p>` : '') : '');
+      (s.answer ? `<p class="solver">${esc(b.lesson)}</p>` + (b.handNote ? `<p class="solver">${esc(b.handNote(s.params))}</p>` : '') + (typeof spotTipsHtml === 'function' ? spotTipsHtml(s.params) : '') : '');
 }
 function renderRight(){
   const {done, c, avg} = sessionStats();

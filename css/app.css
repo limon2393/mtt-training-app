@@ -563,7 +563,7 @@ html[data-side="rail"] .nbadge{position:absolute;top:4px;right:6px;min-width:16p
 }
 /* one rule per page: each page shows only in its own mode */
 body:not([data-mode="home"]) #home,body:not([data-mode="learn"]) #learn,body:not([data-mode="trainer"]) #trainer,body:not([data-mode="charts"]) #charts,
-body:not([data-mode="guide"]) #guide,body:not([data-mode="review"]) #review,body:not([data-mode="settings"]) #settings{display:none!important}
+body:not([data-mode="guide"]) #guide,body:not([data-mode="review"]) #review,body:not([data-mode="settings"]) #settings,body:not([data-mode="rye"]) #rye{display:none!important}
 body:not([data-mode="trainer"]) .search{display:none}
 body:not([data-mode="guide"]) .stickybar{display:none!important}
 html[data-deck="2"] .su-d{background:#C93838}
@@ -706,3 +706,30 @@ html[data-side="rail"] .side-foot .legal{display:none}
 .nt-card ul{margin:0;padding-left:18px}
 .nt-card li{margin:4px 0;font-size:13.5px;line-height:1.45}
 .nt-foot{margin-top:8px;font-size:12px}
+
+/* RYE course panel + tips */
+.rye{padding:18px 20px 28px;max-width:1200px;margin:0 auto}
+.ry-head h2{margin:2px 0 4px;font-size:22px}
+.ry-tabs{margin:14px 0 14px}
+.nt-in{border:0;margin:0;padding:0}
+.ry-drills{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.ry-dr{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:12px;padding:14px;font:inherit;cursor:pointer}
+.ry-dr span{color:var(--muted);font-size:13px}
+.ry-dr.big{border-color:var(--brand)}
+.ry-dr:hover{border-color:var(--brand)}
+.ry-charts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ry-charts button{border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
+.rq h3{font-size:18px;line-height:1.35}
+.rq-o{display:grid;gap:8px;margin:12px 0}
+.rq-o button{text-align:left;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:10px;padding:11px 13px;font:inherit;cursor:pointer}
+.rq-o button.ok{border-color:var(--best);background:color-mix(in srgb,var(--best) 14%,transparent)}
+.rq-o button.bad{border-color:var(--mistake);background:color-mix(in srgb,var(--mistake) 14%,transparent)}
+.rq-e{margin:6px 0 12px}
+.rq-rev li{margin:10px 0}
+.rq-rev li.ok b{color:inherit}
+.nt-banner{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--brand);background:var(--panel);color:inherit;border-radius:12px;padding:12px 14px;margin-bottom:16px;font:inherit;cursor:pointer}
+.nt-banner span:first-child{font-size:24px}.nt-banner div{flex:1;display:flex;flex-direction:column}.nt-banner small{color:var(--muted)}
+.rye-tip{border-left:3px solid var(--brand);padding:6px 10px;margin:10px 0;background:color-mix(in srgb,var(--brand) 7%,transparent);border-radius:0 8px 8px 0}
+.rye-tip .kicker{margin:0 0 4px}
+.rye-tip summary{cursor:pointer;font-weight:700;font-size:13.5px;margin:3px 0}
+.rye-tip ul{margin:4px 0 6px;padding-left:18px}.rye-tip li{font-size:13px;margin:3px 0}

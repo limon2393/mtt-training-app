@@ -82,3 +82,8 @@ assume the pool under-bluffs big river bets, and flop c-bet sizing goes small on
 - **Re-steal solver** (new, `i_rest` drill): the opener's open range (wider for a big stack under ICM), their ICM calling range set against the re-jam range they expect, players still to act behind you, and a jam-vs-flat check that keeps the chart's flats when flatting is worth more. Fixes re-jams that were far too tight against wide big-stack opens, and first-in shoves that were too wide when stacks behind cover you.
 - **ICM maths is ~20x faster** (forward Malmuth-Harville DP, typed equity loops), so a 50-hand simulator round builds instantly.
 - **My course notes** (Learn page, owner account only): condensed study notes from the owner's course subscription, by topic, searchable, each with a "Drill this" button. Served by `api/notes.js` only to the owner's signed-in Supabase session; the notes file (`api/_course-notes.js`) is not a public route. Set `OWNER_EMAILS` in Vercel to change who can read them.
+
+## RYE Course panel (Dec 2026)
+- New **RYE Course** item in the side menu, visible only on the owner's account: Notes (13 topics, searchable), a 30-question concept **Quiz** (10 random per round, best score saved), **Drills** (course mix, bubble simulator, one drill per topic) and the **Course charts**.
+- "RYE course" tips now appear beside answered trainer spots, in Spot review and under course charts, matched to the spot (stage, scenario, bounty, street). Owner only; loaded through `api/notes.js`.
+- Engine: big blind defence at 10-15bb vs late min-raises widened (the short-stack fallacy lesson).
