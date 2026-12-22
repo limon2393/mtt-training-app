@@ -153,6 +153,7 @@ async function logOut(){
   if (AUTH.pushTimer) await pushProgress();
   closePops();
   if (typeof NT !== 'undefined'){ NT.data = null; NT.err = ''; }
+  const rb = document.getElementById('tabRye'); if (rb) rb.hidden = true;
   await AUTH.sb.auth.signOut();
 }
 async function signedIn(user){
@@ -160,7 +161,7 @@ async function signedIn(user){
   if (AUTH.user && AUTH.user.id === user.id && document.documentElement.dataset.auth === 'in') return;
   AUTH.user = user; AUTH.view = 'loading'; showGate();
   try { await syncDown(user); } catch (e){ console.warn('profile sync failed', e); }
-  hideGate(); refreshViews(); renderAcct();
+  hideGate(); refreshViews(); renderAcct(); if (typeof updateRyeNav === 'function') updateRyeNav();
   AUTH.lastSolved = store.solved || 0;
   clearInterval(AUTH.hbTimer); beat(); AUTH.hbTimer = setInterval(beat, 60000);
   if (/[#&](access_token|type=)/.test(location.hash) || /[?&]code=/.test(location.search)) history.replaceState(null, '', location.pathname);

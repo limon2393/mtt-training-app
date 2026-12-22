@@ -248,6 +248,7 @@ function gCompute(){
   why.innerHTML = `<h3 style="margin:0 0 10px">Why</h3><p>${esc(b.lesson)}</p>` +
     (b.handNote ? `<p><b>${esc(b.handNote({hand:G.hand}))}</b></p>` : '') +
     (routed ? `<p class="warn">${esc(routed)}</p>` : '') +
+    (typeof spotTipsHtml === 'function' ? spotTipsHtml(sp) : '') +
     `<p class="muted">${esc(STAGES[G.stage].note)}${stackNote ? ' ' + esc(stackNote) : ''}</p>` +
     `<p class="muted" style="font-size:13px">Source: ${b.math ? 'exact all-in maths (equity table' + ((b.tctx || sp.ctx || {}).icm ? ' + ICM' : '') + ((b.tctx || sp.ctx || {}).pko ? ' + bounty' : '') + ') against an estimated range' : b.chart && b.chart.kind === 'course' ? 'course charts' : b.chart && b.chart.kind === 'nash' ? 'solved push/fold equilibrium (chip EV, BB ante)' : b.chart && b.chart.kind === 'solver' ? 'CFR postflop solver' : b.chart ? 'chart book' : 'equity model'}${G.prof ? ', adjusted for a ' + PROFILES[G.prof].label.toLowerCase() : ''}.${b.chart && (b.chart.kind === 'nash' || b.chart.kind === 'solver') ? '' : ' Not solver output.'}</p>`;
 }
@@ -407,6 +408,7 @@ function gComputePost(){
     .map(k => `<div class="sum" style="--ac:${ACT[k].color}"><b>${esc(lbl(k))}</b><span>${Math.round(sum[k] / b.sumDen * 100)}%</span></div>`).join('');
   $('gLegend').textContent = 'Grey = out of range or blocked. Tap a hand to pick it.';
   why.innerHTML = `<h3 style="margin:0 0 10px">Why</h3><p>${esc(b.lesson)}</p>` +
+    (typeof spotTipsHtml === 'function' ? spotTipsHtml(sp) : '') +
     `<p class="muted">${esc(STAGES[G.stage].note)}</p>` +
     `<p class="muted" style="font-size:13px">Source: range equity model. Not solver output.</p>`;
 }
@@ -465,6 +467,7 @@ function setMode(m){
   else if (m === 'charts') renderCharts();
   else if (m === 'review'){ renderReview(); if (typeof COACH !== 'undefined' && COACH.perm === 'granted') scanFolder(false); }
   else if (m === 'learn') renderLearn();
+  else if (m === 'rye') renderRye();
   else if (m === 'home') renderHome();
   else if (m === 'settings') renderSettings();
   else if (S.view === 'table' && cur() && !cur().answer) startTimer();

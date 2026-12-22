@@ -146,7 +146,7 @@ function renderLearn(){
     }
     h += `</section>`;
   });
-  $('lPath').innerHTML = (typeof notesBlock === 'function' ? notesBlock() : '') + h;
+  $('lPath').innerHTML = (typeof learnRyeBanner === 'function' ? learnRyeBanner() : '') + h;
   // side panel: today, leaks, skills
   const due = dueLeaks().length, total = store.leaks.length;
   const dg = store.daily.n, goal = store.goal;

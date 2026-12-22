@@ -185,6 +185,7 @@ function renderCourseCharts(){
   const hasJam = cats.includes('brown') && d === '20';
   $('cNotes').innerHTML = `<h3>How to use this chart</h3>
     ${ch.note ? `<p><b>Course note:</b> ${esc(ch.note)}</p>` : ''}
+    ${typeof courseTipsHtml === 'function' ? courseTipsHtml(new Set(hero === 'BB' ? ['bb','vsopen'] : hero === 'SB' ? ['vsopen','squeeze','bvb'] : ['vsopen','squeeze']), 3) : ''}
     <p>In the Trainer, call plans count as Call and 3-bet plans count as 3-bet${hasJam ? ', and Jam stays a jam' : ''}. The plan after the slash shows in the spot notes once you answer. ${esc(condText(ch, d))}</p>
     <p class="muted">Source: screenshot ${ch.src} in your "${d === '100' ? 'Flatting & 3B 100BB' : d === '50' ? 'flat &3B 50bb' : 'flat & 3B 20BB'}" folder (${ch.name}). Colours were measured from the image, and the totals match the course's combo counts within about 2%. Cells are rounded to the nearest 5%.</p>
     <p class="muted">Spots your screenshots don't cover (opening ranges, 30bb, 10–15bb, 5–10bb, facing jams, and the few missing seat pairs) use the closest course chart when one is near enough, otherwise the built-in charts.</p>`;

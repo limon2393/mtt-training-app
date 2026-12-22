@@ -262,6 +262,10 @@ function spOpen(sp, rp){
     const exp = V === 'SB' ? D.sbOpen : D.open, over = z / exp;
     if (over > 1.15){ tighten(B.strat, ['call'], clamp((over - 1) * 0.5, 0, 0.45), ORDER_OPEN); tighten(B.strat, ['3b','jam'], clamp((over - 1) * 0.3, 0, 0.35), ORDER_VALUE); }
     if (rp > 0.05){ tighten(B.strat, ['call'], rp * 0.7, ORDER_OPEN); tighten(B.strat, ['3b','jam'], rp * 0.5, ORDER_VALUE); }
+    // short-stack fallacy: at 10-15bb the BB realises equity well (it can check-jam), so vs a
+    // late min-raise it defends close to its 30-40bb width
+    const sfal = H === 'BB' && eff <= 15.5 && eff >= 8 && over <= 1.15 && ['HJ','CO','BU','SB'].includes(V) && rp <= 0.08 && B.acts.includes('call');
+    if (sfal) loosen(B.strat, ['fold','call'], 0.22);
     const s3 = r1(z * (oop ? (D.x3oop || 4) : (D.x3ip || 3)));
     const acts = [{k:'fold'}];
     if (B.acts.includes('call')) acts.push({k:'call', size:`${callCost}bb`});
@@ -272,6 +276,7 @@ function spOpen(sp, rp){
     let les = `${D.label} chart: ${shareTxt(B.strat, ks)}. ${vsTip(hg, d, V, odds, s3)}`;
     if (over > 1.15) les += ` Big ${z}bb open (chart: ${exp}bb) is usually strong: fold the weakest.`;
     if (rp > 0.05) les += ' Stage: weakest continues cut.';
+    if (sfal) les += ' Short-stack fallacy: short stacks realise their equity well (any decent pair or draw can check-jam), so keep defending wide vs late min-raises.';
     return {title:`${H} vs ${V} open, ${r1(eff)}bb`, short:`${H} vs ${V} open · ${r1(eff)}bb`, kind:'vs open', table:t, chart:{kind:'vs', d, hero:H, vill:V},
       situation:`The ${V} opens to ${z}bb and it's on you in the ${H}. ${r1(eff)}bb effective.`,
       lesson:les, actions:acts, strat:finalize(B.strat, ks)};

@@ -1,5 +1,5 @@
 /* ================= APP SHELL: side menu + settings page ================= */
-const NAV_TITLES = {home:'Home', learn:'Learn', trainer:'Trainer', charts:'Charts', guide:'Spot review', review:'My hands', settings:'Settings'};
+const NAV_TITLES = {home:'Home', learn:'Learn', trainer:'Trainer', charts:'Charts', guide:'Spot review', rye:'RYE Course', review:'My hands', settings:'Settings'};
 const NAV_MODES = Object.keys(NAV_TITLES);
 const isMobileNav = () => matchMedia('(max-width:1023px)').matches;
 function applySide(){ document.documentElement.dataset.side = store.settings.side === 'rail' ? 'rail' : 'full'; }
@@ -15,6 +15,7 @@ function updateNavBadge(){
   b.setAttribute('aria-label', `${n} leaks due`);
 }
 function navUpdate(m){
+  if (typeof updateRyeNav === 'function') updateRyeNav();
   document.querySelectorAll('[data-nav]').forEach(b => { if (b.dataset.nav === m) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   $('pageTitle').textContent = NAV_TITLES[m] || '';
   document.title = `${NAV_TITLES[m] || 'Home'} · Poker MTT Trainer`;
