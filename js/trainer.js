@@ -49,6 +49,10 @@ function getPack(id){
   return PACKS[0];
 }
 function startPack(id){
+  if (typeof can === 'function'){
+    if (id === 'sim' && !can('sim')){ toast('The tournament simulator is not enabled for your account.'); return; }
+    if (String(id).startsWith('unit:') && !can('learn')){ toast('The Learn path is not enabled for your account.'); return; }
+  }
   if (id === 'sim'){ openSimSetup(); return; }
   if (id === 'solver'){ startSolverPack(); return; }
   const pack = getPack(id); id = pack.id;
@@ -409,7 +413,7 @@ function renderRight(){
   $('streak').setAttribute('aria-label', `${streakDays()} day streak`);
   const q = S.search.trim().toLowerCase();
   const cp = getPack(S.pack);
-  const list = [...(cp.hidden && !PACKS.includes(cp) ? [cp] : []), ...PACKS].filter(p => (!p.hidden || p.id === S.pack) && (!q || (p.name + ' ' + p.desc).toLowerCase().includes(q)));
+  const list = [...(cp.hidden && !PACKS.includes(cp) ? [cp] : []), ...PACKS].filter(p => (p.id !== 'sim' || typeof can !== 'function' || can('sim')) && (!p.hidden || p.id === S.pack) && (!q || (p.name + ' ' + p.desc).toLowerCase().includes(q)));
   $('packs').innerHTML = list.length ? list.map(p => {
     const meta = p.id === 'solver' && p.id !== S.pack ? 'Solved spots, EV grading' : p.id === 'sim' && p.id !== S.pack ? 'Set up a round' : p.id === S.pack ? (p.id === 'drill' ? 'Playing now: ' + p.desc.split('.')[0] : 'Playing now') : p.id === 'saved' ? `${store.saved.length} saved` : p.id === 'leaks' ? `${dueLeaks().length} due · ${(store.leaks || []).length} in queue` : 'New random 10';
     return `<li><button data-p="${p.id}" aria-current="${p.id === S.pack}"><span class="pk-ic" style="background:${p.color}">${p.icon}</span><span><span class="pk-t">${esc(p.name)}</span><br><span class="pk-m">${meta}</span></span></button></li>`;

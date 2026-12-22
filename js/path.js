@@ -139,7 +139,7 @@ function renderLearn(){
         <button class="l-ur" data-toggle="${u.id}" ${open ? '' : 'disabled'} aria-expanded="${isOpen}">
           <span class="l-ic">${icon}</span><span class="l-ut">${esc(u.title)}</span>
           <span class="l-us">${st.n ? `${st.n}/${u.pass.n} · avg ${st.avg}` : `pass: avg ${u.pass.avg}+ over ${u.pass.n}`}</span></button>
-        ${isOpen ? `<div class="l-body"><ul>${u.lesson.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        ${isOpen ? `<div class="l-body"><ul>${u.lesson.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${unitTips(u)}
           <div class="l-prog"><i style="width:${Math.min(100, st.n / u.pass.n * 100)}%;background:${st.avg >= u.pass.avg ? 'var(--best)' : 'var(--brand)'}"></i></div>
           <button class="btn primary" data-unit="${u.id}">${st.done ? 'Practise again' : st.n ? 'Continue drill' : 'Start drill'}</button></div>` : ''}
       </div>`;
@@ -165,6 +165,13 @@ function renderLearn(){
       <span class="l-skv" style="color:${r.lvl.col}">${r.n >= 8 ? r.ema : '–'}</span></button>`).join('')}</div>
     <p class="hint" style="margin-top:8px">Tap a skill to drill it. Ratings: Leak &lt;55, Improving, Solid 75+, Mastered 88+.</p></section>`;
   $('lSide').innerHTML = side;
+}
+// RYE course lessons that match a unit's drills (owner / enabled accounts only)
+function unitTips(u){
+  if (typeof courseTipsHtml !== 'function' || typeof spotKeys !== 'function') return '';
+  const keys = new Set(); let seed = 11; const r = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (const t of u.tids){ const T = TEMPLATES[t]; if (!T || !T.gen) continue; for (let i = 0; i < 3; i++){ try { spotKeys({tid:t, ...T.gen(r)}).forEach(k => keys.add(k)); } catch (e){} } }
+  return courseTipsHtml(keys, 3);
 }
 function startUnit(uid){ setMode('trainer'); startPack('unit:' + uid); }
 function initLearn(){
