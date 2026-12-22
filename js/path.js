@@ -78,18 +78,20 @@ const LEVELS = [
       'Fish: value-bet thin, stop bluffing. Nits: bluff more, fold to their bets. Maniacs: call down lighter, trap.']}
   ]},
   {id:'L6', title:'Tournament pressure', sub:'ICM and bounties change the price of every all-in.', units:[
-    {id:'bub', title:'Bubble play', tids:['i_bub'], lesson:[
-      'On the bubble, busting costs far more than doubling up gains. Calls get much tighter, especially when you are covered.',
-      'Big stacks should attack medium stacks: those players cannot call you.',
-      'Short stacks still have to jam: blinds will not wait for you.']},
+    {id:'bub', title:'Bubble play', tids:['i_bub','i_rest'], lesson:[
+      'Two classic bubble leaks: calling all-ins too loose, and re-jamming too tight against big stacks that open wide.',
+      'Calling a jam with 10-20bb when shorter stacks are around: QQ is about the line in a medium field (JJ+ small field, KK+ huge field). JJ and AKo are usually folds.',
+      'The bigger the field, the more it plays like a satellite: doubling up is worth little, keeping your stack is worth a lot.',
+      'Re-jam wide against a big stack opening 40-60%: they can only call a small part of it. Suited wheel aces (A5s, A4s) beat 88-99 here: they block AA/AK and unblock the folds.']},
     {id:'ft', title:'Final tables', tids:['i_call','i_push'], lesson:[
-      'Every pay jump matters. Avoid marginal all-ins against players who cover you.',
-      'Stacks shorter than yours are your targets; bigger stacks are dangerous.',
-      'The app solves these all-ins with real ICM: watch how the risk premium changes the price.']},
+      'Medium stacks feel ICM most: against a stack that covers you, you can need 15-20% more equity than the pot odds say.',
+      'Stacks shorter than yours are your targets; bigger stacks are dangerous. The chip leader can open, 3-bet and call wide.',
+      'Raise/fold gaps matter little at final tables: calling ranges are tight anyway. If others call too wide, you jam tighter.']},
     {id:'pko', title:'Bounties (PKO)', tids:['k_call','k_push'], lesson:[
-      'When you cover a player, their bounty is extra prize money in the pot: call and jam wider.',
-      'A starting bounty is worth about half a starting stack of chips. Big bounties can make almost any call correct.',
-      'No bounty when you are covered: then it is a normal call.']}
+      'What matters is the bounty compared with the chips you risk: early (1 starting stack for 1-2 starting bounties) call very wide. BB vs a 20bb SB jam with a starting bounty: call about half your hands.',
+      'More bounty money is not automatically a wider call: two bounties for two starting stacks is the same price as one for one.',
+      'Late and at the final table stacks are worth 80-200 starting stacks, so a bounty adds little: call about one hand class wider than without bounties (e.g. TT, AQs). Short stacks play like normal ICM.',
+      'You cover them: call and jam wider. They cover you: play as if there were no bounty. The chip leader can call extremely wide.']}
   ]},
   {id:'L7', title:'Pro exam', sub:'Everything mixed. Pass it and you have the whole system.', units:[
     {id:'exam', title:'Mixed exam', pass:{n:40, avg:85}, tids:['pf_rfi','call_jam','rfi_mid','rfi_deep','bb_def','g_sb','g_cold','vs_open_jam','vs_3bet','g_ojam','g_limp','x_pre','p_cbet','p_vcbet','p_barrel','p_rcall','i_call','k_call'], lesson:[
@@ -144,7 +146,7 @@ function renderLearn(){
     }
     h += `</section>`;
   });
-  $('lPath').innerHTML = h;
+  $('lPath').innerHTML = (typeof notesBlock === 'function' ? notesBlock() : '') + h;
   // side panel: today, leaks, skills
   const due = dueLeaks().length, total = store.leaks.length;
   const dg = store.daily.n, goal = store.goal;

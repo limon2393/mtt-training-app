@@ -12,7 +12,7 @@ const PACKS = [
   {id:'leaks', name:'Fix my leaks', desc:'Spots you missed, brought back on a spaced schedule until you get them right four times.', icon:'🩹', color:'#D6453D', tids:[]},
   {id:'xr', name:'Check-raise lab', desc:'Big blind against flop c-bets: when to check-raise, call or fold. Dealt toward the hands that should raise.', icon:'⤴', color:'#8A4FB8', tids:['p_xr']},
   {id:'exploit', name:'Exploit lab', desc:'Spots against fish, nits, maniacs and regs. Same cards, different best play.', icon:'🐟', color:'#1FA4A0', tids:['x_pre','x_pre','x_post']},
-  {id:'tourney', name:'ICM & bounties', desc:'Bubble, final-table and bounty all-ins, solved with real ICM and bounty maths.', icon:'🏆', color:'#9B3FC0', tids:['i_call','i_push','i_bub','k_call','k_push']},
+  {id:'tourney', name:'ICM & bounties', desc:'Bubble, final-table and bounty all-ins, solved with real ICM and bounty maths.', icon:'🏆', color:'#9B3FC0', tids:['i_call','i_push','i_bub','i_rest','k_call','k_push']},
   {id:'warmup', name:'Pre-session warm-up', desc:'Twelve spots before you play: leaks that are due, your costliest hands from last session, and your weakest skills.', icon:'🔥', color:'#C2872A', tids:[]},
   {id:'saved', name:'Saved spots', desc:'Spots you bookmarked, in the order you saved them.', icon:'🔖', color:'#6B55B8', tids:[]},
   {id:'drill', name:'Chart drill', desc:'', icon:'▦', color:'#1F8C88', tids:['drill'], hidden:true}
@@ -43,6 +43,8 @@ function getPack(id){
   const p = PACKS.find(x => x.id === id); if (p) return p;
   if (String(id).startsWith('unit:')){ const u = UNIT_BY_ID[id.slice(5)]; if (u) return {id, name:u.title, desc:`Learn path · pass with an average of ${u.pass.avg}+ over your last ${u.pass.n} spots.`, icon:'🎓', color:'#C2872A', tids:u.tids, unit:u, hidden:true}; }
   if (id === 'session') return {id, name:'Your costliest hands', desc:'The decisions that cost you the most in your last reviewed session.', icon:'📉', color:'#D6453D', tids:[], hidden:true};
+  if (String(id).startsWith('notes:')){ const [, nm, list] = String(id).match(/^notes:([^|]*)\|(.*)$/) || []; const tids = (list || '').split(',').filter(t => TEMPLATES[t]);
+    if (tids.length) return {id, name:'Course drill: ' + (nm || 'notes'), desc:'Spots for the course lesson you just read.', icon:'📚', color:'#7A4FB5', tids, hidden:true}; }
   if (String(id).startsWith('cat:')){ const c = CATS[id.slice(4)]; if (c) return {id, name:'Drill: ' + c.label, desc:`Ten spots of ${c.label.toLowerCase()} (${c.sub}).`, icon:'🎯', color:'#3C74C9', tids:c.tids, hidden:true}; }
   return PACKS[0];
 }

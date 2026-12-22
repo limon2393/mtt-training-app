@@ -75,3 +75,10 @@ assume the pool under-bluffs big river bets, and flop c-bet sizing goes small on
 - **Engine calibration:** the postflop model's c-bet frequency, OOP realisation penalty, raise frequency and
   turn barrel frequency were tuned against those solves; the remaining gaps are deliberate pool exploits
   (defend a little more vs small c-bets, fold more vs big river bets).
+
+## ICM rework + course notes (Dec 2026)
+- **Every stage past the early levels now uses real ICM for all-ins** (first-in jams up to 12.5bb, calling jams, calling re-jams, and re-jamming over an open up to ~22bb). Each stage has a payout model sized to the field: near bubble, money bubble (small / medium / huge field), just in the money, deep in the money, final table. Models were tuned so the answers match the course benchmarks (bubble call vs a jam at 10-20bb: JJ+ small field, QQ+ medium, KK+ huge field; PKO early BB vs SB jam ≈ 50%; PKO final table TT+/AQs).
+- **Push solver**: every player behind gets their own stack (who covers whom matters), ranges settle by fictitious play; first-in jammers you face also get an ICM jam range (blended with what players usually jam).
+- **Re-steal solver** (new, `i_rest` drill): the opener's open range (wider for a big stack under ICM), their ICM calling range set against the re-jam range they expect, players still to act behind you, and a jam-vs-flat check that keeps the chart's flats when flatting is worth more. Fixes re-jams that were far too tight against wide big-stack opens, and first-in shoves that were too wide when stacks behind cover you.
+- **ICM maths is ~20x faster** (forward Malmuth-Harville DP, typed equity loops), so a 50-hand simulator round builds instantly.
+- **My course notes** (Learn page, owner account only): condensed study notes from the owner's course subscription, by topic, searchable, each with a "Drill this" button. Served by `api/notes.js` only to the owner's signed-in Supabase session; the notes file (`api/_course-notes.js`) is not a public route. Set `OWNER_EMAILS` in Vercel to change who can read them.

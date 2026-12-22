@@ -687,3 +687,22 @@ html[data-side="rail"] .side-foot .legal{display:none}
 .sim-tips p:not(.kicker){margin:6px 0 0;font-size:14px}
 .sim-trend{margin:0 0 12px}
 @media (max-width:700px){ .sim-grid{grid-template-columns:1fr} .sim-row{grid-template-columns:1fr} }
+
+/* private course notes (Learn, owner only) */
+.nt{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+.nt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.nt-head h2{margin:2px 0 4px;font-size:22px}
+.nt-tools{margin:12px 0 8px}
+.nt-tools input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:inherit}
+.nt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.nt-chips button{border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
+.nt-chips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.nt-sec{margin:10px 0 16px}
+.nt-sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.nt-sh h3{margin:0;font-size:17px}
+.nt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.nt-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.nt-card h4{margin:0 0 6px;font-size:14.5px}
+.nt-card ul{margin:0;padding-left:18px}
+.nt-card li{margin:4px 0;font-size:13.5px;line-height:1.45}
+.nt-foot{margin-top:8px;font-size:12px}
