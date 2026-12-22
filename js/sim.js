@@ -14,7 +14,7 @@
 const SIM_STAGES = {
   early: {label:'Early / middle', eng:'mid',    avg:45, tip:'Chip EV with a light ante game: open wide late, defend your big blind, punish limpers.'},
   late:  {label:'Near bubble',     eng:'late',   avg:30, tip:'Pressure is building. Medium stacks (about 15–35bb) should avoid marginal all-ins against stacks that cover them; big stacks start attacking.'},
-  bubble:{label:'Bubble',          eng:'bubble', avg:27, tip:'The biggest ICM spot before the final table. Call all-ins far tighter than the pot odds say. Short stacks have the least to lose; big stacks open and isolate relentlessly.'},
+  bubble:{label:'Bubble',          eng:'bubble', avg:27, tip:'The biggest ICM spot before the final table. Call all-ins far tighter than the pot odds say (10-20bb vs a jam: about QQ+ in a medium field, JJ+ small field, KK+ huge field). But re-jam wide over big stacks that open wide: they can only call a small part. Big stacks open and isolate relentlessly.'},
   itm:   {label:'In the money',    eng:'itm',    avg:30, tip:'Just after the bubble the pressure drops: re-steal and gamble more with short stacks, many players loosen up to build a stack.'},
   day2:  {label:'Day 2 (deep ITM)',eng:'day2',   avg:35, tip:'Pay jumps grow toward the final table. Medium stacks tighten again from about two tables out; big stacks pressure them.'},
   ft:    {label:'Final table',     eng:'ft',     avg:30, tip:'Pressure is highest for the middle stacks. The chip leader and the shortest stack play freer; target the stacks that fear busting.'}
@@ -144,9 +144,9 @@ function simParams(cfg, r){
     if (heroCovers) rp -= clamp(bb / (Math.min(heroS, vS) * 2.5), 0.03, 0.2);
     else if (villCovers) rp += 0.01;
   }
-  if (cfg.stage === 'bubble' || cfg.stage === 'ft'){
-    const L = cfg.left;
-    const preset = cfg.stage === 'bubble' ? 'bub' : L >= 10 ? 'ftb' : L >= 7 ? 'ft9' : L >= 4 ? 'ft6' : 'hu3';
+  // every stage past the early levels has a payout model sized to the field (exact ICM for all-ins)
+  const preset = stagePreset(cfg.stage, cfg.entrants, cfg.left);
+  if (preset){
     const P = PAY_PRESETS[preset];
     const others = Array.from({length:Math.max(0, P.n - 2)}, () => r1(avg * pick(r, [0.3, 0.5, 0.8, 1, 1.2, 1.6, 2.2])));
     ctx = Object.assign(ctx || {}, {icm:true, preset, others});

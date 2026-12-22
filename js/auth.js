@@ -152,6 +152,7 @@ function renderAcct(){
 async function logOut(){
   if (AUTH.pushTimer) await pushProgress();
   closePops();
+  if (typeof NT !== 'undefined'){ NT.data = null; NT.err = ''; }
   await AUTH.sb.auth.signOut();
 }
 async function signedIn(user){

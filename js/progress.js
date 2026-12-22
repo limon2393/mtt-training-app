@@ -17,7 +17,7 @@ const CATS = {
   post_barrel:{label:'Turn barrels', sub:'turn', tids:['p_barrel']},
   post_rcall:{label:'River calls', sub:'bluff-catching', tids:['p_rcall']},
   exploit:{label:'Player-type exploits', sub:'fish, nits, maniacs', tids:['x_pre','x_post']},
-  icm:{label:'ICM spots', sub:'bubble and final table', tids:['i_call','i_push','i_bub']},
+  icm:{label:'ICM spots', sub:'bubble and final table', tids:['i_call','i_push','i_bub','i_rest']},
   pko:{label:'Bounty spots', sub:'PKO', tids:['k_call','k_push']}
 };
 function catOf(params, b){
