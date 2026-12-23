@@ -143,7 +143,7 @@ function renderFreeCharts(){
   if (!RF.nodes){
     if (!RF.loading && !RF.err) ensureRyeFree();
     $('cIn').innerHTML = `<div><h2>Preflop charts</h2></div>${srcRow()}<p class="hint">${RF.err ? esc(RF.err) : 'Loading the RYE free ranges…'}</p>`;
-    $('cChart').innerHTML = ''; $('cText').innerHTML = ''; $('cNotes').innerHTML = '';
+    $('cChart').innerHTML = ''; $('cNotes').innerHTML = '';
     return;
   }
   const {heroes, kinds, vills, bbs} = rfFix(); const S = RF.sel; const n = rfNode(S);
@@ -202,11 +202,6 @@ function renderFreeCharts(){
   mx.addEventListener('mouseover', ev => { const c = ev.target.closest('.cell'); if (c) showHand(c.dataset.h); });
   mx.addEventListener('click', ev => { const c = ev.target.closest('.cell'); if (c){ RF.hand = c.dataset.h; showHand(RF.hand); } });
   mx.addEventListener('mouseleave', () => showHand(RF.hand));
-  const asMap = i => { const m = {}; for (const h in n.m) if (n.m[h][i]) m[h] = {a:n.m[h][i]}; return m; };
-  $('cText').innerHTML = `<h3 style="margin:0 0 4px">Range text</h3>
-    <p class="hint" style="margin-bottom:12px">Paste into Equilab or Flopzilla. "@50" means half the time.</p>
-    <div class="rtext">${n.acts.map((a, i) => /^fold/i.test(a) ? '' : (() => { const txt = rangeText(asMap(i), 'a');
-      return `<div class="rt" style="--ac:${col(i)}"><span class="sw"></span><div><b>${esc(a)}</b><p>${esc(txt || 'None')}</p></div><button class="btn ghost" data-copy="${esc(txt)}">Copy</button></div>`; })()).join('')}</div>`;
   // compare with this app's own chart for the same spot, where there is one
   let cmp = '';
   const prm = rfParams(n.path);
