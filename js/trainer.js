@@ -113,7 +113,7 @@ function startPack(id){
   Object.assign(S, {pack:id, quiz, idx:0, done:false});
   if (id === 'rush'){ S.rushEnd = Date.now() + 180000; S.rushTick = setInterval(rushTick, 250); }
   if (store.mode !== 'trainer' && typeof setMode === 'function' && document.body.dataset.mode && document.body.dataset.mode !== 'trainer') setMode('trainer');
-  $('packTitle').textContent = pack.name; $('srcBadge').textContent = store.src === 'course' ? '★ Course charts' : '★ Micro-stakes exploit';
+  $('packTitle').textContent = pack.name; $('srcBadge').textContent = (typeof RF !== 'undefined' && RF.nodes ? '★ RYE ranges' : '★ RYE course charts');
   $('packDesc').textContent = pack.desc;
   startQuestion();
 }
@@ -124,7 +124,7 @@ function startQuizPack(id, name, desc, quiz){
   if (document.body.dataset.mode !== 'trainer') setMode('trainer');
   $('packTitle').textContent = name; $('packDesc').textContent = desc;
   if (id === 'solver') $('srcBadge').textContent = '★ Solver baseline + exploit notes';
-  else $('srcBadge').textContent = store.src === 'course' ? '★ Course charts' : '★ Micro-stakes exploit';
+  else $('srcBadge').textContent = (typeof RF !== 'undefined' && RF.nodes ? '★ RYE ranges' : '★ RYE course charts');
   startQuestion();
 }
 function cur(){ return S.quiz[S.idx]; }

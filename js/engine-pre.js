@@ -98,7 +98,7 @@ const courseOn = () => typeof store !== 'undefined' && store.src === 'course';
 function setSrc(v){
   store.src = v; save();
   buildCache.clear(); PFR_CACHE.clear();
-  $('srcBadge').textContent = v === 'course' ? '★ Course charts' : '★ Micro-stakes exploit';
+  $('srcBadge').textContent = v === 'course' ? '★ RYE course ranges' : '★ Micro-stakes exploit';
   $('setSrc').value = v;
 }
 const shareTxt = (strat, keys) => keys.filter(k => k !== 'fold').map(k => `${ACT[k].label.toLowerCase()} ${Math.round(rangeShare(strat, [k]) * 100)}%`).join(', ');

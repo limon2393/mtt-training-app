@@ -1,6 +1,6 @@
 progressStore();
 applyTheme();
-setSrc(store.src === 'course' ? 'course' : 'book');
+setSrc('course');   // the trainer always grades with the course (RYE) charts, Dec 2026
 startPack('quick');
 initGuide();
 initGuidePost();
