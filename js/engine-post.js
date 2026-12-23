@@ -536,7 +536,11 @@ const buildCache = new Map();
 function built(params){
   const key = JSON.stringify({...params, hand:undefined, suits:undefined});
   if (!buildCache.has(key)){
-    buildCache.set(key, TEMPLATES[params.tid].build(params));
+    let b = TEMPLATES[params.tid].build(params);
+    // Trainer only (Spot review calls solveSpot directly and stays on this app's charts): plain chip-EV
+    // preflop spots are graded with the RYE free ranges when the account has them
+    if (params.scen && !b.tctx && !params.prof && !params.ctx && !params.stage && typeof rfOverlay === 'function') b = rfOverlay(params, b);
+    buildCache.set(key, b);
     if (buildCache.size > 700) buildCache.delete(buildCache.keys().next().value);
   }
   return buildCache.get(key);
