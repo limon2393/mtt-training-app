@@ -98,7 +98,7 @@ const courseOn = () => typeof store !== 'undefined' && store.src === 'course';
 function setSrc(v){
   store.src = v; save();
   buildCache.clear(); PFR_CACHE.clear();
-  $('srcBadge').textContent = v === 'course' ? '★ Course charts' : '★ Micro-stakes exploit';
+  $('srcBadge').textContent = v === 'course' ? '★ RYE course ranges' : '★ Micro-stakes exploit';
   $('setSrc').value = v;
 }
 const shareTxt = (strat, keys) => keys.filter(k => k !== 'fold').map(k => `${ACT[k].label.toLowerCase()} ${Math.round(rangeShare(strat, [k]) * 100)}%`).join(', ');
@@ -500,6 +500,8 @@ function solveSpot(sp){
   if (sp.prof && b.table && !(b.table.prof)) b.table = Object.assign({}, b.table, {prof:{type:sp.prof, seats:profSeats(b, sp)}});
   if (sp.prof && PROFILES[sp.prof]) b = Object.assign({}, b, {situation:`${b.situation} ${sp.scen === 'rfi' ? 'Players behind' : 'Villain'}: ${PROFILES[sp.prof].label.toLowerCase()}.`});
   if (tctx && b.math) b = Object.assign({}, b, {tctx, situation:`${b.situation} ${ctxText(tctx, sp)}`});
+  // chip-EV spots with no bounty, profile or tournament context: grade with the RYE free ranges when loaded
+  if (!tctx && !sp.prof && Math.abs(rp) < 0.02 && typeof rfOverlay === 'function') b = rfOverlay(sp, b);
   if (sp.note) b = Object.assign({}, b, {situation:`${sp.note} ${b.situation}`});
   return b;
 }

@@ -18,6 +18,7 @@ async function ensureRyeFree(force){
     rfLoad(j);
   } catch (e){ RF.err = e.message || 'Could not load the ranges.'; }
   RF.loading = false;
+  if (RF.nodes && typeof buildCache !== 'undefined'){ buildCache.clear(); if (typeof PFR_CACHE !== 'undefined') PFR_CACHE.clear(); }
   if (document.body.dataset.mode === 'charts' && typeof renderCharts === 'function') renderCharts();
   return !!RF.nodes;
 }
@@ -103,6 +104,30 @@ function rfStrat(n, actions){
     strat[h] = {w:1, f, mixed:live > 1, near:live > 1 || nb.some(([a, b]) => { const u = top(handAt(a, b)); return u && u !== t; })};
   }
   return strat;
+}
+// trainer grading: the RYE chart for a standard chip-EV spot (50/30/15bb trees), else null
+function rfPathFor(sp){
+  if (!RF.nodes || (typeof can === 'function' && !can('rye'))) return null;
+  const S = +sp.stack; const d = S >= 40 && S <= 75 ? 50 : S >= 24 && S < 40 ? 30 : S >= 12.5 && S <= 20 ? 15 : null;
+  if (!d || sp.callers || (sp.limpers || 0) > 1) return null;
+  const H = sp.hero, V = sp.vill;
+  const p = sp.scen === 'rfi' ? `${H}/RFI/${d}bb`
+    : sp.scen === 'open' ? `${H}/Facing Open/vs ${V}/${d}bb`
+    : sp.scen === '3b' ? `${H}/Facing 3B/vs ${V}/${d}bb`
+    : sp.scen === 'ojam' ? `${H}/Facing 3B Jam/vs ${V}/${d}bb`
+    : sp.scen === 'jam' && d === 15 ? `${H}/Facing Openjam/vs ${V}/15bb`
+    : sp.scen === 'limp' && H === 'BB' && V === 'SB' ? `BB/Facing Limp/vs SB/${d}bb` : null;
+  return p && RF.nodes[p] ? p : null;
+}
+function rfOverlay(sp, b){
+  const path = rfPathFor(sp); if (!path || !b || !b.strat || !b.actions) return b;
+  const n = RF.nodes[path], rs = rfStrat(n, b.actions), strat = {};
+  // hands outside the RYE node (e.g. not in its opening range) keep this app's answer, so old spots still grade
+  for (const h in b.strat) strat[h] = rs[h] && rs[h].f ? rs[h] : b.strat[h];
+  const share = k => Math.round(rangeShare(strat, [k]) * 100);
+  const mix = b.actions.filter(a => a.k !== 'fold' && share(a.k) > 0).map(a => `${(a.label || ACT[a.k].label).toLowerCase()} ${share(a.k)}%`).join(', ');
+  return Object.assign({}, b, {strat, comboF:null, gradeHand:null, ryePath:path,
+    lesson:`RYE range (${n.parts.hero}${n.parts.vill ? ' vs ' + n.parts.vill : ''}, ${n.parts.bb}bb chart): ${mix || 'fold everything'}.`});
 }
 TEMPLATES.ryefree = {
   name:'RYE free ranges',
