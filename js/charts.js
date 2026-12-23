@@ -177,11 +177,6 @@ function renderCourseCharts(){
   mx.addEventListener('click', ev => { const c = ev.target.closest('.cell'); if (c){ CH.hand = c.dataset.h; showHand(CH.hand); } });
   mx.addEventListener('mouseleave', () => showHand(CH.hand));
 
-  $('cText').innerHTML = `<h3 style="margin:0 0 4px">Range text</h3>
-    <p class="hint" style="margin-bottom:12px">Standard notation you can paste into Equilab or Flopzilla. "@50" means that hand takes the plan half the time.</p>
-    <div class="rtext">${cats.map(c => { const txt = rangeText(m, c);
-      return `<div class="rt" style="--ac:${CCAT[c].color}"><span class="sw"></span><div><b>${esc(ch.labels[c])} ${share(m, c)}%</b><p>${esc(txt || 'None')}</p></div>
-      <button class="btn ghost" data-copy="${esc(txt)}" aria-label="Copy ${esc(ch.labels[c])} range">Copy</button></div>`; }).join('')}</div>`;
 
   const hasJam = cats.includes('brown') && d === '20';
   $('cNotes').innerHTML = `<h3>How to use this chart</h3>
@@ -273,22 +268,6 @@ function renderCharts(){
   mx.addEventListener('click', ev => { const c = ev.target.closest('.cell'); if (c){ CH.hand = c.dataset.h; showHand(CH.hand); } });
   mx.addEventListener('mouseleave', () => showHand(CH.hand));
 
-  // range text
-  let rmap, racts;
-  if (book){ rmap = book.map; racts = book.acts; }
-  else {
-    rmap = {};
-    for (const h in b.strat){ const f = b.strat[h].f; if (!f) continue; const e = {}; for (const k of keys) if (k !== 'fold' && f[k] > 0) e[k] = f[k]; if (Object.keys(e).length) rmap[h] = e; }
-    racts = ACT_ORDER.filter(k => keys.includes(k) && k !== 'fold');
-  }
-  const rows = racts.map(a => {
-    const txt = rangeText(rmap, a);
-    return `<div class="rt" style="--ac:${ACT[a].color}"><span class="sw"></span><div><b>${esc(ACT[a].label)} ${Math.round(sum[a] / 1326 * 100)}%</b><p>${esc(txt || 'None')}</p></div>
-      <button class="btn ghost" data-copy="${esc(txt)}" aria-label="Copy ${esc(ACT[a].label)} range">Copy</button></div>`;
-  }).join('');
-  $('cText').innerHTML = `<h3 style="margin:0 0 4px">Range text</h3>
-    <p class="hint" style="margin-bottom:12px">Standard notation you can paste into Equilab, Flopzilla or a solver to check equities. "@50" means that hand takes the action half the time.</p>
-    <div class="rtext">${rows}</div>`;
 
   // notes
   $('cNotes').innerHTML = `<h3>How to use this chart</h3>
@@ -323,16 +302,6 @@ function initCharts(){
     const c = ev.target.closest('button[data-c]');
     if (c && !c.disabled){ CH[c.dataset.c] = c.dataset.v; renderCharts(); return; }
     if (ev.target.closest('#cDrill')) startDrill();
-  });
-  $('cText').addEventListener('click', async ev => {
-    const bt = ev.target.closest('button[data-copy]'); if (!bt) return;
-    const txt = bt.dataset.copy;
-    try { await navigator.clipboard.writeText(txt); toast('Range copied'); }
-    catch (e) {
-      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); toast('Range copied'); } catch (e2) { toast('Copy failed. Select the text instead.'); }
-      ta.remove();
-    }
   });
 }
 
