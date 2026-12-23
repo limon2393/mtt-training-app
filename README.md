@@ -92,3 +92,9 @@ assume the pool under-bluffs big river bets, and flop c-bet sizing goes small on
 - The RYE Course panel, Learn (Zero to pro) and the Tournament simulator are **off by default** for everyone except the owner.
 - Admin dashboard → Users → **Access**: tick RYE / Learn / Simulator per user. Stored in `profiles.features`, written only by the admin-only `admin_set_features` function (users can read but not change it). Run `supabase/features.sql` once in the Supabase SQL Editor to enable this.
 - RYE course tips now also show in Learn units, built-in charts and the simulator round report.
+
+## Pairrd update (Dec 2026)
+- Built-in charts retuned at 50/30/15bb (20bb interpolated) toward the Raise Your Edge free tournament ranges: wider BB defence, SB limp strategy, more flats, fewer folds vs 3-bets, min-raise as the default open at 15bb, wider jam calls. 100bb unchanged.
+- **RYE free ranges** (224 charts, RYE access only): third chart set in Charts, a trainer pack, and a link in the RYE panel. Data lives in `api/_rye-free.js`, served by `api/ryefree.js` after the same access check as the notes (`api/_rye-auth.js`).
+- New trainer modes: **Daily drill** (same 20 spots for everyone each day, first run is your score, daily streak), **Streak** (until your first mistake), **Rush** (3 minutes, mistakes cost 10s). Home shows them plus leaks grouped by spot.
+- **Today's mindset**: seven discipline tips a day on Home (`js/tips.js`).

@@ -6,7 +6,7 @@ initGuide();
 initGuidePost();
 initCharts();
 initReview();
-initLearn(); if (typeof initNotes === 'function') initNotes(); if (typeof initRye === 'function') initRye();
+initLearn(); if (typeof initNotes === 'function') initNotes(); if (typeof initRye === 'function') initRye(); if (typeof initRyeFree === 'function') initRyeFree();
 initHH();
 store.visited = true; save();
 initShell(); initHome(); initSim();

@@ -3,6 +3,10 @@ const PACKS = [
   {id:'solver', name:'Solver spots', desc:'Postflop spots solved by a CFR solver with this app\'s ranges: c-bets, facing c-bets, turn barrels, river calls. Graded by EV lost, with the pool exploit for each hand.', icon:'🧮', color:'#2F6F9F', tids:[]},
   {id:'sim', name:'Tournament simulator', desc:'Rounds of 50+ hands in a real tournament situation you set: stage, players left, NLH / PKO / Mystery bounty, stack size and field. Preflop to river.', icon:'🏟', color:'#B5482E', tids:[]},
   {id:'quick', name:'Quick quiz', desc:'Ten fresh spots from every drill type, preflop and postflop. A new random set every time.', icon:'★', color:'#C2872A', tids:Object.keys(TEMPLATES)},
+  {id:'daily', name:'Daily drill', desc:'Today\'s 20 spots, the same for every player. Your first run of the day is your score, and it keeps your daily streak going.', icon:'📅', color:'#2F8F6B', tids:[]},
+  {id:'streak', name:'Streak', desc:'Spots from every drill type, one after another, until your first mistake. Beat your best run.', icon:'⚡', color:'#D9822B', tids:[]},
+  {id:'rush', name:'Rush (3 minutes)', desc:'As many right answers as you can in three minutes. Each mistake costs 10 seconds.', icon:'⏱', color:'#C0392B', tids:[]},
+  {id:'ryefree', name:'RYE free ranges', desc:'Spots from the Raise Your Edge free tournament ranges (50, 30 and 15bb), graded against those charts.', icon:'📗', color:'#7A4FB5', tids:['ryefree'], rye:true},
   {id:'pushfold', name:'Push/fold drills', desc:'Short-stack jams, re-jams and calls from 5 to 15bb.', icon:'♠', color:'#E07A12', tids:['pf_rfi','call_jam','vs_open_jam','g_jam','g_limp']},
   {id:'opening', name:'Opening ranges', desc:'First-in decisions from 5bb to 100bb, straight from the charts.', icon:'♦', color:'#3C74C9', tids:['pf_rfi','rfi_mid','rfi_deep','g_rfi','g_limp']},
   {id:'bbdef', name:'Big blind defense', desc:'Defending, 3-betting and calling off from the big blind.', icon:'♣', color:'#2E8B4E', tids:['bb_def','call_jam','g_bb','g_sb']},
@@ -42,6 +46,7 @@ const S = {pack:'quick', quiz:[], idx:0, view:'table', done:false, timer:null, l
 function getPack(id){
   const p = PACKS.find(x => x.id === id); if (p) return p;
   if (String(id).startsWith('unit:')){ const u = UNIT_BY_ID[id.slice(5)]; if (u) return {id, name:u.title, desc:`Learn path · pass with an average of ${u.pass.avg}+ over your last ${u.pass.n} spots.`, icon:'🎓', color:'#C2872A', tids:u.tids, unit:u, hidden:true}; }
+  if (String(id).startsWith('leaks:')){ const t = id.slice(6); if (TEMPLATES[t]) return {id, name:'Leaks: ' + TEMPLATES[t].name, desc:`Spots of this type you missed earlier, until you get each one right four times.`, icon:'🩹', color:'#D6453D', tids:[], hidden:true}; }
   if (id === 'session') return {id, name:'Your costliest hands', desc:'The decisions that cost you the most in your last reviewed session.', icon:'📉', color:'#D6453D', tids:[], hidden:true};
   if (String(id).startsWith('notes:')){ const [, nm, list] = String(id).match(/^notes:([^|]*)\|(.*)$/) || []; const tids = (list || '').split(',').filter(t => TEMPLATES[t] && TEMPLATES[t].gen);
     if (tids.length) return {id, name:'Course drill: ' + (nm || 'notes'), desc:'Spots for the course lesson you just read.', icon:'📚', color:'#7A4FB5', tids, hidden:true}; }
@@ -55,13 +60,34 @@ function startPack(id){
   }
   if (id === 'sim'){ openSimSetup(); return; }
   if (id === 'solver'){ startSolverPack(); return; }
+  if (id === 'ryefree' && typeof startRyeFree === 'function'){
+    if (typeof can === 'function' && !can('rye')){ toast('The RYE ranges are not enabled for your account.'); return; }
+    if (!RF.nodes){ startRyeFree(null); return; }
+    if (!S.rfKeep) RF.only = null;
+    S.rfKeep = false;
+  }
+  stopRush();
   const pack = getPack(id); id = pack.id;
   let quiz;
-  if (id === 'leaks'){
+  if (id === 'daily'){
+    quiz = dailyQuiz();
+    const d = store.dailyDrill || {};
+    if (d[todayKey()] != null) setTimeout(() => toast(`Today's score is saved (${d[todayKey()]}). This run is practice.`), 300);
+  } else if (id === 'streak'){
+    S.quiz = []; quiz = [freshSpot()];
+  } else if (id === 'rush'){
+    S.quiz = []; quiz = [freshSpot()];
+  } else if (id === 'leaks'){
     progressStore();
     const due = dueLeaks();
     if (!due.length){ toast(store.leaks.length ? 'No leaks due right now. Come back later.' : 'No leaks yet. Missed spots land here.'); return; }
     quiz = due.slice(0, 10).map(l => ({params:{...l.p}, answer:null, score:null, verdict:null}));
+  } else if (String(id).startsWith('leaks:')){
+    progressStore();
+    const t = id.slice(6), due = new Set(dueLeaks().map(l => l));
+    const list = (store.leaks || []).filter(l => l.p && l.p.tid === t).sort((a, b) => (due.has(b) ? 1 : 0) - (due.has(a) ? 1 : 0));
+    if (!list.length){ toast('No leaks of that type right now.'); return; }
+    quiz = shuffle(list.slice(0, 10)).map(l => ({params:{...l.p}, answer:null, score:null, verdict:null}));
   } else if (id === 'session'){
     quiz = sessionQuiz(10);
     if (!quiz.length){ toast('Review a session first'); return; }
@@ -85,6 +111,7 @@ function startPack(id){
     save();
   }
   Object.assign(S, {pack:id, quiz, idx:0, done:false});
+  if (id === 'rush'){ S.rushEnd = Date.now() + 180000; S.rushTick = setInterval(rushTick, 250); }
   if (store.mode !== 'trainer' && typeof setMode === 'function' && document.body.dataset.mode && document.body.dataset.mode !== 'trainer') setMode('trainer');
   $('packTitle').textContent = pack.name; $('srcBadge').textContent = store.src === 'course' ? '★ Course charts' : '★ Micro-stakes exploit';
   $('packDesc').textContent = pack.desc;
@@ -101,6 +128,45 @@ function startQuizPack(id, name, desc, quiz){
   startQuestion();
 }
 function cur(){ return S.quiz[S.idx]; }
+/* ---- daily / streak / rush ---- */
+const MIX_TIDS = () => (PACKS.find(p => p.id === 'quick').tids || []).filter(t => TEMPLATES[t] && TEMPLATES[t].gen && t !== 'drill' && t !== 'ryefree');
+function freshSpot(r = rand){
+  const tids = MIX_TIDS(); const seen = new Set(S.quiz.map(q => handKey(q.params)));
+  for (let g = 0; g < 60; g++){ const s = makeSpot(tids[Math.floor(r() * tids.length)], r); if (!seen.has(handKey(s.params))) return s; }
+  return makeSpot(tids[0], r);
+}
+const dayHash = k => { let h = 2166136261; for (const c of k) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+function dailyQuiz(){
+  const r = rngFrom(dayHash('daily:' + todayKey())); const tids = MIX_TIDS(); const out = []; const seen = new Set();
+  let bag = [], g = 0;
+  while (out.length < 20 && g++ < 400){
+    if (!bag.length) bag = shuffle(tids, r);
+    const s = makeSpot(bag.pop(), r); const k = handKey(s.params);
+    if (seen.has(k)) continue; seen.add(k); out.push(s);
+  }
+  return out;
+}
+function dailyStreak(){
+  const d = store.dailyDrill || {}; let n = 0; const t = new Date();
+  if (!d[todayKey()]) t.setDate(t.getDate() - 1);
+  while (true){ const k = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`; if (d[k] == null) break; n++; t.setDate(t.getDate() - 1); }
+  return n;
+}
+function stopRush(){ if (S.rushTick){ clearInterval(S.rushTick); S.rushTick = null; } }
+function rushLeft(){ return Math.max(0, Math.ceil((S.rushEnd - Date.now()) / 1000)); }
+function rushTick(){
+  if (S.pack !== 'rush'){ stopRush(); return; }
+  const left = rushLeft(), right = S.quiz.filter(q => q.answer && (q.verdict === 'best' || q.verdict === 'good')).length;
+  const el = $('qCount'); if (el) el.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · ${right} right`;
+  if (left <= 0){
+    stopRush();
+    S.quiz = S.quiz.filter(q => q.answer);
+    if (!S.quiz.length){ toast('Time is up'); return; }
+    S.done = true; S.idx = S.quiz.length - 1;
+    const best = store.rushBest || 0; if (right > best){ store.rushBest = right; save(); }
+    showResults();
+  }
+}
 function startQuestion(){
   S.view = 'table';
   render();
@@ -108,7 +174,7 @@ function startQuestion(){
 }
 function startTimer(){
   stopTimer();
-  if (!store.settings.timer || cur().answer) return;
+  if (!store.settings.timer || cur().answer || S.pack === 'rush') return;
   S.left = store.settings.secs;
   renderTimer();
   S.timer = setInterval(() => {
@@ -145,6 +211,17 @@ function answer(key){
   store.days = store.days.slice(-400);
   save();
   if (S.quiz.every(q => q.answer)) S.done = true;
+  const miss = g.verdict === 'mistake' || g.verdict === 'timeout';
+  if (S.pack === 'streak'){
+    if (miss){ S.done = true; const run = S.quiz.length - 1; if (run > (store.streakBest || 0)){ store.streakBest = run; setTimeout(() => toast(`New best streak: ${run} ✓`), 250); } save(); }
+    else { S.quiz.push(freshSpot()); S.done = false; }
+  } else if (S.pack === 'rush'){
+    if (miss) S.rushEnd -= 10000;
+    if (rushLeft() > 0){ S.quiz.push(freshSpot()); S.done = false; setTimeout(() => { if (S.pack === 'rush' && cur() === s) next(); }, 700); }
+  } else if (S.pack === 'daily' && S.done){
+    store.dailyDrill = store.dailyDrill || {};
+    if (store.dailyDrill[todayKey()] == null){ store.dailyDrill[todayKey()] = sessionStats().avg; const ks = Object.keys(store.dailyDrill).sort(); while (ks.length > 120) delete store.dailyDrill[ks.shift()]; save(); }
+  }
   render();
   const nb = $('nextBtn'); if (nb) nb.focus({preventScroll:true});
 }
@@ -358,7 +435,10 @@ function renderResults(){
       <td>${q.answer === 'timeout' ? 'No answer' : actLabel(b, q.answer)}</td><td>${actLabel(b, bestK)} ${Math.round(f[bestK]*100)}%</td>
       <td><span class="pill" style="--vc:${V.color}">${V.label}</span></td><td><b>${q.score}</b></td></tr>`;
   }).join('');
-  const msg = avg >= 90 ? 'Sharp session. Try a harder pack next.' : avg >= 70 ? 'Solid. Review the orange and red spots below.' : 'Worth a second pass — open each miss and study the range.';
+  let msg = avg >= 90 ? 'Sharp session. Try a harder pack next.' : avg >= 70 ? 'Solid. Review the orange and red spots below.' : 'Worth a second pass — open each miss and study the range.';
+  if (S.pack === 'streak'){ const run = S.quiz.filter(q => q.verdict !== 'mistake' && q.verdict !== 'timeout').length; msg = `Your run: <b>${run}</b> in a row. Best ever: ${store.streakBest || 0}.`; }
+  if (S.pack === 'rush'){ const right = done.filter(q => q.verdict === 'best' || q.verdict === 'good').length; msg = `<b>${right}</b> right answers in three minutes (${done.length} answered). Best ever: ${store.rushBest || 0}.`; }
+  if (S.pack === 'daily'){ const ds = (store.dailyDrill || {})[todayKey()]; msg = `Today's score: <b>${ds != null ? ds : avg}</b>. Daily streak: ${dailyStreak()} day${dailyStreak() === 1 ? '' : 's'}. A new set unlocks tomorrow.`; }
   $('results').innerHTML = `
     <div class="res-top">
       <div class="ring" style="margin:0;width:140px;height:140px">${ringSVG(avg, ringColor(avg, done.length))}<div class="in"><div class="big" style="font-size:44px">${avg}</div><div class="sm">avg score</div></div></div>
@@ -367,7 +447,7 @@ function renderResults(){
     </div>
     <div class="res-wrap"><table class="res-table"><thead><tr><th>#</th><th>Spot</th><th>Hand</th><th>You</th><th>Top play</th><th>Result</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="res-actions">
-      <button class="btn primary" id="againBtn">New set of 10</button>
+      <button class="btn primary" id="againBtn">${S.pack === 'streak' || S.pack === 'rush' ? 'Go again' : S.pack === 'daily' ? 'Practice it again' : 'New set of 10'}</button>
       ${c.best < done.length ? '<button class="btn ghost" id="missBtn">Review first miss</button>' : ''}
     </div>`;
   $('results').querySelectorAll('tr.clk').forEach(tr => {
@@ -383,9 +463,12 @@ function ringSVG(val, color){
 }
 function renderLeft(){
   const s = cur(); const b = built(s.params);
-  $('qCount').textContent = `${S.quiz.filter(q => q.answer).length} / ${S.quiz.length}`;
-  $('segs').style.gridTemplateColumns = `repeat(${S.quiz.length},1fr)`;
-  $('segs').innerHTML = S.quiz.map((q, i) => `<i class="${q.answer ? 'done' : i === S.idx ? 'cur' : ''}"></i>`).join('');
+  const endless = S.pack === 'streak' || S.pack === 'rush';
+  $('qCount').textContent = S.pack === 'streak' ? `Run: ${S.quiz.filter(q => q.answer && q.verdict !== 'mistake' && q.verdict !== 'timeout').length} · best ${store.streakBest || 0}` : `${S.quiz.filter(q => q.answer).length} / ${S.quiz.length}`;
+  if (S.pack === 'rush' && S.rushTick) rushTick();
+  const segQ = endless ? S.quiz.slice(-30) : S.quiz, off = S.quiz.length - segQ.length;
+  $('segs').style.gridTemplateColumns = `repeat(${segQ.length},1fr)`;
+  $('segs').innerHTML = segQ.map((q, i) => `<i class="${q.answer ? 'done' : i + off === S.idx ? 'cur' : ''}"></i>`).join('');
   $('hist').innerHTML = S.quiz.map((q, i) => {
     if (!q.answer && i !== S.idx) return '';
     const bb = built(q.params); const V = q.answer ? VERDICT[q.verdict] : null;
@@ -413,9 +496,9 @@ function renderRight(){
   $('streak').setAttribute('aria-label', `${streakDays()} day streak`);
   const q = S.search.trim().toLowerCase();
   const cp = getPack(S.pack);
-  const list = [...(cp.hidden && !PACKS.includes(cp) ? [cp] : []), ...PACKS].filter(p => (p.id !== 'sim' || typeof can !== 'function' || can('sim')) && (!p.hidden || p.id === S.pack) && (!q || (p.name + ' ' + p.desc).toLowerCase().includes(q)));
+  const list = [...(cp.hidden && !PACKS.includes(cp) ? [cp] : []), ...PACKS].filter(p => (p.id !== 'sim' || typeof can !== 'function' || can('sim')) && (!p.rye || typeof can !== 'function' || can('rye')) && (!p.hidden || p.id === S.pack) && (!q || (p.name + ' ' + p.desc).toLowerCase().includes(q)));
   $('packs').innerHTML = list.length ? list.map(p => {
-    const meta = p.id === 'solver' && p.id !== S.pack ? 'Solved spots, EV grading' : p.id === 'sim' && p.id !== S.pack ? 'Set up a round' : p.id === S.pack ? (p.id === 'drill' ? 'Playing now: ' + p.desc.split('.')[0] : 'Playing now') : p.id === 'saved' ? `${store.saved.length} saved` : p.id === 'leaks' ? `${dueLeaks().length} due · ${(store.leaks || []).length} in queue` : 'New random 10';
+    const meta = p.id === 'solver' && p.id !== S.pack ? 'Solved spots, EV grading' : p.id === 'sim' && p.id !== S.pack ? 'Set up a round' : p.id === S.pack ? (p.id === 'drill' ? 'Playing now: ' + p.desc.split('.')[0] : 'Playing now') : p.id === 'saved' ? `${store.saved.length} saved` : p.id === 'leaks' ? `${dueLeaks().length} due · ${(store.leaks || []).length} in queue` : p.id === 'daily' ? ((store.dailyDrill || {})[todayKey()] != null ? `Done today: ${store.dailyDrill[todayKey()]} · 🔥 ${dailyStreak()}` : `20 spots · 🔥 ${dailyStreak()} day streak`) : p.id === 'streak' ? `Best run: ${store.streakBest || 0}` : p.id === 'rush' ? `Best: ${store.rushBest || 0} right` : p.id === 'ryefree' ? '224 RYE charts' : 'New random 10';
     return `<li><button data-p="${p.id}" aria-current="${p.id === S.pack}"><span class="pk-ic" style="background:${p.color}">${p.icon}</span><span><span class="pk-t">${esc(p.name)}</span><br><span class="pk-m">${meta}</span></span></button></li>`;
   }).join('') : `<li class="empty">No packs match “${esc(S.search)}”.</li>`;
   $('packs').querySelectorAll('button[data-p]').forEach(bt => bt.onclick = () => { startPack(bt.dataset.p); window.scrollTo({top:0, behavior:'smooth'}); });

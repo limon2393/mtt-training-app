@@ -100,8 +100,9 @@ function chartBg(f){
 }
 function srcRow(){
   return `<div class="fld"><span class="fl">Chart set</span><div class="chips">
-    <button data-src="book" aria-pressed="${!courseOn()}">Built-in exploit</button>
-    <button data-src="course" aria-pressed="${courseOn()}">Course (RYE)</button></div></div>`;
+    <button data-src="book" aria-pressed="${!courseOn() && CH.set !== 'free'}">Built-in exploit</button>
+    <button data-src="course" aria-pressed="${courseOn() && CH.set !== 'free'}">Course (RYE)</button>
+    ${typeof can === 'function' && can('rye') ? `<button data-src="free" aria-pressed="${CH.set === 'free'}">RYE free ranges</button>` : ''}</div></div>`;
 }
 const courseHeroes = d => POS.filter(p => Object.keys(COURSE[d]).some(k => k.split('>')[0] === p));
 const courseVills = (d, h) => POS.filter(v => COURSE[d][`${h}>${v}`]);
@@ -191,6 +192,8 @@ function renderCourseCharts(){
     <p class="muted">Spots your screenshots don't cover (opening ranges, 30bb, 10–15bb, 5–10bb, facing jams, and the few missing seat pairs) use the closest course chart when one is near enough, otherwise the built-in charts.</p>`;
 }
 function renderCharts(){
+  if (CH.set === 'free' && typeof renderFreeCharts === 'function' && (typeof can !== 'function' || can('rye'))) return renderFreeCharts();
+  if (CH.set === 'free') CH.set = null;
   if (courseOn()) return renderCourseCharts();
   fixCH(); store.charts = CH; save();
   const D = DEPTHS[CH.d], sp = cSpot();
@@ -297,7 +300,7 @@ function renderCharts(){
     <p class="muted">These charts start from equilibrium-style baselines and shift toward how the micro and low-stakes pool usually plays. They are not solver output. Check anything that looks off in a solver or ICM tool.</p>`;
 }
 function openChart(ch){
-  CH.d = ch.d;
+  CH.d = ch.d; CH.set = null;
   if (ch.kind === 'course'){ if (!courseOn()) setSrc('course'); CH.chero = ch.hero; CH.cvill = ch.vill; setMode('charts'); return; }
   if (courseOn()) setSrc('book');
   if (ch.kind === 'rfi'){ CH.spot = 'rfi'; CH.pos = ch.hero; }
@@ -316,7 +319,7 @@ function startDrill(){
 function initCharts(){
   $('cIn').addEventListener('click', ev => {
     const sb = ev.target.closest('button[data-src]');
-    if (sb){ setSrc(sb.dataset.src); renderCharts(); return; }
+    if (sb){ if (sb.dataset.src === 'free'){ CH.set = 'free'; } else { CH.set = null; setSrc(sb.dataset.src); } renderCharts(); return; }
     const c = ev.target.closest('button[data-c]');
     if (c && !c.disabled){ CH[c.dataset.c] = c.dataset.v; renderCharts(); return; }
     if (ev.target.closest('#cDrill')) startDrill();
