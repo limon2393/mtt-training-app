@@ -43,7 +43,8 @@ function chartSample(){
   return {scen:'jam', hero, vill, stack:D.stack, jam:D.stack};
 }
 function drillParams(r){
-  if (courseOn() && COURSE[CH.d]){
+  fixCourseCH();
+  if (COURSE[CH.d]){
     const D = DEPTHS[CH.d], ch = COURSE[CH.d][`${CH.chero}>${CH.cvill}`];
     const cond = ch && (ch.labels.lgreen || ch.labels.lime || ch.labels.pink);
     const open = CH.cvill === 'SB' ? (cond ? pick(r, [2, 2.5, D.sbOpen]) : D.sbOpen) : (cond ? pick(r, [2, D.open]) : D.open);
@@ -59,7 +60,7 @@ function drillParams(r){
   return {scen:'jam', hero, vill, stack, jam:stack};
 }
 function chartTitle(){
-  if (courseOn() && COURSE[CH.d]) return `Course: ${CSEAT(CH.d, CH.chero)} vs ${CSEAT(CH.d, CH.cvill)} open, ${DEPTHS[CH.d].label}`;
+  if (COURSE[CH.d]) return `Course: ${CSEAT(CH.d, CH.chero)} vs ${CSEAT(CH.d, CH.cvill)} open, ${DEPTHS[CH.d].label}`;
   const D = DEPTHS[CH.d], sp = cSpot();
   if (sp.id === 'rfi') return `${CH.pos} open, ${D.label}`;
   if (sp.f3) return `${CH.pos} open vs ${CH.v3} 3-bet, ${D.label}`;
@@ -100,8 +101,7 @@ function chartBg(f){
 }
 function srcRow(){
   return `<div class="fld"><span class="fl">Chart set</span><div class="chips">
-    <button data-src="book" aria-pressed="${!courseOn() && CH.set !== 'free'}">Built-in exploit</button>
-    <button data-src="course" aria-pressed="${courseOn() && CH.set !== 'free'}">Course (RYE)</button>
+    <button data-src="course" aria-pressed="${CH.set !== 'free'}">Course (RYE)</button>
     ${typeof can === 'function' && can('rye') ? `<button data-src="free" aria-pressed="${CH.set === 'free'}">RYE free ranges</button>` : ''}</div></div>`;
 }
 const courseHeroes = d => POS.filter(p => Object.keys(COURSE[d]).some(k => k.split('>')[0] === p));
@@ -188,8 +188,8 @@ function renderCourseCharts(){
 }
 function renderCharts(){
   if (CH.set === 'free' && typeof renderFreeCharts === 'function' && (typeof can !== 'function' || can('rye'))) return renderFreeCharts();
-  if (CH.set === 'free') CH.set = null;
-  if (courseOn()) return renderCourseCharts();
+  CH.set = 'course';
+  return renderCourseCharts();   // the built-in exploit chart view was removed (Dec 2026)
   fixCH(); store.charts = CH; save();
   const D = DEPTHS[CH.d], sp = cSpot();
   const b = solveSpot(chartSample());
@@ -279,16 +279,13 @@ function renderCharts(){
     <p class="muted">These charts start from equilibrium-style baselines and shift toward how the micro and low-stakes pool usually plays. They are not solver output. Check anything that looks off in a solver or ICM tool.</p>`;
 }
 function openChart(ch){
-  CH.d = ch.d; CH.set = null;
-  if (ch.kind === 'course'){ if (!courseOn()) setSrc('course'); CH.chero = ch.hero; CH.cvill = ch.vill; setMode('charts'); return; }
-  if (courseOn()) setSrc('book');
-  if (ch.kind === 'rfi'){ CH.spot = 'rfi'; CH.pos = ch.hero; }
-  else if (ch.kind === 'v3'){ CH.spot = 'f3'; CH.pos = ch.hero; CH.v3 = ch.vill; }
-  else if (ch.kind === 'vs'){ CH.spot = ch.hero === 'BB' ? 'bb' : ch.hero === 'SB' ? 'sb' : 'ip'; CH.opp = OGRP[ch.vill]; }
-  else { CH.spot = ch.hero === 'BB' ? 'cjbb' : 'cjsb'; CH.opp = OGRP[ch.vill]; }
+  CH.d = ch.d; CH.set = 'course';
+  if (ch.kind === 'course'){ CH.chero = ch.hero; CH.cvill = ch.vill; }
+  else if (ch.hero && ch.vill && COURSE[ch.d] && COURSE[ch.d][`${ch.hero}>${ch.vill}`]){ CH.chero = ch.hero; CH.cvill = ch.vill; }
   setMode('charts');
 }
 function startDrill(){
+  if (!courseOn()) setSrc('course');   // grade the drill with the course charts it was opened from
   const D = DEPTHS[CH.d];
   const pack = PACKS.find(p => p.id === 'drill');
   pack.desc = `${chartTitle()}. Ten hands from this chart at ${D.label} stacks.`;
@@ -298,7 +295,7 @@ function startDrill(){
 function initCharts(){
   $('cIn').addEventListener('click', ev => {
     const sb = ev.target.closest('button[data-src]');
-    if (sb){ if (sb.dataset.src === 'free'){ CH.set = 'free'; } else { CH.set = null; setSrc(sb.dataset.src); } renderCharts(); return; }
+    if (sb){ CH.set = sb.dataset.src === 'free' ? 'free' : 'course'; renderCharts(); return; }
     const c = ev.target.closest('button[data-c]');
     if (c && !c.disabled){ CH[c.dataset.c] = c.dataset.v; renderCharts(); return; }
     if (ev.target.closest('#cDrill')) startDrill();

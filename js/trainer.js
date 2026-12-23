@@ -392,7 +392,7 @@ function renderRange(){
         <div class="handbox" id="handbox"></div>
         <div class="freqs" id="freqs"></div>
         <p class="legend-note">${b.post ? 'Grey hands are not in your range on this line (folded earlier or blocked by the board). Colours average every suit combo of a hand; your exact cards decide your grade. ' : b.restricted ? 'Grey hands are not in your opening range. ' : ''}Hover or tap any hand to inspect it. ${b.post ? 'Postflop frequencies come from an equity model with micro-stakes adjustments' : b.chart && b.chart.kind === 'course' ? 'Preflop frequencies come from your course charts' : b.chart ? 'Preflop frequencies come from the micro-stakes chart book' : 'This spot is outside the chart book, so frequencies come from an equity-based model'}, not a solver export.</p>
-        ${b.chart ? '<button class="btn ghost" id="toChart" style="margin-top:12px">Open this chart</button>' : ''}
+        ${b.chart && (b.chart.kind === 'course' || b.chart.kind === 'vs') && typeof COURSE !== 'undefined' && COURSE[b.chart.d] && COURSE[b.chart.d][`${b.chart.hero}>${b.chart.vill}`] ? '<button class="btn ghost" id="toChart" style="margin-top:12px">Open the course chart</button>' : ''}
       </div>
     </div>`;
   const showHand = (h) => {
