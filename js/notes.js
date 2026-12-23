@@ -166,7 +166,9 @@ function ryeDrillsHtml(){
 function ryeChartsHtml(){
   if (typeof COURSE === 'undefined') return '';
   const lab = {'100':'100bb', '50':'50bb', '20':'20bb'};
-  let h = '<p class="hint">Your course flat / 3-bet charts. Opening one switches the Charts page to the course set; the trainer then grades facing-open spots with them.</p>';
+  let h = `<div class="nt-banner" style="cursor:default"><span>📗</span><div><b>RYE free tournament ranges</b><small>224 charts by Bencb at 50, 30 and 15bb: opens, facing opens, 3-bets, jams and limps.</small></div>
+    <span style="display:flex;gap:8px"><button class="btn ghost" data-rfopen>Open charts</button><button class="btn primary" data-rfdrill>Drill</button></span></div>
+    <p class="hint">Your course flat / 3-bet charts. Opening one switches the Charts page to the course set; the trainer then grades facing-open spots with them.</p>`;
   for (const d of Object.keys(COURSE)){
     const keys = Object.keys(COURSE[d]);
     h += `<h3>${lab[d] || d}</h3><div class="ry-charts">${keys.map(k => { const [hero, vill] = k.split('>'); return `<button data-rch="${d}|${hero}|${vill}">${esc(COURSE[d][k].name || k)}</button>`; }).join('')}</div>`;
@@ -200,6 +202,8 @@ function initRye(){
       RY.tab = v; renderRye(); return; }
     const s = e.target.closest('[data-nsec]'); if (s){ NT.sec = s.dataset.nsec; NT.q = ''; renderRye(); return; }
     const d = e.target.closest('[data-ndrill]'); if (d){ setMode('trainer'); startPack('notes:' + d.dataset.ndrill); return; }
+    if (e.target.closest('[data-rfopen]')){ CH.set = 'free'; setMode('charts'); return; }
+    if (e.target.closest('[data-rfdrill]')){ startRyeFree(null); return; }
     const c = e.target.closest('[data-rch]'); if (c){ const [dd, hero, vill] = c.dataset.rch.split('|'); openChart({kind:'course', d:dd, hero, vill}); return; }
     const q = e.target.closest('[data-rq]');
     if (q){ const Q = RY.qz, qs = NT.data.quiz;

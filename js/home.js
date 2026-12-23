@@ -73,6 +73,8 @@ function renderHome(){
       ${kpi('Leaks due', due, `${(store.leaks || []).length} in your queue`, due ? 'var(--mistake)' : '')}
     </div>
     ${homeSession()}
+    ${homeDaily()}
+    ${typeof tipsPanel === 'function' ? tipsPanel() : ''}
     <div class="hm-grid${L_ON ? "" : " solo"}">
       <section class="panel chart hm-chart"><h2>Practice</h2><p class="hint">Spots solved per day, last 14 days</p>${days.some(p => p.n) ? spotsChart(days) : '<p class="empty">No practice yet. Your daily activity shows up here.</p>'}</section>
       <section class="panel"${L_ON ? '' : ' hidden'}><h2 class="hm-h2">Zero to pro</h2><p class="hint">${pp.d} of ${pp.n} units passed</p><div class="hm-levels">${LEVELS.map((L, i) => {
@@ -87,12 +89,30 @@ function renderHome(){
   </div>`;
   $('home').innerHTML = h;
 }
+function homeDaily(){
+  const dd = store.dailyDrill || {}, done = dd[todayKey()];
+  const ds = typeof dailyStreak === 'function' ? dailyStreak() : 0;
+  // leaks grouped by spot type, biggest groups first
+  const groups = {};
+  for (const l of (store.leaks || [])){ const t = l.p && l.p.tid; if (t && TEMPLATES[t]) groups[t] = (groups[t] || 0) + 1; }
+  const top = Object.entries(groups).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const card = (go, ic, t, sub, col) => `<button class="hm-mode" data-hgo="${go}" style="--mc:${col}"><span class="hm-mi">${ic}</span><span><b>${t}</b><small>${sub}</small></span></button>`;
+  return `<section class="panel"><div class="hm-sh"><div><h2 class="hm-h2">Daily challenge</h2><p class="hint">${done != null ? `Today's drill done: <b>${done}</b>.` : 'Today\'s 20 spots are waiting, the same set for every player.'} Daily streak: 🔥 ${ds}.</p></div></div>
+    <div class="hm-modes">
+      ${card('pack:daily', '📅', 'Daily drill', done != null ? 'Done today · practise again' : '20 spots · one score a day', '#2F8F6B')}
+      ${card('pack:streak', '⚡', 'Streak', `Until your first mistake · best ${store.streakBest || 0}`, '#D9822B')}
+      ${card('pack:rush', '⏱', 'Rush', `3 minutes · best ${store.rushBest || 0} right`, '#C0392B')}
+      ${typeof can === 'function' && can('rye') ? card('pack:ryefree', '📗', 'RYE free ranges', '224 charts at 50/30/15bb', '#7A4FB5') : ''}
+    </div>
+    ${top.length ? `<p class="kicker" style="margin:14px 0 6px">Your leaks by spot</p><div class="hm-leaks">${top.map(([t, n]) => `<button class="hm-leak" data-hgo="pack:leaks~${t}"><span>${esc(TEMPLATES[t].name)}</span><b>${n}</b></button>`).join('')}</div>` : ''}
+  </section>`;
+}
 function initHome(){
   $('home').addEventListener('click', e => {
     const b = e.target.closest('[data-hgo]'); if (!b) return;
     const [k, v] = b.dataset.hgo.split(':');
     if (k === 'unit') startUnit(v);
-    else if (k === 'pack'){ setMode('trainer'); startPack(v); }
+    else if (k === 'pack'){ setMode('trainer'); startPack(v.replace('~', ':')); }
     else if (k === 'cat'){ setMode('trainer'); startPack('cat:' + v); }
     else if (k === 'learn') setMode('learn');
     else if (k === 'review'){ store.rsub = 'hh'; setMode('review'); }
