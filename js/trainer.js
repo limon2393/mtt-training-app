@@ -482,6 +482,7 @@ function renderLeft(){
   $('note').innerHTML = S.view === 'results'
     ? `<p class="kicker">Spot notes</p><h3>Pick a spot to review</h3><p>Open any row in the results to see the table, your answer and the full range again.</p>`
     : `<p class="kicker">Spot notes</p><h3>${esc(TEMPLATES[s.params.tid].name)}</h3><p>${esc(b.situation)}</p>` +
+      (s.answer && s.params.real ? `<p class="solver real-hand">In your real hand${s.params.real.tname ? ` (${esc(s.params.real.tname)})` : ''} you played <b>${esc(s.params.real.played)}</b>${s.params.real.best ? `; the recommended play was <b>${esc(s.params.real.best)}</b>` : ''}.</p>` : '') +
       (s.answer ? `<p class="solver">${esc(b.lesson)}</p>` + (b.handNote ? `<p class="solver">${esc(b.handNote(s.params))}</p>` : '') + (typeof spotTipsHtml === 'function' ? spotTipsHtml(s.params) : '') : '');
 }
 function renderRight(){

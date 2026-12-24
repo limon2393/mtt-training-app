@@ -65,7 +65,8 @@ function buildSession(R){
   for (const k in cats){ cats[k].bb = r1(cats[k].bb); cats[k].avg = Math.round(cats[k].sum / cats[k].n); delete cats[k].sum; }
   const ts = R.meta.map(h => h.ts).filter(Boolean);
   const ids = R.meta.map(h => h.id).sort();
-  const top = bad.slice().sort((a, b) => b.cost.bb - a.cost.bb).slice(0, 10).map(r => ({p:r.post ? {...r.sp, hand:r.hand, suits:r.suits} : {tid:'hh', ...r.sp, hand:r.hand, suits:r.suits}, post:!!r.post, board:r.board || null, cards:r.cards, hand:r.hand, label:r.label, played:r.played, best:r.best, top:r.topLabel, cost:r.cost, cat:r.cat, tname:(tmap[r.tid || '?'] || {}).name || ''}));
+  const real = r => ({played:r.played, best:r.topLabel, tname:(tmap[r.tid || '?'] || {}).name || '', id:r.id});
+  const top = bad.slice().sort((a, b) => b.cost.bb - a.cost.bb).slice(0, 10).map(r => ({p:r.post ? {...r.sp, hand:r.hand, suits:r.suits, real:real(r)} : {tid:'hh', ...r.sp, hand:r.hand, suits:r.suits, real:real(r)}, id:r.id, post:!!r.post, board:r.board || null, cards:r.cards, hand:r.hand, label:r.label, played:r.played, best:r.best, top:r.topLabel, cost:r.cost, cat:r.cat, tname:(tmap[r.tid || '?'] || {}).name || ''}));
   return {
     id:`${ids[0] || ''}~${ids[ids.length - 1] || ''}~${ids.length}`, at:Date.now(),
     from:ts.length ? Math.min(...ts) : Date.now(), to:ts.length ? Math.max(...ts) : Date.now(),
@@ -125,7 +126,7 @@ function costRow(r, i){
   return `<div class="hh-row co-row"><span class="co-cost${r.cost.exact ? '' : ' est'}">${fmtBB(r.cost)}</span>
     <span>${r.cards.map(miniCard).join('')}</span>
     <span class="hh-t">${r.board ? `<span class="co-board">${r.board.map(miniCard).join('')}</span>` : ''}${esc(r.label)}: you <b>${esc(r.played)}</b>, chart <b>${esc(r.best)}</b>${r.tname ? `<small class="co-tn">${esc(r.tname)}</small>` : ''}</span>
-    <button class="btn ghost" data-coopen="${i}" style="padding:6px 10px">${r.post ? 'Replay' : 'Open'}</button></div>`;
+    <span class="co-btns">${r.id ? `<button class="btn ghost" data-hv="${esc(r.id)}" style="padding:6px 10px">See hand</button>` : ''}<button class="btn ghost" data-coopen="${i}" style="padding:6px 10px">${r.post ? 'Replay' : 'Open'}</button></span></div>`;
 }
 function renderSessionReport(ses, rows){
   const verdictCol = ringColor(ses.avg, ses.graded);

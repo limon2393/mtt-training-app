@@ -748,3 +748,30 @@ html[data-side="rail"] .side-foot .legal{display:none}
 .tips-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .tips-list li{display:flex;gap:12px;align-items:baseline;padding:10px 12px;border-radius:10px;background:var(--panel-2);line-height:1.45}
 .tip-cat{flex:none;min-width:84px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--brand)}
+
+/* hand-by-hand review (Dec 2026) */
+.co-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hv-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:10px 0}
+.hv-bar select{max-width:260px}
+.hv-list{display:grid;gap:6px}
+.hv-row{display:grid;grid-template-columns:12px auto 46px 54px 1fr auto;gap:10px;align-items:center;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer;font:inherit}
+.hv-row:hover{border-color:var(--brand)}
+.hv-dot{width:10px;height:10px;border-radius:50%}
+.hv-tn{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hv-st .hv-sh{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.hv-st .hv-sh b{font-size:16px}
+.hv-acts{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.hv-acts li{padding:4px 8px;border-radius:6px;font-size:14px}
+.hv-acts li.me{background:var(--panel-2)}
+.hv-acts li.hv-li-dec{padding:2px 0 8px}
+.hv-dec{border:1px solid var(--line);border-left:4px solid var(--vc);border-radius:10px;padding:12px 14px;background:var(--panel-2)}
+.hv-dh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.hv-v{font-weight:700;color:var(--vc);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.hv-cmp{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin:10px 0 6px}
+.hv-cmp small{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+.hv-cmp b{font-size:16px}
+.hv-cmp .hint{display:block;margin-top:2px}
+.hv-why{margin:6px 0;line-height:1.5;font-size:14px}
+.hv-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.solver.real-hand{border-left:3px solid var(--brand);padding-left:10px}
+@media (max-width:640px){ .hv-row{grid-template-columns:12px auto 40px 1fr;} .hv-row .hv-tn,.hv-row>span:last-child{display:none} .hv-cmp{grid-template-columns:1fr} }
