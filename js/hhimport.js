@@ -139,17 +139,51 @@ function secondDecision(h, cc, stage){
   const e = b.strat[hp.hand]; const f = e && e.f ? e.f : {fold:1};
   const g = grade(f, key);
   const lbl = k => (b.actions.find(x => x.k === k) || {}).label || (ACT[k] || {label:k}).label;
+  const lblS = k => { const x = b.actions.find(y => y.k === k) || {}; return lbl(k) + (x.size && k !== 'fold' && k !== 'check' ? ' ' + String(x.size).replace(/^to /, '') : ''); };
   const best = Object.keys(f).filter(k => f[k] > 0).sort((x, y) => f[y] - f[x]);
   return {sp, hand:hp.hand, suits:hp.suits, label:jam ? `${H} open vs ${V.pos} re-jam` : `${H} open vs ${V.pos} 3-bet`, played:lbl(key), playedKey:key,
-    best:best.map(k => `${lbl(k)} ${Math.round(f[k] * 100)}%`).join(' / '), topLabel:lbl(best[0]), verdict:g.verdict, score:g.score, lesson:b.lesson, cat:catOf(sp, b)};
+    best:best.map(k => `${lblS(k)} ${Math.round(f[k] * 100)}%`).join(' / '), topLabel:lblS(best[0]), verdict:g.verdict, score:g.score, lesson:b.lesson, cat:catOf(sp, b)};
 }
 
+// every graded row for one parsed hand (report + hand view use the same rows)
+function gradeOne(h){
+  const rows = [], postKeys = [];
+  const R = hhToR(h), base = {id:h.id, cards:h.cards, tid:h.tid, eff:R.effStackBB};
+  let cc = null; try { cc = chartCheck(R, HH.stage); } catch (e){ cc = null; }
+  if (cc) rows.push({...cc, ...base});
+  let c2 = null; try { c2 = secondDecision(h, cc, HH.stage); } catch (e){ c2 = null; }
+  if (c2) rows.push({...c2, ...base});
+  let nodes = []; try { nodes = postNodes(h, HH.stage); } catch (e){ nodes = []; }
+  for (const n of nodes){
+    let r = null; try { r = gradePost(n); } catch (e){ r = null; }
+    if (r) rows.push({...r, ...base});
+    postKeys.push(JSON.stringify({...n.p, hand:undefined, suits:undefined}));
+  }
+  for (const r of rows) r.cost = r.post ? costPost(r) : costOf(r);
+  return {rows, postKeys};
+}
+function parseHandTexts(texts){
+  const out = [], ids = new Set();
+  for (const t of texts){ const h = parseHH(t); if (h.skip || (h.id && ids.has(h.id))) continue; ids.add(h.id); out.push(h); }
+  return out;
+}
+// past sessions: hands are kept on this device (IndexedDB), rows are re-graded when opened
+async function loadSessionHands(ses){
+  try {
+    const txt = await kvGet('hands:' + ses.id);
+    if (!txt){ HH.viewHands = []; HH.viewRows = []; return; }
+    const hs = parseHandTexts(splitHH(txt)); const rows = [];
+    for (const h of hs) rows.push(...gradeOne(h).rows);
+    HH.viewHands = hs; HH.viewRows = rows;
+  } catch (e){ HH.viewHands = []; HH.viewRows = []; }
+}
 async function analyzeHH(files){
   HH.busy = true; HH.err = null; HH.res = null; HH.view = null; HH.prog = 'Reading files…'; renderHH();
   try {
     const docs = await readHHFiles(files);
     const hands = docs.map(d => d.text).flatMap(splitHH);
-    let parsed = 0, skipped = 0; const rows = [], meta = [], ids = new Set(), postKeys = new Set();
+    let parsed = 0, skipped = 0; const rows = [], meta = [], ids = new Set(), postKeys = new Set(), list = [], texts = [];
+    HV.sel = null; HV.cache.clear(); HV.page = 1; HV.tour = '';
     for (let i = 0; i < hands.length; i++){
       if (i % 200 === 0){ HH.prog = `Checking hand ${i + 1} of ${hands.length}…`; renderHHProg(); await new Promise(r => setTimeout(r, 0)); }
       const h = parseHH(hands[i]);
@@ -157,27 +191,20 @@ async function analyzeHH(files){
       if (h.id && ids.has(h.id)) continue;   // same hand in two files
       ids.add(h.id); parsed++;
       meta.push({id:h.id, tid:h.tid, tname:h.tname, ts:h.ts});
-      const R = hhToR(h), base = {id:h.id, cards:h.cards, tid:h.tid, eff:R.effStackBB};
-      let cc = null; try { cc = chartCheck(R, HH.stage); } catch (e){ cc = null; }
-      if (cc) rows.push({...cc, ...base});
-      let c2 = null; try { c2 = secondDecision(h, cc, HH.stage); } catch (e){ c2 = null; }
-      if (c2) rows.push({...c2, ...base});
-      let nodes = []; try { nodes = postNodes(h, HH.stage); } catch (e){ nodes = []; }
-      for (const n of nodes){
-        let r = null; try { r = gradePost(n); } catch (e){ r = null; }
-        if (r) rows.push({...r, ...base});
-        postKeys.add(JSON.stringify({...n.p, hand:undefined, suits:undefined}));
-      }
+      list.push(h); texts.push(hands[i]);
+      const g = gradeOne(h); rows.push(...g.rows); g.postKeys.forEach(k => postKeys.add(k));
     }
     for (const k of postKeys) buildCache.delete(k);   // one-off boards: don't keep them in memory
     if (!hands.length) throw new Error('No hands found. Use the .txt hand histories (or the .zip) from PokerCraft → Tournaments → Download hand history.');
     if (!parsed) throw new Error('No tournament hands with your cards were found in these files (cash games are skipped).');
-    for (const r of rows) r.cost = r.post ? costPost(r) : costOf(r);
     const ses = buildSession({rows, meta, parsed});
-    HH.res = {files:docs.length, hands:hands.length, parsed, skipped, rows, ses};
+    HH.res = {files:docs.length, hands:hands.length, parsed, skipped, rows, ses, list};
+    kvSet('hands:' + ses.id, texts.join('\n\n\n')).catch(() => {});
     // every miss goes into the spaced-repetition leak queue
     progressStore();
-    for (const r of rows) if (r.cost.bb > 0) addLeak(r.post ? {...r.sp, hand:r.hand, suits:r.suits} : {tid:'hh', ...r.sp, hand:r.hand, suits:r.suits}, r.cat);
+    const tn = {}; for (const m of meta) tn[m.id] = m.tname;
+    for (const r of rows) if (r.cost.bb > 0){ const real = {played:r.played, best:r.topLabel, tname:tn[r.id] || '', id:r.id};
+      addLeak(r.post ? {...r.sp, hand:r.hand, suits:r.suits, real} : {tid:'hh', ...r.sp, hand:r.hand, suits:r.suits, real}, r.cat); }
     saveSession(ses);
     if (typeof updateNavBadge === 'function') updateNavBadge();
   } catch (e){ HH.err = e.message || String(e); }
@@ -185,6 +212,7 @@ async function analyzeHH(files){
 }
 
 /* ---- report ---- */
+const R0 = () => HH.res;
 function renderHHProg(){ const el = $('hhProg'); if (el) el.textContent = HH.prog; }
 function renderHH(){
   const box = $('hhOut'); if (!box) return;
@@ -194,12 +222,22 @@ function renderHH(){
   const fb = $('hhFolder'); if (fb) fb.innerHTML = folderBox();
   if (HH.busy){ box.innerHTML = `<section class="panel"><div class="r-load"><i class="spin"></i><span id="hhProg">${esc(HH.prog)}</span></div></section>`; return; }
   let h = '';
+  const viewing = HH.view != null && store.sessions && store.sessions[HH.view];
+  const hands = viewing ? HH.viewHands : R0() && R0().list, rows = viewing ? HH.viewRows : R0() && R0().rows;
+  if (HV.sel && hands){
+    const hh = hands.find(x => x.id === HV.sel);
+    if (hh){ box.innerHTML = handViewHtml(hh, HH.stage, rows || []); return; }
+    HV.sel = null;
+  }
   if (HH.err) h += `<section class="panel"><h2>Couldn't read these files</h2><p class="warn" style="margin-top:8px">${esc(HH.err)}</p></section>`;
   const R = HH.res;
   if (HH.view != null && store.sessions && store.sessions[HH.view]){
     h += `<div class="co-back"><button class="linkbtn" id="coBack">← All sessions</button></div>` + renderSessionReport(store.sessions[HH.view], null);
+    h += hands ? (hands.length ? handListHtml(hands, rows || []) : `<section class="panel"><p class="hint">The individual hands of this session are not stored on this device (sessions analysed before Dec 2026, or on another device). Import the files again to replay every hand.</p></section>`)
+      : `<section class="panel"><div class="r-load"><i class="spin"></i><span>Loading your hands…</span></div></section>`;
   } else if (R){
     h += renderSessionReport(R.ses, R.rows);
+    if (R.list) h += handListHtml(R.list, R.rows);
     if (R.skipped) h += `<p class="hint" style="padding:0 4px">${R.skipped} hand${R.skipped === 1 ? '' : 's'} skipped (cash games or unreadable).</p>`;
   } else if (!(store.sessions || []).length && !HH.err){
     h += `<section class="panel"><h2>Your post-session coach</h2><div class="why" style="margin-top:10px">
@@ -222,10 +260,20 @@ function initHH(){
   drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); setFiles(e.dataTransfer.files); });
   $('hhStage').addEventListener('click', e => { const b = e.target.closest('[data-hs]'); if (!b) return; HH.stage = b.dataset.hs; store.hhStage = HH.stage; save(); renderHH(); });
   $('hhGo').onclick = () => analyzeHH(HH.files);
+  $('hhOut').addEventListener('change', e => { if (e.target.id === 'hvTour'){ HV.tour = e.target.value; HV.page = 1; renderHH(); } });
   $('hhOut').addEventListener('click', e => {
     const o = e.target.closest('[data-coopen]'); if (o){ const ses = HH.view != null ? store.sessions[HH.view] : HH.res.ses; const t = ses.top[+o.dataset.coopen]; if (t.post) startQuizPack('session', 'Replay a hand', `${t.label} from ${sesLong(ses)}.`, [{params:{...t.p}, answer:null, score:null, verdict:null}]); else openInSpotReview({sp:t.p, hand:t.hand, suits:t.p.suits}); return; }
-    const v = e.target.closest('[data-coses]'); if (v){ HH.view = +v.dataset.coses; renderHH(); $('hhOut').scrollIntoView({behavior:'smooth', block:'start'}); return; }
-    if (e.target.closest('#coBack')){ HH.view = null; renderHH(); return; }
+    const v = e.target.closest('[data-coses]'); if (v){ HH.view = +v.dataset.coses; HH.viewHands = null; HV.sel = null; HV.page = 1; HV.tour = ''; HV.cache.clear(); renderHH(); $('hhOut').scrollIntoView({behavior:'smooth', block:'start'}); loadSessionHands(store.sessions[HH.view]).then(renderHH); return; }
+    if (e.target.closest('#coBack')){ HH.view = null; HV.sel = null; renderHH(); return; }
+    const hv = e.target.closest('[data-hv]'); if (hv){ HV.sel = hv.dataset.hv; HV.scroll = window.scrollY; renderHH(); $('hhOut').scrollIntoView({block:'start'}); return; }
+    if (e.target.closest('#hvBack')){ HV.sel = null; renderHH(); const l = $('hvList'); if (l) l.scrollIntoView({block:'start'}); return; }
+    const hf = e.target.closest('[data-hvf]'); if (hf){ HV.filter = hf.dataset.hvf; HV.page = 1; renderHH(); const l = $('hvList'); if (l) l.scrollIntoView({block:'start'}); return; }
+    if (e.target.closest('#hvMore')){ HV.page++; renderHH(); return; }
+    const hd = e.target.closest('[data-hvdrill]'); if (hd){
+      const viewing = HH.view != null; const hands = viewing ? HH.viewHands : HH.res.list, rows = viewing ? HH.viewRows : HH.res.rows;
+      const hh = hands.find(x => x.id === HV.sel); const d = reviewHand(hh, HH.stage, rows).decs[+hd.dataset.hvdrill];
+      if (d && d.drill) startQuizPack('session', 'Replay a hand', `${d.label}, from ${hh.tname || 'your hand history'}.`, [{params:{...d.drill, real:{played:d.played, best:d.opts && d.opts[0] ? d.opts[0].label : '', tname:hh.tname || '', id:hh.id}}, answer:null, score:null, verdict:null}]);
+      return; }
     const d = e.target.closest('[data-codrill]'); if (d){ const ses = HH.view != null ? store.sessions[HH.view] : HH.res.ses; startQuizPack('session', 'Your costliest hands', `The ${Math.min(10, ses.top.length)} decisions that cost you the most on ${sesLong(ses)}.`, ses.top.slice(0, 10).map(t => ({params:{...t.p}, answer:null, score:null, verdict:null}))); return; }
     const fq = e.target.closest('[data-fqdrill]'); if (fq){ setMode('trainer'); startPack(fq.dataset.fqdrill); return; }
     const c = e.target.closest('[data-hhcat]'); if (c){ setMode('trainer'); startPack('cat:' + c.dataset.hhcat); return; }

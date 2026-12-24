@@ -98,3 +98,8 @@ assume the pool under-bluffs big river bets, and flop c-bet sizing goes small on
 - **RYE free ranges** (224 charts, RYE access only): third chart set in Charts, a trainer pack, and a link in the RYE panel. Data lives in `api/_rye-free.js`, served by `api/ryefree.js` after the same access check as the notes (`api/_rye-auth.js`).
 - New trainer modes: **Daily drill** (same 20 spots for everyone each day, first run is your score, daily streak), **Streak** (until your first mistake), **Rush** (3 minutes, mistakes cost 10s). Home shows them plus leaks grouped by spot.
 - **Today's mindset**: seven discipline tips a day on Home (`js/tips.js`).
+
+## Hand-by-hand review (Dec 2026)
+- My hands → after Analyze, **Every hand** lists each hand (filter: hands you played, mistakes, all; by tournament). Open one to replay it street by street: what you did at each decision, the recommended play with size and frequency, your equity, the price and why.
+- Sources: preflop charts; equity vs a modelled jam range for later all-ins; rules of thumb for cold 4-bet / limp-raise spots; postflop, both ranges are walked through the real action with the postflop engine (multiway spots tightened for the extra players).
+- Hands are kept on the device in IndexedDB so past sessions can be replayed; drills from your hands show what you played in the real hand.

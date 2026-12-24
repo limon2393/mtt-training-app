@@ -76,7 +76,7 @@ function chartCheck(R, stage){
     if (a.act === 'fold') return 'fold';
     if (a.act === 'check') return 'check';
     if (a.act === 'limp') return scen === 'rfi' ? 'limp' : 'call';
-    if (a.act === 'call') return 'call';
+    if (a.act === 'call') return scen === 'rfi' ? 'limp' : 'call';   // completing the small blind first in is a limp
     if (isAllin(a)) return 'jam';
     return scen === 'open' ? '3b' : 'raise';
   };
@@ -91,7 +91,8 @@ function chartCheck(R, stage){
   const g = grade(f, key);
   const best = Object.keys(f).filter(k => f[k] > 0).sort((x, y) => f[y] - f[x]);
   const lbl = k => (b.actions.find(a => a.k === k) || {}).label || (ACT[k] || {label:k}).label;
-  return {sp, hand:hp.hand, suits:hp.suits, label, played:lbl(key), playedKey:key, best:best.map(k => `${lbl(k)} ${Math.round(f[k] * 100)}%`).join(' / '), topLabel:lbl(best[0]), verdict:g.verdict, score:g.score, lesson:b.lesson, cat:catOf(sp, b)};
+  const lblS = k => { const a = b.actions.find(x => x.k === k) || {}; return lbl(k) + (a.size && k !== 'fold' && k !== 'check' ? ' ' + String(a.size).replace(/^to /, '') : ''); };
+  return {sp, hand:hp.hand, suits:hp.suits, label, played:lbl(key), playedKey:key, best:best.map(k => `${lblS(k)} ${Math.round(f[k] * 100)}%`).join(' / '), topLabel:lblS(best[0]), verdict:g.verdict, score:g.score, lesson:b.lesson, cat:catOf(sp, b)};
 }
 function openInSpotReview(c){
   const sp = c.sp;
