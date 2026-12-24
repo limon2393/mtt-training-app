@@ -314,7 +314,7 @@ function reviewHand(h, stage, rows){
     const o = parseBest(r.best);
     Object.assign(d, {drill:{...r.sp, hand:r.hand, suits:r.suits}, source:'engine', verdict:r.verdict, score:r.score, cost:r.cost,
       why:`You have ${d.desc}${d.E != null ? `, about ${Math.round(d.E * 100)}% against their range` : ''}${d.req ? ` (you need ${Math.round(d.req * 100)}% to call)` : ''}. ${r.lesson || ''}`});
-    if (o.length) d.opts = o;
+    if (o.length) d.opts = o.map(x => { const m = x.label.match(/^Bet (\d+)%$/); return m && d.pot ? {...x, label:`${x.label} (${fmt(r1(d.pot * m[1] / 100))}bb)`} : x; });
     if (r.played) d.played = r.played;
   }
   const res = {id:h.id, ev, decs:decs.concat(post)};
