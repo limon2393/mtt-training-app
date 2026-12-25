@@ -213,6 +213,18 @@ async function analyzeHH(files){
 
 /* ---- report ---- */
 const R0 = () => HH.res;
+// every graded mistake of a session (from the open analysis or a re-opened past session), costliest first
+function sessionMistakes(sesId){
+  let rows = null, hands = null;
+  if (HH.res && HH.res.ses && HH.res.ses.id === sesId){ rows = HH.res.rows; hands = HH.res.list; }
+  else if (HH.view != null && store.sessions[HH.view] && store.sessions[HH.view].id === sesId){ rows = HH.viewRows; hands = HH.viewHands; }
+  if (!rows) return null;
+  const tn = {}; for (const h of hands || []) tn[h.id] = h.tname || '';
+  return rows.filter(r => r.cost && r.cost.bb > 0).sort((a, b) => b.cost.bb - a.cost.bb).map(r => {
+    const real = {played:r.played, best:r.topLabel, tname:tn[r.id] || '', id:r.id};
+    return r.post ? {...r.sp, hand:r.hand, suits:r.suits, real} : {tid:'hh', ...r.sp, hand:r.hand, suits:r.suits, real};
+  });
+}
 function renderHHProg(){ const el = $('hhProg'); if (el) el.textContent = HH.prog; }
 function renderHH(){
   const box = $('hhOut'); if (!box) return;
@@ -274,6 +286,10 @@ function initHH(){
       const hh = hands.find(x => x.id === HV.sel); const d = reviewHand(hh, HH.stage, rows).decs[+hd.dataset.hvdrill];
       if (d && d.drill) startQuizPack('session', 'Replay a hand', `${d.label}, from ${hh.tname || 'your hand history'}.`, [{params:{...d.drill, real:{played:d.played, best:d.opts && d.opts[0] ? d.opts[0].label : '', tname:hh.tname || '', id:hh.id}}, answer:null, score:null, verdict:null}]);
       return; }
+    if (e.target.closest('[data-codrillall]')){
+      const ses = HH.view != null ? store.sessions[HH.view] : HH.res.ses;
+      if (HH.view != null && !Array.isArray(HH.viewRows)){ toast('Still loading this session\'s hands…'); return; }
+      startPack('mist:' + ses.id); return; }
     const d = e.target.closest('[data-codrill]'); if (d){ const ses = HH.view != null ? store.sessions[HH.view] : HH.res.ses; startQuizPack('session', 'Your costliest hands', `The ${Math.min(10, ses.top.length)} decisions that cost you the most on ${sesLong(ses)}.`, ses.top.slice(0, 10).map(t => ({params:{...t.p}, answer:null, score:null, verdict:null}))); return; }
     const fq = e.target.closest('[data-fqdrill]'); if (fq){ setMode('trainer'); startPack(fq.dataset.fqdrill); return; }
     const c = e.target.closest('[data-hhcat]'); if (c){ setMode('trainer'); startPack('cat:' + c.dataset.hhcat); return; }

@@ -142,7 +142,10 @@ function renderSessionReport(ses, rows){
       ${kpi('Lost to mistakes', `${ses.bb.toFixed(1)}<small class="kpi-of">bb</small>`, ses.graded ? `≈${Math.round(ses.bb / ses.graded * 100)}bb per 100` : '', ses.bb > 0 ? 'var(--mistake)' : '')}
       ${kpi('Added to leak queue', ses.misses, ses.misses ? 'spaced review' : 'nothing to add')}
     </div>
-    ${ses.top.length ? `<div class="co-cta"><button class="btn primary" data-codrill="1">Drill these ${Math.min(10, ses.top.length)} hands now →</button><span class="hint">Replays your costliest spots until you get them right.</span></div>` : ''}</section>`;
+    ${ses.top.length ? `<div class="co-cta">${ses.misses > 10 ? (() => { const pos = ((store.drillPos || {})[ses.id] || 0) % ses.misses;
+        return `<button class="btn primary" data-codrillall="1">${pos ? `Continue: mistakes ${pos + 1}–${Math.min(pos + 10, ses.misses)} of ${ses.misses}` : `Drill all ${ses.misses} mistakes →`}</button>
+        <button class="btn ghost" data-codrill="1">Top 10 only</button><span class="hint">Ten at a time, costliest first. Your place is saved, so you can stop and carry on later.</span>`; })()
+      : `<button class="btn primary" data-codrill="1">Drill these ${Math.min(10, ses.top.length)} hands now →</button><span class="hint">Replays your costliest spots until you get them right.</span>`}</div>` : ''}</section>`;
   if (ses.top.length) h += `<section class="panel"><p class="kicker">Fix these first</p><p class="hint">Your costliest decisions, biggest first. Exact chipEV for all-ins and short-stack jams; ≈ marks an estimate.</p><div class="hh-list">${ses.top.map(costRow).join('')}</div></section>`;
   if (ses.freq && ses.freq.length) h += freqPanel(ses.freq);
   if (catList.length) h += `<section class="panel"><p class="kicker">Leaks by spot</p><div class="res-wrap"><table class="res-table"><thead><tr><th>Spot</th><th>Hands</th><th>Missed</th><th>Avg</th><th>Lost</th><th></th></tr></thead><tbody>${catList.map(c => {

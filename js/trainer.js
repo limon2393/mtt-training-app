@@ -46,6 +46,7 @@ const S = {pack:'quick', quiz:[], idx:0, view:'table', done:false, timer:null, l
 function getPack(id){
   const p = PACKS.find(x => x.id === id); if (p) return p;
   if (String(id).startsWith('unit:')){ const u = UNIT_BY_ID[id.slice(5)]; if (u) return {id, name:u.title, desc:`Learn path · pass with an average of ${u.pass.avg}+ over your last ${u.pass.n} spots.`, icon:'🎓', color:'#C2872A', tids:u.tids, unit:u, hidden:true}; }
+  if (String(id).startsWith('mist:')) return {id, name:'All your mistakes', desc:'Every mistake from this session, costliest first, ten at a time. Your place is saved.', icon:'🎯', color:'#D6453D', tids:[], hidden:true};
   if (String(id).startsWith('leaks:')){ const t = id.slice(6); if (TEMPLATES[t]) return {id, name:'Leaks: ' + TEMPLATES[t].name, desc:`Spots of this type you missed earlier, until you get each one right four times.`, icon:'🩹', color:'#D6453D', tids:[], hidden:true}; }
   if (id === 'session') return {id, name:'Your costliest hands', desc:'The decisions that cost you the most in your last reviewed session.', icon:'📉', color:'#D6453D', tids:[], hidden:true};
   if (String(id).startsWith('notes:')){ const [, nm, list] = String(id).match(/^notes:([^|]*)\|(.*)$/) || []; const tids = (list || '').split(',').filter(t => TEMPLATES[t] && TEMPLATES[t].gen);
@@ -82,6 +83,14 @@ function startPack(id){
     const due = dueLeaks();
     if (!due.length){ toast(store.leaks.length ? 'No leaks due right now. Come back later.' : 'No leaks yet. Missed spots land here.'); return; }
     quiz = due.slice(0, 10).map(l => ({params:{...l.p}, answer:null, score:null, verdict:null}));
+  } else if (String(id).startsWith('mist:')){
+    const list = typeof sessionMistakes === 'function' ? sessionMistakes(id.slice(5)) : null;
+    if (!list || !list.length){ toast('Open this session in My hands first, then start the drill from there.'); return; }
+    store.drillPos = store.drillPos || {};
+    let pos = (store.drillPos[id.slice(5)] || 0); if (pos >= list.length) pos = 0;
+    S.mistPos = pos; S.mistTotal = list.length;
+    quiz = list.slice(pos, pos + 10).map(p => ({params:p, answer:null, score:null, verdict:null}));
+    pack.desc = `Mistakes ${pos + 1}–${pos + quiz.length} of ${list.length} from this session, costliest first. Your place is saved.`;
   } else if (String(id).startsWith('leaks:')){
     progressStore();
     const t = id.slice(6), due = new Set(dueLeaks().map(l => l));
@@ -218,6 +227,9 @@ function answer(key){
   } else if (S.pack === 'rush'){
     if (miss) S.rushEnd -= 10000;
     if (rushLeft() > 0){ S.quiz.push(freshSpot()); S.done = false; setTimeout(() => { if (S.pack === 'rush' && cur() === s) next(); }, 700); }
+  } else if (String(S.pack).startsWith('mist:') && S.done){
+    store.drillPos = store.drillPos || {}; const next = S.mistPos + S.quiz.length;
+    store.drillPos[S.pack.slice(5)] = next >= S.mistTotal ? 0 : next; save();
   } else if (S.pack === 'daily' && S.done){
     store.dailyDrill = store.dailyDrill || {};
     if (store.dailyDrill[todayKey()] == null){ store.dailyDrill[todayKey()] = sessionStats().avg; const ks = Object.keys(store.dailyDrill).sort(); while (ks.length > 120) delete store.dailyDrill[ks.shift()]; save(); }
@@ -447,7 +459,7 @@ function renderResults(){
     </div>
     <div class="res-wrap"><table class="res-table"><thead><tr><th>#</th><th>Spot</th><th>Hand</th><th>You</th><th>Top play</th><th>Result</th><th>Score</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="res-actions">
-      <button class="btn primary" id="againBtn">${S.pack === 'streak' || S.pack === 'rush' ? 'Go again' : S.pack === 'daily' ? 'Practice it again' : 'New set of 10'}</button>
+      <button class="btn primary" id="againBtn">${String(S.pack).startsWith('mist:') ? (S.mistPos + S.quiz.length >= S.mistTotal ? 'Start again from the first mistake' : `Next 10 (${S.mistPos + S.quiz.length + 1}–${Math.min(S.mistPos + S.quiz.length + 10, S.mistTotal)} of ${S.mistTotal})`) : S.pack === 'streak' || S.pack === 'rush' ? 'Go again' : S.pack === 'daily' ? 'Practice it again' : 'New set of 10'}</button>
       ${c.best < done.length ? '<button class="btn ghost" id="missBtn">Review first miss</button>' : ''}
     </div>`;
   $('results').querySelectorAll('tr.clk').forEach(tr => {
