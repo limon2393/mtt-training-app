@@ -529,7 +529,10 @@ Object.assign(TEMPLATES, {
 function paramsCombo(p){ return COMBOS[comboOf(cardId(p.hand[0] + p.suits[0]), cardId(p.hand[1] + p.suits[1]))]; }
 function spotF(b, p){
   if (b.comboF){ const cf = b.comboF.get(paramsCombo(p).key); return cf ? cf.f : null; }
-  return b.strat[p.hand].f;
+  const e = b.strat[p.hand];
+  if (e && e.f) return e.f;
+  // a hand outside this node's range (e.g. you opened a hand the chart folds, then faced a 3-bet): fold
+  return b.actions && b.actions.some(a => a.k === 'fold') ? {fold:1} : null;
 }
 
 const buildCache = new Map();
