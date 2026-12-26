@@ -363,7 +363,11 @@ function tourneyResteal(b, sp){
     const cf = at(at(base, 0, S + open + deadOut), ix, st - cIn);
     const cw = V(hl, ix), cl = V(hw, ix), cfv = V(cf, ix);
     const reqC = clamp((cfv - cl) / Math.max(1e-9, cw - cl) + (sp.prof ? 0 : -0.01), 0.05, 0.95);
-    return {cp, st, reqC, win:V(hw, 0), lose:V(hl, 0), range:{}};
+    // if the opener calls as well it is three-way: their stack is live, not dead money
+    const Eo = Math.min(S, O), Em = Math.max(Ex, Eo), D3 = Math.max(0, D - (open - posted(Vp)));
+    const hw3 = at(at(at(base, 0, S + Ex + Eo + D3), ix, st - Ex), 1, O - Eo);
+    const hl3 = at(at(at(base, 0, S - Em), ix, st + (st >= O ? Ex + Eo + D3 : 0)), 1, O + (O > st ? Ex + Eo + D3 : 0));
+    return {cp, st, reqC, win:V(hw, 0), lose:V(hl, 0), win3:V(hw3, 0), lose3:V(hl3, 0), range:{}};
   });
   // What they call with is set against the re-jam range they EXPECT (a standard chart range), not
   // against our exploit: in practice openers and blinds do not widen their calls when you widen
@@ -384,9 +388,14 @@ function tourneyResteal(b, sp){
     for (let j = 0; j < 169; j++){ const o = ORa[j]; callA[j] = o > 0 ? o * band(eqV[j], reqO, 0.03) : 0; inOpen += o * EQ_CMB[j]; inCall += callA[j] * EQ_CMB[j]; }
     fO = inOpen > 0 ? 1 - inCall / inOpen : 1;
     const eqO = eqAll(callA);
+    const qO = open >= 0.45 * O ? 1 : 1 - fO;   // a pot-committed opener never folds after a caller
     const a = 1 / (it + 2);
     for (let j = 0; j < 169; j++){
-      let ev = 0; for (const x of bh){ const e = x.eq[j]; ev += x.p * (e * x.win + (1 - e) * x.lose); }
+      // a caller behind you: the opener then calls too when committed (or as often as they call a jam)
+      let ev = 0; for (const x of bh){
+        const e = x.eq[j], e3 = Math.min(e, eqO[j], 1.3 * e * eqO[j]);
+        ev += x.p * ((1 - qO) * (e * x.win + (1 - e) * x.lose) + qO * (e3 * x.win3 + (1 - e3) * x.lose3));
+      }
       const e = eqO[j];
       ev += pNo * (fO * vSteal + (1 - fO) * (e * heroWinO + (1 - e) * heroLoseO));
       evJ[j] = ev;
