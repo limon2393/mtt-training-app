@@ -111,7 +111,11 @@ function hhToR(h){
   let eff;
   if (ag) eff = Math.min(S0, h.chips[ag.name] / h.bb);
   else eff = Math.min(S0, Math.max(...Object.keys(h.chips).filter(n => n !== h.hero).map(n => h.chips[n] / h.bb)));
-  return {heroPos:h.posOf[h.hero], heroCards:h.cards, heroStackBB:r1(S0), effStackBB:r1(eff), streets:[{street:'preflop', actions:h.acts}]};
+  // everyone else's real stacks, seats behind you first (the ICM layer seats them in that order)
+  const hp = h.posOf[h.hero], k = POS.indexOf(hp), order = k < 0 ? [] : POS.slice(k + 1).concat(POS.slice(0, k));
+  const nameAt = {}; for (const n in h.posOf) nameAt[h.posOf[n]] = n;
+  const others = order.map(p => nameAt[p]).filter(n => n && n !== h.hero && (!ag || n !== ag.name)).map(n => r1(h.chips[n] / h.bb));
+  return {heroPos:hp, heroCards:h.cards, heroStackBB:r1(S0), effStackBB:r1(eff), others, streets:[{street:'preflop', actions:h.acts}]};
 }
 // second decision: you opened first in, one player 3-bet or jammed, everyone else folded
 function secondDecision(h, cc, stage){

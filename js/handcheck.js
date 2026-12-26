@@ -56,6 +56,7 @@ function chartCheck(R, stage){
   const ha = acts[hi];
   const eff = Math.min(S0, +R.effStackBB > 0 ? +R.effStackBB : S0);
   const sp = {stage:stage || RV.stage, stack:r1(S0), avg:r1(S0), hero};
+  if (R.others && R.others.length){ sp.ctx = {others:R.others}; sp.avg = r1([S0, ...R.others].reduce((a, b) => a + b, 0) / (R.others.length + 1)); }
   const aggr = prior.filter(a => a.act === 'raise' || a.act === 'allin' || a.act === 'bet');
   const isAllin = a => a.act === 'allin' || (+a.toBB > 0 && +a.toBB >= 0.85 * eff);
   const limps = prior.filter(a => a.act === 'limp' || a.act === 'call');
