@@ -212,6 +212,14 @@ function postReview(h, ev, stage){
               } catch (e){}
             }
           }
+          if (nOpp === 1 && pot * sizes[1] >= behind * 0.7 && f.big > 0 && E >= 0.5){
+            try {
+              const sm = new Float32Array(1326), bg = new Float32Array(1326);
+              for (const i of ids){ sm[i] = st.small[i]; bg[i] = st.big[i]; }
+              jamValueFix(T, ids, myW, opW, sm, bg, pot, behind, street, o);
+              if (bg[ci] === 0 && st.big[ci] > 0){ f.small += f.big; f.big = 0; }
+            } catch (e){}
+          }
           const tot = f.check + f.small + f.big || 1; for (const k in f) f[k] /= tot;
           const smallAmt = r1(pot * sizes[0]), bigAmt = r1(pot * sizes[1]), jamBig = bigAmt >= behind * 0.7;
           const playedKey = a.act === 'check' ? 'check' : a.allin || s >= (sizes[0] + sizes[1]) / 2 ? 'big' : 'small';
