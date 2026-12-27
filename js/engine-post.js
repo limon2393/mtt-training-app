@@ -344,6 +344,35 @@ function solvePost(sp){
   if (sp.note) out = Object.assign({}, out, {situation:`${sp.note} ${out.situation}`});
   return out;
 }
+/* Shallow stacks: when the "big" bet is really an overbet shove, value hands should only shove if the
+   hands that CALL a shove are mostly worse. If the worse hands would call a small bet but fold to the
+   shove (pocket pairs on a paired board, weaker top pairs), the value hand bets small instead.
+   small/big are the hero's per-combo frequency arrays; they are changed in place. */
+function jamValueFix(T, ids, heroW, oppW, small, big, pot, behind, street, o){
+  const sJam = behind / pot, sSmall = street === 'flop' ? 0.33 : 0.5;
+  if (sJam < 0.9 || sJam > 4) return 0;
+  const callRange = (sz, arr) => {
+    const bw = new Float32Array(1326); let any = 0;
+    for (const i of ids){ bw[i] = heroW[i] * arr[i]; any += bw[i]; }
+    if (any < 1e-6) return null;
+    // how the pool calls a big bet: on equity against the betting range vs the price, not by
+    // minimum-defence (players rarely hero-call a shove with an underpair just to "defend")
+    const eV = equityVs(T, floorW(ids, bw), street).E, req = sz / (1 + 2 * sz) + 0.02;
+    const cw = new Float32Array(1326); for (const i of ids) cw[i] = eV[i] >= req ? oppW[i] : 0;
+    return equityVs(T, floorW(ids, cw), street).E;
+  };
+  // the range that bets: value + bluffs as the strategy has them, so villain's calls react to a real range
+  const both = new Float32Array(1326); for (const i of ids) both[i] = small[i] + big[i];
+  const eJ = callRange(sJam, both), eS = callRange(sSmall, both);
+  if (!eJ || !eS) return 0;
+  const E = equityVs(T, floorW(ids, oppW), street).E;
+  let moved = 0;
+  for (const i of ids){
+    if (!(big[i] > 0) || E[i] < 0.5) continue;           // bluffs keep shoving
+    if (eJ[i] < 0.5 && eS[i] >= 0.5){ small[i] += big[i]; moved += big[i] * heroW[i]; big[i] = 0; }
+  }
+  return moved;
+}
 function solvePostBase(sp){
   // postflop only part of the stack is at risk on each street: half the preflop risk premium
   const rp = clamp(rpOf(sp), -0.15, 0.3) * 0.5;
@@ -369,6 +398,7 @@ function solvePostBase(sp){
     T = T1; ids = ids1; heroW = R.aggW;
     const b = betStrategy(T, ids, floorW(ids, R.aggW), R.calW, 'flop', {...o, ip:aggIP, spr:behind / pot});
     st = {check:b.check, bet:b.small, big:b.big}; facing = null;
+    if (pot * 0.75 >= behind * 0.7) jamValueFix(T, ids, R.aggW, R.calW, st.bet, st.big, pot, behind, 'flop', {...o, ip:aggIP});
     situation = `${pre} Flop ${boardTxt(board.slice(0, 3))}, pot ${fmt(pot)}bb. ${heroIP ? `The ${cal} checks to you.` : 'You act first.'}`;
     lesson = `${b.tx.desc ? b.tx.desc[0].toUpperCase() + b.tx.desc.slice(1) + ' flop' : 'This flop'}: your range has ~${pct(b.RA)}% equity${b.nutMe > b.nutOpp + 0.02 ? ' and more nuts' : b.nutOpp > b.nutMe + 0.02 ? ', but they have more nuts' : ''}. Bet ~${pct(b.F)}%, ${b.B > 0.55 ? 'mostly big (polar)' : b.B < 0.35 ? 'mostly small (merged)' : 'mixed sizes'}. ${heroIP ? 'In position, bet more.' : 'Out of position, check more.'}`;
     st.stats = b;
@@ -397,6 +427,7 @@ function solvePostBase(sp){
       T = T2; ids = ids2; heroW = aggW2;
       const b = betStrategy(T, ids, floorW(ids, aggW2), calW2, 'turn', {...o, ip:aggIP, spr:behind / pot});
       st = {check:b.check, bet:b.small, big:b.big}; st.stats = b;
+      if (pot * 1 >= behind * 0.7) jamValueFix(T, ids, aggW2, calW2, st.bet, st.big, pot, behind, 'turn', {...o, ip:aggIP});
       situation = `${pre} ${flopLine} Turn ${cardTxt(board[3])}, pot ${fmt(pot)}bb. ${heroIP ? `The ${cal} checks to you.` : 'You act first.'}`;
       lesson = `Their range got stronger. Keep betting ~${pct(b.F)}%, ${b.B > 0.5 ? 'mostly big: strong hands and improved draws' : 'mostly half-pot: value and good-equity bluffs'}. Unimproved showdown hands check.`;
     } else {
